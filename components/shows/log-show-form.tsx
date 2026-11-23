@@ -173,7 +173,6 @@ export function LogShowForm({ userId }: LogShowFormProps) {
       })
       if (error) {
         console.error("Photo upload failed:", error.message)
-        toast.error(`Photo upload failed: ${error.message}`)
       } else {
         paths.push(path)
       }
@@ -211,11 +210,9 @@ export function LogShowForm({ userId }: LogShowFormProps) {
       setSaving(true)
 
       try {
-        // Insert show
-        const { data: show, error: showError } = await supabase
-          .from("shows")
-          .insert({
-            user_id: userId,
+        // Show + setlist in one transaction: either both are saved or neither.
+        const { data: showId, error: showError } = await supabase.rpc("log_show", {
+          p_show: {
             artist_name: selectedArtist.name,
             artist_mbid: selectedArtist.mbid,
             ...venueData,
@@ -226,39 +223,43 @@ export function LogShowForm({ userId }: LogShowFormProps) {
             crowd_rating: crowdRating || null,
             setlist_rating: setlistRating || null,
             venue_rating: venueRating || null,
-            notes: values.notes ?? null,
+            notes: values.notes || null,
             other_acts: values.other_acts?.trim() || null,
-          })
-          .select("id")
-          .single()
-
-        if (showError || !show) {
-          throw new Error(showError?.message ?? "Failed to save show")
-        }
-
-        // Insert songs
-        if (songs.length > 0) {
-          const songRows = songs.map((song, i) => ({
-            show_id: show.id,
+          },
+          p_songs: songs.map((song, i) => ({
             song_name: song.name,
             position: i + 1,
             is_encore: song.isEncore,
             is_highlighted: highlighted.has(song.name),
-          }))
-          await supabase.from("setlist_songs").insert(songRows)
+          })),
+        })
+
+        if (showError || !showId) {
+          throw new Error(showError?.message ?? "Failed to save show")
         }
 
-        // Upload photos
+        // Photos live in Storage, outside the DB transaction. The show is
+        // already saved, so a photo failure warns rather than failing the log.
+        let photoFailed = false
         if (photos.length > 0) {
-          const paths = await uploadPhotos(show.id)
+          const paths = await uploadPhotos(showId)
+          photoFailed = paths.length < photos.length
           if (paths.length > 0) {
-            await supabase.from("show_photos").insert(
-              paths.map((path) => ({ show_id: show.id, storage_path: path }))
-            )
+            const { error: photoRowError } = await supabase
+              .from("show_photos")
+              .insert(paths.map((path) => ({ show_id: showId, storage_path: path })))
+            if (photoRowError) {
+              photoFailed = true
+              await supabase.storage.from("show-photos").remove(paths)
+            }
           }
         }
 
-        toast.success("Show logged.")
+        if (photoFailed) {
+          toast.warning("Show logged, but the photo couldn't be saved. You can add it from Edit.")
+        } else {
+          toast.success("Show logged.")
+        }
         router.push("/feed")
         router.refresh()
       } catch (err) {

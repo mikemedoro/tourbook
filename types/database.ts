@@ -292,7 +292,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      log_show: {
+        Args: { p_show: Json; p_songs?: Json }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never
@@ -433,7 +436,8 @@ export type ShowWithRelations = Show & {
   show_photos: ShowPhoto[]
 }
 export type ShowWithSongs = ShowWithRelations & {
-  profiles: Pick<Profile, "username" | "display_name" | "avatar_url">
+  // null when RLS hides the owner's profile from the viewer
+  profiles: Pick<Profile, "username" | "display_name" | "avatar_url"> | null
 }
 
 export const Constants = {

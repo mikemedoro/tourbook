@@ -41,7 +41,7 @@ export function ShowCard({ show }: ShowCardProps) {
   const highlightedSongs = show.setlist_songs.filter((s) => s.is_highlighted)
   const totalSongs = show.setlist_songs.length
   const displayDate = new Date(show.show_date + "T12:00:00")
-  const profileInitials = getInitials(show.profiles.display_name, show.profiles.username)
+  const author = show.profiles
 
   const subRatings = [
     { label: "Sound", value: show.sound_rating },
@@ -62,28 +62,30 @@ export function ShowCard({ show }: ShowCardProps) {
       )}
 
       <TicketBody>
-        {/* Attribution */}
-        <div className="flex items-center gap-2">
-          <Link href={`/profile/${show.profiles.username}`}>
-            <Avatar className="size-6">
-              <AvatarFallback
-                className="text-[10px]"
-                style={userAvatarGradient(show.profiles.username)}
-              >
-                {profileInitials}
-              </AvatarFallback>
-            </Avatar>
-          </Link>
-          <Link
-            href={`/profile/${show.profiles.username}`}
-            className="font-mono text-[11px] tracking-[0.08em] uppercase hover:underline"
-          >
-            {show.profiles.username}
-          </Link>
-          <span className="font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
-            · {formatDistanceToNow(new Date(show.created_at), { addSuffix: true })}
-          </span>
-        </div>
+        {/* Attribution (profile is null when RLS hides it from this viewer) */}
+        {author && (
+          <div className="flex items-center gap-2">
+            <Link href={`/profile/${author.username}`}>
+              <Avatar className="size-6">
+                <AvatarFallback
+                  className="text-[10px]"
+                  style={userAvatarGradient(author.username)}
+                >
+                  {getInitials(author.display_name, author.username)}
+                </AvatarFallback>
+              </Avatar>
+            </Link>
+            <Link
+              href={`/profile/${author.username}`}
+              className="font-mono text-[11px] tracking-[0.08em] uppercase hover:underline"
+            >
+              {author.username}
+            </Link>
+            <span className="font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
+              · {formatDistanceToNow(new Date(show.created_at), { addSuffix: true })}
+            </span>
+          </div>
+        )}
 
         {/* Headliner — the poster line */}
         <div className="flex flex-col gap-1">

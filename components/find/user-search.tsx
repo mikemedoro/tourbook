@@ -49,10 +49,14 @@ export function UserSearch({ currentUserId }: UserSearchProps) {
       return
     }
     setLoading(true)
+    // .ilike() sends one URL-encoded value, unlike .or() which splices raw
+    // text into a PostgREST filter tree. Escape LIKE wildcards so "%" and "_"
+    // in the query match literally.
+    const pattern = trimmed.replace(/[\\%_]/g, (c) => `\\${c}`)
     const { data } = await supabase
       .from("profiles")
       .select("id, username, display_name, bio")
-      .or(`username.ilike.%${trimmed}%`)
+      .ilike("username", `%${pattern}%`)
       .eq("is_public", true)
       .neq("id", currentUserId)
       .limit(20)

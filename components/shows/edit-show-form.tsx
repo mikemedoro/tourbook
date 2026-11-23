@@ -149,16 +149,23 @@ export function EditShowForm({ show, username }: EditShowFormProps) {
 
         if (showError) throw new Error(showError.message)
 
-        // Update highlighted state for each song
-        for (const song of show.setlist_songs) {
-          const isHighlighted = highlighted.has(song.id)
-          if (isHighlighted !== song.is_highlighted) {
-            await supabase
-              .from("setlist_songs")
-              .update({ is_highlighted: isHighlighted })
-              .eq("id", song.id)
-          }
-        }
+        // Highlight changes: at most two batched updates instead of one per song
+        const turnOn = show.setlist_songs
+          .filter((s) => !s.is_highlighted && highlighted.has(s.id))
+          .map((s) => s.id)
+        const turnOff = show.setlist_songs
+          .filter((s) => s.is_highlighted && !highlighted.has(s.id))
+          .map((s) => s.id)
+        const highlightResults = await Promise.all([
+          turnOn.length > 0
+            ? supabase.from("setlist_songs").update({ is_highlighted: true }).in("id", turnOn)
+            : null,
+          turnOff.length > 0
+            ? supabase.from("setlist_songs").update({ is_highlighted: false }).in("id", turnOff)
+            : null,
+        ])
+        const highlightError = highlightResults.find((r) => r?.error)?.error
+        if (highlightError) throw new Error(highlightError.message)
 
         // Upload new photos
         if (newPhotoFiles.length > 0) {
@@ -171,7 +178,13 @@ export function EditShowForm({ show, username }: EditShowFormProps) {
             else paths.push(path)
           }
           if (paths.length > 0) {
-            await supabase.from("show_photos").insert(paths.map((p) => ({ show_id: show.id, storage_path: p })))
+            const { error: photoRowError } = await supabase
+              .from("show_photos")
+              .insert(paths.map((p) => ({ show_id: show.id, storage_path: p })))
+            if (photoRowError) {
+              await supabase.storage.from("show-photos").remove(paths)
+              throw new Error("Photo couldn't be saved.")
+            }
           }
         }
 
@@ -225,7 +238,7 @@ export function EditShowForm({ show, username }: EditShowFormProps) {
               Click a song to toggle its highlight
             </p>
             <div className="flex flex-wrap gap-2">
-              {show.setlist_songs
+              {[...show.setlist_songs]
                 .sort((a, b) => a.position - b.position)
                 .map((song) => (
                   <button
