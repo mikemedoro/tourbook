@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { useForm } from "react-hook-form"
+import { Controller, useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
 import { toast } from "sonner"
@@ -12,11 +12,14 @@ import { FormActions } from "@/components/ui/form-actions"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { Switch } from "@/components/ui/switch"
+import { Separator } from "@/components/ui/separator"
 import { Profile } from "@/types/database"
 
 const schema = z.object({
   display_name: z.string().max(50, "Max 50 characters").optional(),
   bio: z.string().max(160, "Max 160 characters").optional(),
+  is_private: z.boolean(),
 })
 
 type FormValues = z.infer<typeof schema>
@@ -34,12 +37,14 @@ export function EditProfileForm({ profile }: EditProfileFormProps) {
     register,
     handleSubmit,
     watch,
+    control,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
       display_name: profile.display_name ?? "",
       bio: profile.bio ?? "",
+      is_private: !profile.is_public,
     },
   })
 
@@ -52,6 +57,7 @@ export function EditProfileForm({ profile }: EditProfileFormProps) {
       .update({
         display_name: values.display_name || null,
         bio: values.bio || null,
+        is_public: !values.is_private,
       })
       .eq("id", profile.id)
 
@@ -91,6 +97,34 @@ export function EditProfileForm({ profile }: EditProfileFormProps) {
         {errors.bio && (
           <p className="text-destructive text-xs">{errors.bio.message}</p>
         )}
+      </div>
+
+      <Separator />
+
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <Label htmlFor="is_private">Private profile</Label>
+          <p id="is_private-description" className="text-xs text-muted-foreground">
+            Only you can see your profile and shows, including people who
+            already follow you. You won&apos;t appear in search, feeds, or
+            Recent shows.
+          </p>
+        </div>
+        <Controller
+          control={control}
+          name="is_private"
+          render={({ field }) => (
+            <Switch
+              id="is_private"
+              aria-describedby="is_private-description"
+              className="mt-0.5"
+              checked={field.value}
+              onCheckedChange={(checked) => field.onChange(checked)}
+              onBlur={field.onBlur}
+              inputRef={field.ref}
+            />
+          )}
+        />
       </div>
 
       <FormActions>
