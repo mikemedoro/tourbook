@@ -18,7 +18,7 @@ export function SongHighlighter({ songs, highlighted, onToggle }: SongHighlighte
       <p className="text-xs text-muted-foreground">
         Click a song to mark it as a highlight.
       </p>
-      <div className="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto">
+      <div className="flex flex-wrap gap-1.5">
         {songs.map((song, i) => {
           const isHighlighted = highlighted.has(song.name)
           return (
