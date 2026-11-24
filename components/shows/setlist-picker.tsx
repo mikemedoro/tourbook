@@ -95,7 +95,7 @@ export function SetlistPicker({ mbid, onSelect }: SetlistPickerProps) {
           type="button"
           onClick={() => load(1)}
           disabled={loading}
-          className="text-sm text-primary underline underline-offset-4 self-start cursor-pointer"
+          className="text-sm text-foreground underline decoration-primary decoration-2 underline-offset-4 hover:decoration-foreground self-start cursor-pointer"
         >
           {loading ? (
             <span className="flex items-center gap-1.5">
@@ -192,7 +192,7 @@ export function SetlistPicker({ mbid, onSelect }: SetlistPickerProps) {
           type="button"
           onClick={() => load(page + 1, activeYear ?? undefined)}
           disabled={loading}
-          className="text-sm text-primary underline underline-offset-4 self-start cursor-pointer"
+          className="text-sm text-foreground underline decoration-primary decoration-2 underline-offset-4 hover:decoration-foreground self-start cursor-pointer"
         >
           {loading ? (
             <span className="flex items-center gap-1.5">

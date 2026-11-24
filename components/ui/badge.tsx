@@ -18,7 +18,8 @@ const badgeVariants = cva(
           "border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground",
         ghost:
           "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
-        link: "text-primary underline-offset-4 hover:underline",
+        // Ink text, brand underline: amber text on the bone page is ~1.7:1.
+        link: "text-foreground underline decoration-primary decoration-2 underline-offset-4 hover:decoration-foreground",
       },
     },
     defaultVariants: {

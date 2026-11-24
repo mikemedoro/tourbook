@@ -47,7 +47,8 @@ const buttonVariants = cva(
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         "destructive-solid":
           "bg-destructive text-destructive-foreground shadow-xs hover:brightness-[0.95] active:brightness-[0.9] focus-visible:ring-destructive/40",
-        link: "text-primary underline-offset-4 hover:underline",
+        // Ink text, brand underline: amber text on the bone page is ~1.7:1.
+        link: "text-foreground underline decoration-primary decoration-2 underline-offset-4 hover:decoration-foreground",
       },
       size: {
         default:
