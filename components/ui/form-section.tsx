@@ -39,8 +39,9 @@ export function FormSection({
         </h2>
         {aside && <span className="type-label">{aside}</span>}
       </div>
-      <div className={cn("flex flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6", className)}>
-        {hint && <p className="-mt-1 text-sm text-muted-foreground">{hint}</p>}
+      {/* Fields sit 32px apart, so a hint reads with its own field and not the next label */}
+      <div className={cn("flex flex-col gap-8 px-4 py-6 sm:px-6 sm:py-8", className)}>
+        {hint && <p className="-mt-1 -mb-3 text-sm text-muted-foreground">{hint}</p>}
         {children}
       </div>
     </section>
@@ -104,7 +105,7 @@ export function Field({ children, hint, error, id, className }: FieldProps) {
  */
 export function FieldGroup({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div data-slot="field-group" className={cn("grid gap-x-5 gap-y-6", className)} {...props} />
+    <div data-slot="field-group" className={cn("grid gap-x-6 gap-y-8", className)} {...props} />
   )
 }
 

@@ -315,11 +315,11 @@ export function LogShowForm({ userId }: LogShowFormProps) {
           )}
 
           {selectedArtist && (
-            <FieldGroup className="border-t border-rule pt-5 sm:grid-cols-2">
+            <FieldGroup className="border-t border-rule pt-8 sm:grid-cols-2">
               <FieldCell
                 id="show_date"
                 error={errors.show_date?.message}
-                className="sm:col-span-2 sm:w-1/2 sm:pr-2.5"
+                className="sm:col-span-2 sm:w-1/2 sm:pr-3"
               >
                 <Label htmlFor="show_date">Date</Label>
                 <Input
@@ -445,7 +445,7 @@ export function LogShowForm({ userId }: LogShowFormProps) {
               id="notes"
               placeholder="What do you want to remember about the night?"
               rows={4}
-              className="font-serif text-2xl leading-snug md:text-2xl"
+              className="min-h-32 font-serif text-2xl leading-snug md:text-2xl"
               {...register("notes")}
             />
           </FieldCell>

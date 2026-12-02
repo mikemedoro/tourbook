@@ -305,7 +305,7 @@ export function EditShowForm({ show, username }: EditShowFormProps) {
               id="notes"
               rows={4}
               placeholder="What do you want to remember about the night?"
-              className="font-serif text-2xl leading-snug md:text-2xl"
+              className="min-h-32 font-serif text-2xl leading-snug md:text-2xl"
               {...register("notes")}
             />
           </FieldCell>
