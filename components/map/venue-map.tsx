@@ -103,7 +103,7 @@ export function VenueMap({ markers }: VenueMapProps) {
   if (markers.length === 0) {
     return (
       <div className="flex h-64 items-center justify-center rounded-lg border bg-muted text-sm text-muted-foreground">
-        No venues with location data yet.
+        No venues on the map yet.
       </div>
     )
   }

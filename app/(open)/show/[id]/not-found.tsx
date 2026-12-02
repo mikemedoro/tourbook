@@ -12,7 +12,7 @@ export default function ShowNotFound() {
   return (
     <EmptyState
       title="Show not found"
-      description="It may have been deleted, or it's on a private profile."
+      description="It might’ve been deleted, or it’s on a private profile."
       action={
         <Link href="/feed" className={buttonVariants({ variant: "outline" })}>
           Back to feed

@@ -23,7 +23,7 @@ const schema = z.object({
     .string()
     .min(3, "At least 3 characters.")
     .max(30, "30 characters at most.")
-    .regex(/^[a-zA-Z0-9_]+$/, "Letters, numbers and underscores only.")
+    .regex(/^[a-zA-Z0-9_]+$/, "Letters, numbers, and underscores only.")
     .transform((v) => v.toLowerCase()),
   email: z.email("Enter a valid email."),
   password: z.string().min(8, "At least 8 characters."),
@@ -63,7 +63,7 @@ export function RegisterForm({ next }: { next?: string | null }) {
       return
     }
 
-    toast.success("Check your email to confirm your account.")
+    toast.success("Almost there. Check your email to confirm your account.")
     router.push(withNext("/login", next))
   }
 

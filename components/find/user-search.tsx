@@ -124,7 +124,7 @@ export function UserSearch({ currentUserId, initialQuery = "", suggestions }: Us
         <div className="border border-dashed border-rule">
           <EmptyState
             title="No matches"
-            description={`No public profile has a name or username like “${trimmed}”. Check the spelling, or try part of it.`}
+            description={`Nobody goes by “${trimmed}”. Check the spelling, or try just part of it.`}
           />
         </div>
       )}

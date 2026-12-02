@@ -19,7 +19,7 @@ const schema = z.object({
     .string()
     .min(3, "At least 3 characters.")
     .max(30, "30 characters at most.")
-    .regex(/^[a-zA-Z0-9_]+$/, "Letters, numbers and underscores only."),
+    .regex(/^[a-zA-Z0-9_]+$/, "Letters, numbers, and underscores only."),
 })
 
 type FormValues = z.infer<typeof schema>

@@ -22,7 +22,7 @@ interface ErrorStateProps {
  */
 export function ErrorState({
   title = "Something went wrong",
-  description = "That did not load. It is usually temporary, so trying again is worth a shot.",
+  description = "This didn’t load. It’s usually a blip, so give it another try.",
   digest,
   onRetry,
   retryLabel = "Try again",

@@ -6,7 +6,7 @@ import { ShowPhoto } from "@/components/shows/show-photo"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Frame, FrameBar, FrameFacts } from "@/components/ui/frame"
 import { cityLabel } from "@/lib/archive"
-import { parseShowDate, personName } from "@/lib/format"
+import { formatShowDateLong, personName } from "@/lib/format"
 import type { Companion } from "@/lib/queries/feed"
 import { showHref } from "@/lib/show-url"
 import { cn, getInitials, userAvatarColor } from "@/lib/utils"
@@ -68,15 +68,7 @@ export function FeedEntry({ show, companions = [], viewerId }: FeedEntryProps) {
     ...(setlistFact ? [{ label: "Setlist", value: setlistFact, wide: !city }] : []),
   ]
 
-  const date = parseShowDate(show.show_date)
-  const shortDate = date
-    .toLocaleDateString("en-GB", {
-      weekday: "short",
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    })
-    .replace(/,/g, "")
+  const shortDate = formatShowDateLong(show.show_date)
 
   const isMine = !!viewerId && show.user_id === viewerId
   const note = show.notes?.trim()

@@ -36,7 +36,8 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: { default: "Tourbook: log every show", template: "%s · Tourbook" },
-  description: "Track the concerts you've attended, rate the experience, and share with friends.",
+  description:
+    "Log every show you’ve been to, with the setlist, your ratings, and who else was there.",
 }
 
 export default function RootLayout({

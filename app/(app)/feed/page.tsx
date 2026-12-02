@@ -34,8 +34,8 @@ async function Feed({ view, viewerId }: { view: View; viewerId: string }) {
   if (page.shows.length === 0) {
     return view === "following" ? (
       <EmptyState
-        title="Nothing here yet"
-        description="Log the last show you went to, or follow a few friends to see theirs. Meanwhile, see what everyone else has been to."
+        title="Pretty quiet in here"
+        description="Log the last show you went to, or follow a few friends to see theirs. In the meantime, see what everyone else has been out to."
         action={
           <>
             <Link href="/log-show" className={buttonVariants()}>
@@ -49,8 +49,8 @@ async function Feed({ view, viewerId }: { view: View; viewerId: string }) {
       />
     ) : (
       <EmptyState
-        title="No shows logged yet"
-        description="Be the first."
+        title="No shows yet"
+        description="Somebody’s gotta go first. Might as well be you."
         action={
           <Link href="/log-show" className={buttonVariants()}>
             Log a show

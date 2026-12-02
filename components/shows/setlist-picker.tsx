@@ -5,6 +5,7 @@ import { Loader2, X } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { formatShowDateLong } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import type { SetlistFmSetlist } from "@/types/setlistfm"
 
@@ -69,17 +70,9 @@ export function SetlistPicker({ mbid, onSelect }: SetlistPickerProps) {
   }
 
   function formatDate(dateStr: string) {
+    // Setlist.fm sends dd-MM-yyyy; shown in the same form as everywhere else
     const [day, month, year] = dateStr.split("-")
-    // "Fri 16 Oct 2026", the same date form as the feed
-    return new Date(Date.UTC(+year, +month - 1, +day))
-      .toLocaleDateString("en-GB", {
-        weekday: "short",
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-        timeZone: "UTC",
-      })
-      .replace(/,/g, "")
+    return formatShowDateLong(`${year}-${month}-${day}`)
   }
 
   const filtered = textFilter.trim()
@@ -149,7 +142,7 @@ export function SetlistPicker({ mbid, onSelect }: SetlistPickerProps) {
       )}
 
       {loaded && setlists.length > 0 && filtered.length === 0 && (
-        <p className="text-sm text-muted-foreground">No results match your filter.</p>
+        <p className="text-sm text-muted-foreground">No setlists match that.</p>
       )}
 
       {filtered.length > 0 && (

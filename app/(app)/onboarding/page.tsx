@@ -34,7 +34,7 @@ export default async function OnboardingPage() {
       <AuthSheet
         label="Last step"
         title="Pick a username"
-        description="It’s the address of your profile. You can change it later in settings."
+        description="It’s your profile’s address, so pick a good one. You can change it later in Settings."
       >
         <UsernameForm defaultUsername={defaultUsername} />
       </AuthSheet>

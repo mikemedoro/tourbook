@@ -68,7 +68,7 @@ export function ShowVerdict({
                   Rate this show
                 </Link>
               ) : (
-                `${ownerName} hasn't scored this one yet.`
+                `${ownerName} hasn’t rated this one yet.`
               )}
             </p>
           </div>

@@ -196,12 +196,12 @@ export function EditShowForm({ show, username }: EditShowFormProps) {
             .insert(paths.map((p) => ({ show_id: show.id, storage_path: p })))
           if (photoRowError) {
             await supabase.storage.from("show-photos").remove(paths)
-            throw new Error("Photo couldn't be saved.")
+            throw new Error("The photo didn’t save.")
           }
         }
       }
 
-      toast.success("Show updated.")
+      toast.success("Changes saved.")
       router.push(showHref({ ...show, show_date: values.show_date }))
       router.refresh()
     } catch (err) {
@@ -268,7 +268,7 @@ export function EditShowForm({ show, username }: EditShowFormProps) {
           </FormSection>
         )}
 
-        <FormSection n={n(3)} title="Ratings" hint="Out of 5. Leave any you don’t want to score.">
+        <FormSection n={n(3)} title="Ratings" hint="Out of 5. Skip any you don’t want to rate.">
           <RatingFields fields={ratingFields} />
         </FormSection>
 

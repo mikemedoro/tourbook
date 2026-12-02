@@ -18,8 +18,8 @@ async function DiscoverFeed() {
   if (page.shows.length === 0) {
     return (
       <EmptyState
-        title="No shows logged yet"
-        description="Be the first to log a show."
+        title="No shows yet"
+        description="Somebody’s gotta go first. Might as well be you."
         action={
           <Link href="/register" className={buttonVariants()}>
             Sign up
@@ -46,7 +46,7 @@ export default async function DiscoverPage() {
     <div className="flex flex-col gap-10">
       <PageHeader
         title="Recent shows"
-        description="Everything people have logged on Tourbook, newest first."
+        description="Every public show on Tourbook, most recent first."
       />
 
       <Suspense fallback={<FeedSkeleton />}>

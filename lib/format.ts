@@ -8,12 +8,14 @@ export function parseShowDate(showDate: string) {
   return new Date(`${showDate}T12:00:00`)
 }
 
-/** "Thu 14 Mar 2024": the programme form, used where the date is a headline fact. */
+/** "Thu, Mar 14, 2024": the one date format for a show, wherever it's a headline fact. */
 export function formatShowDateLong(showDate: string) {
-  const d = parseShowDate(showDate)
-  const weekday = d.toLocaleDateString("en-GB", { weekday: "short" })
-  const rest = d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
-  return `${weekday} ${rest}`
+  return parseShowDate(showDate).toLocaleDateString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  })
 }
 
 /** "Brooklyn, NY, United States". Empty parts are skipped. */

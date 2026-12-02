@@ -33,7 +33,7 @@ export default async function FindPage({ searchParams }: Props) {
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-8">
       <PageHeader
         title="Find people"
-        description="Follow people to see their shows in your feed."
+        description="Follow people and their shows land in your feed."
       />
       <UserSearch
         currentUserId={user.id}

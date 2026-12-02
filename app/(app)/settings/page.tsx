@@ -27,7 +27,10 @@ export default async function SettingsPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-8">
-      <PageHeader title="Edit profile" description="How you appear to other people on Tourbook." />
+      <PageHeader
+        title="Edit profile"
+        description="How you show up to everyone else on Tourbook."
+      />
       <EditProfileForm profile={profile} />
     </div>
   )

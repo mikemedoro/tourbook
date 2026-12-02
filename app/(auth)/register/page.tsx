@@ -18,7 +18,7 @@ export default async function RegisterPage({ searchParams }: Props) {
     <AuthSheet
       label="Sign up"
       title="Start your Tourbook"
-      description="Every show you log, with the setlist filled in."
+      description="Every show you’ve been to, with the setlists filled in for you."
       footer={
         <>
           Already have one?{" "}

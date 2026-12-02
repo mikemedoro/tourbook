@@ -307,11 +307,11 @@ export default function StyleGuide() {
           </p>
         </Spec>
         <Spec label="type-spec" note="Mono at 13px, mixed case. Dates, counts, places.">
-          <p className="type-spec">Fri 16 Oct 2026 · Brooklyn Steel · 16 songs · 3 highlights</p>
+          <p className="type-spec">Fri, Oct 16, 2026 · Brooklyn Steel · 16 songs · 3 highlights</p>
         </Spec>
         <Spec
           label="type-label"
-          note="Mono caps at 12px in the label grey. A word or two, never a sentence."
+          note="Mono caps at 12px in the label gray. A word or two, never a sentence."
         >
           <p className="type-label">Venue</p>
         </Spec>
@@ -439,7 +439,7 @@ export default function StyleGuide() {
             <FrameFacts
               className="sm:grid-cols-3"
               facts={[
-                { label: "Fact", value: "Labelled cell" },
+                { label: "Fact", value: "Labeled cell" },
                 { label: "Ruled by", value: "1px gaps", mono: true },
                 { label: "Phones", value: "Two columns" },
               ]}
@@ -769,7 +769,7 @@ export default function StyleGuide() {
             <Badge variant="destructive">Failed</Badge>
           </div>
         </Spec>
-        <Spec label="Avatars" note="Square, initials in mono, colour from the username.">
+        <Spec label="Avatars" note="Square, initials in mono, color from the username.">
           <div className="flex items-end gap-4">
             {[
               ["size-6", "mike"],
@@ -820,7 +820,7 @@ export default function StyleGuide() {
         </Spec>
         <Spec
           label="Ratings"
-          note="Whole numbers, so five segments: never a bar that implies decimals. Every number says “/5” or is labelled."
+          note="Whole numbers, so five segments: never a bar that implies decimals. Every number says “/5” or is labeled."
         >
           <div className="flex flex-col gap-6">
             <div className="flex items-end gap-10">
@@ -913,6 +913,22 @@ export default function StyleGuide() {
       <Section id="writing">
         {[
           [
+            "Voice",
+            "A friend at the merch table who keeps every ticket stub. Casual, warm, a little dry. Talk like a fan: the night, the bill, the set, the encore. Never “experience”, “attended” or “content”.",
+          ],
+          [
+            "Plain words",
+            "Contractions always (“didn’t”, not “did not”). Say what happened and what to do next, the way a person would: “This didn’t load”, never “Failed to fetch”.",
+          ],
+          [
+            "Fun, not jokes",
+            "One light touch where it lands (an empty feed, signing out, a 404) and none in forms or errors that block someone. Never at the user’s expense.",
+          ],
+          [
+            "American English",
+            "Color, gray, labeled. Serial comma (“venue, city, or artist”). Dates read “Fri, Oct 16, 2026”; times read “7PM”. Curly quotes and apostrophes.",
+          ],
+          [
             "Caps",
             "Only artist names, titles, labels and buttons. Sentences, notes and descriptions stay in sentence case.",
           ],
@@ -925,7 +941,10 @@ export default function StyleGuide() {
             "The songs a user picked out are highlights, everywhere. They’re listed only on the show page; the feed just counts them.",
           ],
           ["Separators", "A middle dot (·) between facts. No em or en dashes in the interface."],
-          ["Toasts", "Sentence case, ending in a full stop. No exclamation marks."],
+          [
+            "Toasts",
+            "Sentence case, ending in a period. No exclamation points; a short aside does the job (“Show logged. One more for the collection.”).",
+          ],
           ["Empty states", "A short title, then one sentence that names the next step."],
         ].map(([k, v]) => (
           <Spec key={k} label={k}>

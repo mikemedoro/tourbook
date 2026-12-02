@@ -13,7 +13,7 @@ export default function ProfileNotFound() {
   return (
     <EmptyState
       title="Profile not found"
-      description="This account does not exist, or it is private."
+      description="Either nobody goes by that name, or their profile is private."
       action={
         <>
           <Link href="/find" className={buttonVariants()}>

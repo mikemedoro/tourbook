@@ -12,7 +12,7 @@ export default function NotFound() {
       </Link>
       <EmptyState
         title="Page not found"
-        description="That link does not go anywhere. It may have moved, or never existed."
+        description="That link doesn’t go anywhere. It might’ve moved, or it never existed."
         action={
           <Link href="/" className={buttonVariants()}>
             Go home

@@ -11,7 +11,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { buttonVariants } from "@/components/ui/button"
 import { Frame, FrameBar, FrameFacts, Serial } from "@/components/ui/frame"
 import { ListHead } from "@/components/ui/list-head"
-import { formatPlace, formatShowDateLong, parseShowDate, personName } from "@/lib/format"
+import { formatPlace, formatShowDateLong, personName } from "@/lib/format"
 import { getAlsoThere, getShow, getShowNumber } from "@/lib/queries/show"
 import { getViewer } from "@/lib/queries/viewer"
 import { showHref } from "@/lib/show-url"
@@ -109,15 +109,7 @@ export default async function ShowPage({ params }: Props) {
   const hasSetlist = show.setlist_songs.length > 0
   const place = formatPlace(show)
   const photoAlt = `${show.artist_name} at ${show.venue_name.trim()}`
-  const date = parseShowDate(show.show_date)
-  const shortDate = date
-    .toLocaleDateString("en-GB", {
-      weekday: "short",
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    })
-    .replace(/,/g, "")
+  const shortDate = formatShowDateLong(show.show_date)
   const songCount = show.setlist_songs.length
   const highlightCount = show.setlist_songs.filter((s) => s.is_highlighted).length
   const stickyAside = hasSetlist && songCount > 12 && morePhotos.length === 0
@@ -329,11 +321,11 @@ function SignUpInvite({ className }: { className?: string }) {
     <section className={cn("border-t-3 border-signal pt-4", className)}>
       <h2 className="type-title text-2xl">Start your Tourbook</h2>
       <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
-        Tourbook is a logbook for live music. Keep every show you&apos;ve been to, the songs that
+        Tourbook is a logbook for live music. Keep every show you’ve been to, the songs that
         mattered, and who was there.
       </p>
       <Link href="/register" className={cn(buttonVariants({ variant: "signal" }), "mt-4")}>
-        Sign up, it&apos;s free
+        Sign up, it’s free
       </Link>
     </section>
   )

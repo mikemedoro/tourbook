@@ -99,7 +99,7 @@ async function ArchiveSection({ profileId, isOwner }: { profileId: string; isOwn
           description={
             isOwner
               ? "Log the last concert you went to. Then the one before that."
-              : "Shows they log will appear here."
+              : "Nothing logged yet. Check back after their next night out."
           }
           action={
             isOwner && (

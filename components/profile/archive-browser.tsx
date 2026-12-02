@@ -126,7 +126,7 @@ export function ArchiveBrowser({ entries, map }: ArchiveBrowserProps) {
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Filter by artist, venue or city"
+                placeholder="Filter by artist, venue, or city"
                 aria-label="Filter shows"
                 className="h-9 border-rule bg-card sm:w-72 lg:w-60"
               />
@@ -206,7 +206,7 @@ function ShowsView({
       <div className="flex flex-col gap-3">
         {countLine}
         <p className="border-t-3 border-foreground py-10 text-center text-muted-foreground">
-          No shows match.
+          No shows match that.
         </p>
       </div>
     )
@@ -305,12 +305,12 @@ function Ledger({
     <ol className={className}>
       {entries.map((e) => {
         const d = parseShowDate(e.date)
-        const day = d.toLocaleDateString("en-GB", { day: "2-digit" })
-        const month = d.toLocaleDateString("en-GB", { month: "short" }).toUpperCase()
+        const day = d.toLocaleDateString("en-US", { day: "2-digit" })
+        const month = d.toLocaleDateString("en-US", { month: "short" }).toUpperCase()
         const yy = `\u2019${String(d.getFullYear()).slice(2)}`
-        const longDate = d.toLocaleDateString("en-GB", {
-          day: "numeric",
+        const longDate = d.toLocaleDateString("en-US", {
           month: "long",
+          day: "numeric",
           year: "numeric",
         })
 
@@ -328,15 +328,16 @@ function Ledger({
               className="flex flex-col items-start border-l border-rule pl-3 md:pl-3.5"
             >
               <span className="sr-only">{longDate}</span>
+              {/* Month over day, the way an American calendar reads */}
+              <span aria-hidden="true" className="mb-1 type-label">
+                {month}
+                {withYear && ` ${yy}`}
+              </span>
               <span
                 aria-hidden="true"
                 className="font-mono text-2xl leading-none font-bold tabular-nums"
               >
                 {day}
-              </span>
-              <span aria-hidden="true" className="mt-1 type-label">
-                {month}
-                {withYear && ` ${yy}`}
               </span>
             </time>
 

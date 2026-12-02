@@ -32,7 +32,7 @@ async function LoggedLately() {
         title="Logged lately"
         aside={
           <Link href="/discover" className="ink-link">
-            All recent shows
+            See all
           </Link>
         }
       />
@@ -76,11 +76,11 @@ export default async function LandingPage() {
             <span className="bg-foreground px-1.5 py-0.5 font-mono text-meta-sm tracking-caps text-background uppercase">
               Show 1
             </span>
-            <span className="type-label">Doors 19:00</span>
+            <span className="type-label">Doors 7PM</span>
           </FrameBar>
           <div className="px-4 pt-10 pb-8 sm:px-6 sm:pt-14 sm:pb-10">
             <h1 id="hero-title" className="type-headliner text-5xl sm:text-7xl lg:text-8xl">
-              Every show deserves a memory
+              Every show you’ve ever been to
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-snug text-muted-foreground sm:text-2xl">
               with the setlist, your ratings, and the bit you’d otherwise forget by Tuesday
@@ -100,7 +100,7 @@ export default async function LandingPage() {
               Start your Tourbook
             </Link>
             <Link href="/login" className={buttonVariants({ variant: "outline", size: "lg" })}>
-              I have one
+              Log in
             </Link>
           </div>
         </Frame>

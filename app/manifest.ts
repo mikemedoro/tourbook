@@ -10,7 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Tourbook",
     short_name: "Tourbook",
-    description: "Track the concerts you've attended, rate the experience, and share with friends.",
+    description:
+      "Log every show you’ve been to, with the setlist, your ratings, and who else was there.",
     start_url: "/feed",
     display: "standalone",
     background_color: "#131211",

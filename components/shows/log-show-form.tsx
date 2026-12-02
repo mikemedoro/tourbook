@@ -270,9 +270,9 @@ export function LogShowForm({ userId }: LogShowFormProps) {
       }
 
       if (photoFailed) {
-        toast.warning("Show logged, but the photo couldn't be saved. You can add it from Edit.")
+        toast.warning("Show logged, but the photo didn’t save. You can add it from Edit.")
       } else {
-        toast.success("Show logged.")
+        toast.success("Show logged. One more for the collection.")
       }
       // log_show returns the uuid; the show page redirects it to the readable URL
       router.push(`/show/${showId}`)
@@ -308,7 +308,7 @@ export function LogShowForm({ userId }: LogShowFormProps) {
                 Setlist.fm <Optional />
               </Label>
               <p className="text-sm text-muted-foreground">
-                Pick the night and the date, venue and songs fill in.
+                Pick the night and the date, venue, and songs fill themselves in.
               </p>
               <SetlistPicker mbid={selectedArtist.mbid} onSelect={handleSetlistSelect} />
             </Field>
@@ -389,7 +389,7 @@ export function LogShowForm({ userId }: LogShowFormProps) {
         <FormSection
           n={songs.length > 0 ? 3 : 2}
           title="Ratings"
-          hint="Out of 5. Leave any you don’t want to score."
+          hint="Out of 5. Skip any you don’t want to rate."
         >
           <RatingFields fields={ratingFields} />
         </FormSection>
@@ -399,7 +399,7 @@ export function LogShowForm({ userId }: LogShowFormProps) {
             id="other_acts"
             hint={
               selectedSetlist
-                ? "Filled in from setlist.fm. Edit as needed."
+                ? "Filled in from setlist.fm. Fix anything that’s off."
                 : "Separate names with commas."
             }
           >

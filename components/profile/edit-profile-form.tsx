@@ -75,7 +75,7 @@ export function EditProfileForm({ profile }: EditProfileFormProps) {
       return
     }
 
-    toast.success("Profile updated.")
+    toast.success("Profile saved.")
     router.refresh()
   }
 
@@ -92,7 +92,7 @@ export function EditProfileForm({ profile }: EditProfileFormProps) {
           <FieldCell
             id="display_name"
             error={errors.display_name?.message}
-            hint="Shown on your profile and beside your shows."
+            hint="Shown on your profile and next to your shows."
           >
             <Label htmlFor="display_name">Name</Label>
             <Input
@@ -133,8 +133,8 @@ export function EditProfileForm({ profile }: EditProfileFormProps) {
             <div className="flex flex-col gap-2">
               <Label htmlFor="is_private">Private profile</Label>
               <p id="is_private-description" className="max-w-md text-sm text-muted-foreground">
-                Only you can see your profile and shows, including people who already follow you.
-                You won’t appear in search, feeds or Recent shows.
+                Only you can see your profile and shows, even people who already follow you. You
+                won’t show up in search, feeds, or Recent shows.
               </p>
             </div>
             <Controller

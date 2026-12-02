@@ -21,7 +21,7 @@ export function SuggestedPeople({ sharedNights, recent }: SuggestedPeopleProps) 
       <div className="border border-dashed border-rule">
         <EmptyState
           title="No one new to suggest"
-          description="You already follow everyone who's logged a show lately. Search above for anyone else by name or username."
+          description="You already follow everyone who’s logged a show lately. Search above for anyone else by name or username."
         />
       </div>
     )

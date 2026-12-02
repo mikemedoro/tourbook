@@ -18,7 +18,8 @@ async function getUserOrFail() {
 export async function followUser(targetUserId: string): Promise<ActionResult> {
   const { supabase, user } = await getUserOrFail()
   if (!user) return { ok: false, error: "Log in to follow people." }
-  if (user.id === targetUserId) return { ok: false, error: "You can’t follow yourself." }
+  if (user.id === targetUserId)
+    return { ok: false, error: "You can’t follow yourself. Nice try, though." }
 
   const { error } = await supabase
     .from("follows")

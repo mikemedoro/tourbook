@@ -48,7 +48,7 @@ export default function GlobalError({
             Something went wrong
           </h1>
           <p className="max-w-sm text-sm text-muted-foreground">
-            The app failed to start up. Trying again usually clears it.
+            Tourbook tripped over a cable. Trying again usually fixes it.
           </p>
           <button
             type="button"

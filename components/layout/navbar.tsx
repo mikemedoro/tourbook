@@ -36,7 +36,7 @@ export function Navbar({ viewer }: { viewer: Viewer }) {
 
   async function handleSignOut() {
     await supabase.auth.signOut()
-    toast.success("Signed out.")
+    toast.success("Signed out. See you at the next show.")
     router.push("/")
     router.refresh()
   }
@@ -149,7 +149,7 @@ export function Navbar({ viewer }: { viewer: Viewer }) {
               </DropdownMenuItem>
             )}
             <DropdownMenuSeparator />
-            <DropdownMenuItem render={<Link href="/settings" />}>Profile settings</DropdownMenuItem>
+            <DropdownMenuItem render={<Link href="/settings" />}>Settings</DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleSignOut}>Sign out</DropdownMenuItem>
           </DropdownMenuContent>
