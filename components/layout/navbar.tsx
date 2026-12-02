@@ -2,9 +2,11 @@
 
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
+import { Bell, Search } from "lucide-react"
 import { toast } from "sonner"
 
 import { Wordmark } from "@/components/brand/wordmark"
+import { HeaderSearch } from "@/components/layout/header-search"
 import { isNavActive, primaryNav } from "@/components/layout/nav-items"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { buttonVariants } from "@/components/ui/button"
@@ -20,8 +22,10 @@ import { createClient } from "@/lib/supabase/client"
 import { cn, getInitials, userAvatarColor } from "@/lib/utils"
 
 /**
- * The masthead of the day sheet. Words, not icons, set in mono caps; the active
- * item sits on an orange bar along the header's bottom rule. Log show is the
+ * The masthead of the day sheet. Destinations are words in mono caps; the
+ * active one sits on an orange bar along the header's bottom rule. The two
+ * utilities on the right are icons: people search (a field from lg, a link to
+ * Find below that) and the alerts bell with its unread count. Log show is the
  * one orange button in the app. On phones the tab bar carries the navigation
  * and this bar keeps only the wordmark and the account menu.
  */
@@ -40,6 +44,12 @@ export function Navbar({ viewer }: { viewer: Viewer }) {
   const items = primaryNav(viewer.username)
   const unread = viewer.unreadNotifications
   const alertsActive = isNavActive(pathname, "/notifications")
+  const findActive = isNavActive(pathname, "/find")
+  const iconLink = (active: boolean) =>
+    cn(
+      "relative hidden size-9 items-center justify-center transition-colors focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none sm:inline-flex",
+      active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+    )
 
   return (
     <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-4 border-b bg-page px-5 sm:h-16 sm:px-6 md:px-8">
@@ -71,20 +81,31 @@ export function Navbar({ viewer }: { viewer: Viewer }) {
       </div>
 
       <div className="flex items-center gap-2 sm:gap-3 md:gap-4">
+        {viewer.username && (
+          <div className="hidden lg:block">
+            <HeaderSearch viewerId={viewer.id} />
+          </div>
+        )}
+        <Link
+          href="/find"
+          aria-label="Find people"
+          aria-current={findActive ? "page" : undefined}
+          className={cn(iconLink(findActive), "lg:hidden")}
+        >
+          <Search aria-hidden="true" className="size-5" />
+        </Link>
+
         <Link
           href="/notifications"
           aria-current={alertsActive ? "page" : undefined}
           aria-label={unread > 0 ? `Alerts, ${unread} unread` : "Alerts"}
-          className={cn(
-            "hidden items-center gap-1.5 font-mono text-meta-sm tracking-label whitespace-nowrap uppercase transition-colors sm:inline-flex",
-            alertsActive ? "text-foreground" : "text-muted-foreground hover:text-foreground",
-          )}
+          className={iconLink(alertsActive)}
         >
-          Alerts
+          <Bell aria-hidden="true" className="size-5" />
           {unread > 0 && (
             <span
               aria-hidden="true"
-              className="min-w-5 bg-signal px-1 text-center leading-5 font-semibold text-background tabular-nums"
+              className="absolute top-0.5 right-0 min-w-4 bg-signal px-0.5 text-center font-mono text-meta-sm leading-4 font-semibold text-background tabular-nums"
             >
               {unread > 9 ? "9+" : unread}
             </span>

@@ -3,6 +3,7 @@ import Link from "next/link"
 
 import { TicketMark } from "@/components/brand/ticket-mark"
 import { Wordmark } from "@/components/brand/wordmark"
+import { HeaderSearch } from "@/components/layout/header-search"
 import { PageHeader } from "@/components/layout/page-header"
 import {
   OverallScore,
@@ -725,6 +726,12 @@ export default function StyleGuide() {
       >
         <Spec label="Tabs">
           <TabsDemo />
+        </Spec>
+        <Spec
+          label="Header search"
+          note="Type a name: people jump to their profile, the last row opens Find. “/” focuses it."
+        >
+          <HeaderSearch />
         </Spec>
         <Spec
           label="Sort switch"

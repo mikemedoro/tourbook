@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils"
  */
 export function MobileTabBar({ viewer }: { viewer: Viewer }) {
   const pathname = usePathname()
-  const [feed, profile, find] = primaryNav(viewer.username)
+  const [feed, profile] = primaryNav(viewer.username)
   const unread = viewer.unreadNotifications
 
   return (
@@ -36,7 +36,7 @@ export function MobileTabBar({ viewer }: { viewer: Viewer }) {
             + Log
           </Link>
         </li>
-        <Tab href={find.href} label="Find" active={isNavActive(pathname, find.href)} />
+        <Tab href="/find" label="Find" active={isNavActive(pathname, "/find")} />
         <Tab
           href="/notifications"
           label="Alerts"

@@ -7,7 +7,8 @@ export type NavItem = {
 
 /**
  * The primary destinations, in order. My shows needs a username; before
- * onboarding has set one, it points at onboarding instead.
+ * onboarding has set one, it points at onboarding instead. Find isn't here: on
+ * desktop it's the header search, and the phone tab bar adds its own Find tab.
  */
 export function primaryNav(username: string | null): NavItem[] {
   return [
@@ -16,7 +17,6 @@ export function primaryNav(username: string | null): NavItem[] {
       href: username ? `/profile/${username}` : "/onboarding",
       label: "My shows",
     },
-    { href: "/find", label: "Find" },
   ]
 }
 
