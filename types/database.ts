@@ -212,6 +212,7 @@ export type Database = {
           overall_rating: number | null
           setlist_id: string | null
           setlist_rating: number | null
+          short_id: string
           show_date: string
           sound_rating: number | null
           user_id: string
@@ -236,6 +237,7 @@ export type Database = {
           overall_rating?: number | null
           setlist_id?: string | null
           setlist_rating?: number | null
+          short_id?: string
           show_date: string
           sound_rating?: number | null
           user_id: string
@@ -260,6 +262,7 @@ export type Database = {
           overall_rating?: number | null
           setlist_id?: string | null
           setlist_rating?: number | null
+          short_id?: string
           show_date?: string
           sound_rating?: number | null
           user_id?: string
