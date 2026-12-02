@@ -2,27 +2,30 @@ import Link from "next/link"
 import * as React from "react"
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { cn, getInitials, userAvatarGradient } from "@/lib/utils"
+import { cn, getInitials, userAvatarColor } from "@/lib/utils"
 
 interface UserRowProps {
   username: string
   displayName?: string | null
-  /** Primary line. Defaults to the display name, falling back to @username. */
+  /**
+   * Primary line. Defaults to the name, linked to the profile, with the
+   * @handle under it in mono.
+   */
   primary?: React.ReactNode
-  /** Secondary line of prose, e.g. a bio or a handle. */
+  /** Secondary line of prose, e.g. a bio. */
   secondary?: React.ReactNode
   /** Secondary line of metadata, e.g. a timestamp. Set in mono caps. */
   meta?: React.ReactNode
   action?: React.ReactNode
+  /** Mark the row as new: "New" in the signal colour ahead of the meta line. */
+  unread?: boolean
   className?: string
 }
 
 /**
- * One row for a person, used by search results, notifications and the friends
- * dialog. These were three separate implementations with three avatar sizes and
- * three sets of padding; the shared container is what keeps them looking like
- * the same app. The avatar and name link to the profile rather than the whole
- * row, so an action button can live in the row without nesting interactives.
+ * One row for a person: search results, notifications, the friends dialog.
+ * The avatar and name link to the profile rather than the whole row, so an
+ * action button can live in the row without nesting interactives.
  */
 export function UserRow({
   username,
@@ -31,30 +34,39 @@ export function UserRow({
   secondary,
   meta,
   action,
+  unread,
   className,
 }: UserRowProps) {
   const href = `/profile/${username}`
-  const initials = getInitials(displayName, username)
+  const name = displayName?.trim()
 
   return (
     <div className={cn("flex items-center gap-3 px-5 py-4", className)}>
       <Link href={href} className="shrink-0" tabIndex={-1} aria-hidden="true">
         <Avatar className="size-10">
-          <AvatarFallback style={userAvatarGradient(username)}>{initials}</AvatarFallback>
+          <AvatarFallback style={userAvatarColor(username)}>
+            {getInitials(displayName, username)}
+          </AvatarFallback>
         </Avatar>
       </Link>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <div className="truncate text-sm font-medium">
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        {/* A name truncates; a sentence like "Dana followed you" wraps instead */}
+        <div className={primary ? "leading-snug" : "truncate"}>
           {primary ?? (
-            <Link href={href} className="hover:underline">
-              {displayName ?? `@${username}`}
+            <Link href={href} className="font-semibold hover:text-signal">
+              {name || `@${username}`}
             </Link>
           )}
         </div>
-        {secondary && <div className="truncate text-xs text-muted-foreground">{secondary}</div>}
-        {meta && (
-          <div className="truncate font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
+        {!primary && name && (
+          <div className="truncate font-mono text-meta text-label">@{username}</div>
+        )}
+        {secondary && <div className="truncate text-sm text-muted-foreground">{secondary}</div>}
+        {(meta || unread) && (
+          <div className="truncate font-mono text-meta-sm tracking-label text-label uppercase">
+            {unread && <span className="font-semibold text-signal">New</span>}
+            {unread && meta && " · "}
             {meta}
           </div>
         )}

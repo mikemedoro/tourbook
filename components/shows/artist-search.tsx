@@ -5,7 +5,7 @@ import { Loader2, Search } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { SetlistFmArtist } from "@/types/setlistfm"
+import type { SetlistFmArtist } from "@/types/setlistfm"
 
 interface ArtistSearchProps {
   onSelect: (artist: SetlistFmArtist) => void
@@ -60,30 +60,35 @@ export function ArtistSearch({ onSelect }: ArtistSearchProps) {
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex gap-2">
+      <div className="flex items-end gap-3">
         <Input
+          id="artist"
           placeholder="Search for an artist…"
+          autoComplete="off"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={handleKeyDown}
         />
         <Button type="button" variant="outline" onClick={search} disabled={loading}>
-          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+          {loading ? <Loader2 className="animate-spin" /> : <Search />}
+          Search
         </Button>
       </div>
 
       {results.length > 0 && (
-        <ul className="max-h-60 divide-y overflow-y-auto rounded-md border bg-popover shadow-xs">
+        <ul className="max-h-72 divide-y overflow-y-auto border border-rule bg-popover">
           {results.map((artist) => (
             <li key={artist.mbid}>
               <button
                 type="button"
-                className="w-full px-3 py-2 text-left text-sm transition-colors hover:bg-muted"
+                className="w-full px-3 py-2.5 text-left transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
                 onClick={() => handleSelect(artist)}
               >
                 <span className="font-medium">{artist.name}</span>
                 {artist.disambiguation && (
-                  <span className="ml-1.5 text-muted-foreground">({artist.disambiguation})</span>
+                  <span className="ml-2 text-sm text-muted-foreground">
+                    {artist.disambiguation}
+                  </span>
                 )}
               </button>
             </li>
@@ -92,7 +97,7 @@ export function ArtistSearch({ onSelect }: ArtistSearchProps) {
       )}
 
       {searched && results.length === 0 && (
-        <p className="text-sm text-muted-foreground">No artists found for &quot;{query}&quot;.</p>
+        <p className="text-sm text-muted-foreground">No artists found for “{query}”.</p>
       )}
     </div>
   )

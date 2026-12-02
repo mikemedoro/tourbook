@@ -1,46 +1,79 @@
 "use client"
 
-import { Star } from "lucide-react"
+import { Fragment } from "react"
 
-import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 
-interface SongHighlighterProps {
-  songs: Array<{ name: string; isEncore: boolean }>
-  highlighted: Set<string>
-  onToggle: (name: string) => void
+export type HighlightSong = {
+  /** Stable key for the highlighted set: a row id when editing, the title when logging. */
+  key: string
+  name: string
+  isEncore: boolean
 }
 
+interface SongHighlighterProps {
+  songs: HighlightSong[]
+  highlighted: Set<string>
+  onToggle: (key: string) => void
+}
+
+/**
+ * The setlist drawn exactly as the show page draws it, with every row a
+ * toggle. Picking a song previews the highlighted row it will become.
+ */
 export function SongHighlighter({ songs, highlighted, onToggle }: SongHighlighterProps) {
   if (songs.length === 0) return null
+  const firstEncore = songs.findIndex((s) => s.isEncore)
 
   return (
-    <div className="flex flex-col gap-2">
-      <p className="text-xs text-muted-foreground">Click a song to mark it as a highlight.</p>
-      <div className="flex flex-wrap gap-1.5">
-        {songs.map((song, i) => {
-          const isHighlighted = highlighted.has(song.name)
-          return (
-            <button
-              key={`${song.name}-${i}`}
-              type="button"
-              onClick={() => onToggle(song.name)}
-              className="rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-            >
-              <Badge
-                variant={isHighlighted ? "default" : "outline"}
+    <ol className="-mx-3 border-t">
+      {songs.map((song, i) => {
+        const on = highlighted.has(song.key)
+        return (
+          <Fragment key={`${song.key}-${i}`}>
+            {i === firstEncore && i > 0 && (
+              <li
+                aria-hidden="true"
+                className="border-b border-dashed border-rule px-3 pt-5 pb-2 type-label"
+              >
+                Encore
+              </li>
+            )}
+            <li>
+              <button
+                type="button"
+                aria-pressed={on}
+                onClick={() => onToggle(song.key)}
                 className={cn(
-                  "cursor-pointer text-xs transition-colors",
-                  song.isEncore && "italic opacity-80",
+                  "grid w-full cursor-pointer grid-cols-setlist items-baseline gap-x-2 border-b px-3 py-2.5 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset",
+                  on ? "bg-muted font-semibold" : "hover:bg-card",
                 )}
               >
-                {isHighlighted && <Star className="mr-1 h-3 w-3 fill-current" />}
-                {song.name}
-              </Badge>
-            </button>
-          )
-        })}
-      </div>
-    </div>
+                <span
+                  className={cn(
+                    "font-mono text-meta tabular-nums",
+                    on ? "text-signal" : "text-label",
+                  )}
+                >
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="min-w-0 text-base break-words">
+                  {song.name || (
+                    <span className="font-normal text-muted-foreground italic">Unnamed song</span>
+                  )}
+                  {song.isEncore && <span className="sr-only"> (encore)</span>}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className={cn("type-label font-normal", on ? "text-signal" : "text-transparent")}
+                >
+                  Highlight
+                </span>
+              </button>
+            </li>
+          </Fragment>
+        )
+      })}
+    </ol>
   )
 }

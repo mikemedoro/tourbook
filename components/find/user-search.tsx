@@ -1,13 +1,13 @@
 "use client"
 
-import Link from "next/link"
 import { useCallback, useEffect, useState } from "react"
 import { Loader2, Search } from "lucide-react"
 
 import { FollowButton } from "@/components/follows/follow-button"
 import { EmptyState } from "@/components/ui/empty-state"
 import { Input } from "@/components/ui/input"
-import { Ticket, TicketBody } from "@/components/ui/ticket"
+import { Label } from "@/components/ui/label"
+import { ListHead } from "@/components/ui/list-head"
 import { UserRow } from "@/components/users/user-row"
 import { createClient } from "@/lib/supabase/client"
 
@@ -23,7 +23,8 @@ interface UserSearchProps {
 }
 
 export function UserSearch({ currentUserId }: UserSearchProps) {
-  const supabase = createClient()
+  // One client for the component's life, so it can sit in hook dependencies
+  const [supabase] = useState(createClient)
   const [query, setQuery] = useState("")
   const [results, setResults] = useState<UserResult[]>([])
   const [following, setFollowing] = useState<Set<string>>(new Set())
@@ -40,8 +41,7 @@ export function UserSearch({ currentUserId }: UserSearchProps) {
         if (data)
           setFollowing(new Set((data as { following_id: string }[]).map((r) => r.following_id)))
       })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentUserId])
+  }, [supabase, currentUserId])
 
   const search = useCallback(
     async (q: string) => {
@@ -67,9 +67,8 @@ export function UserSearch({ currentUserId }: UserSearchProps) {
       setResults((data as UserResult[]) ?? [])
       setSearched(true)
       setLoading(false)
-      // eslint-disable-next-line react-hooks/exhaustive-deps
     },
-    [currentUserId],
+    [supabase, currentUserId],
   )
 
   // Debounce search
@@ -89,43 +88,56 @@ export function UserSearch({ currentUserId }: UserSearchProps) {
     })
   }
 
+  const trimmed = query.trim()
+
   return (
-    <div className="flex flex-col gap-6">
-      <div className="relative">
-        <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          className="pl-9"
-          placeholder="Search by username…"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          autoFocus
-        />
-        {loading && (
-          <Loader2 className="absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />
-        )}
+    <div className="flex flex-col gap-10">
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="find-username">Username</Label>
+        <div className="relative">
+          <Search
+            aria-hidden="true"
+            className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+          />
+          <Input
+            id="find-username"
+            type="search"
+            className="pl-9"
+            placeholder="Search by username…"
+            autoComplete="off"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            autoFocus
+          />
+          {loading && (
+            <Loader2 className="absolute top-1/2 right-3 size-4 -translate-y-1/2 animate-spin text-muted-foreground" />
+          )}
+        </div>
       </div>
 
       {searched && results.length === 0 && (
-        <EmptyState
-          title="No users found"
-          description="Try a different username, or check the spelling."
-        />
+        <div className="border border-dashed border-rule">
+          <EmptyState
+            title="No matches"
+            description={`No public profile has a username like “${trimmed}”. Check the spelling, or try part of it.`}
+          />
+        </div>
       )}
 
       {results.length > 0 && (
-        <Ticket perforated={false}>
-          <TicketBody className="gap-0 p-0">
-            <div className="divide-y">
-              {results.map((user) => (
+        <section aria-labelledby="find-results">
+          <ListHead
+            id="find-results"
+            title="People"
+            aside={`${results.length}${results.length === 20 ? "+" : ""} ${results.length === 1 ? "match" : "matches"}`}
+          />
+          <ul className="divide-y border-b">
+            {results.map((user) => (
+              <li key={user.id}>
                 <UserRow
-                  key={user.id}
+                  className="px-0"
                   username={user.username}
                   displayName={user.display_name}
-                  primary={
-                    <Link href={`/profile/${user.username}`} className="hover:underline">
-                      @{user.username}
-                    </Link>
-                  }
                   secondary={user.bio}
                   action={
                     <FollowButton
@@ -136,10 +148,10 @@ export function UserSearch({ currentUserId }: UserSearchProps) {
                     />
                   }
                 />
-              ))}
-            </div>
-          </TicketBody>
-        </Ticket>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   )

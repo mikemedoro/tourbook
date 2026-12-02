@@ -1,14 +1,16 @@
+import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
 
 import { PageHeader } from "@/components/layout/page-header"
 import { EditShowForm } from "@/components/shows/edit-show-form"
-import { Ticket, TicketBody } from "@/components/ui/ticket"
 import { createClient } from "@/lib/supabase/server"
-import { ShowWithRelations } from "@/types/database"
+import type { ShowWithRelations } from "@/types/database"
 
 interface Props {
   params: Promise<{ id: string }>
 }
+
+export const metadata: Metadata = { title: "Edit show" }
 
 export default async function EditShowPage({ params }: Props) {
   const { id } = await params
@@ -40,16 +42,9 @@ export default async function EditShowPage({ params }: Props) {
   const profile = rawProfile as { username: string } | null
 
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-6">
-      <PageHeader
-        title="Edit show"
-        description="Update your ratings, notes, and song highlights."
-      />
-      <Ticket perforated={false}>
-        <TicketBody className="gap-6 p-6">
-          <EditShowForm show={show} username={profile?.username ?? ""} />
-        </TicketBody>
-      </Ticket>
+    <div className="mx-auto flex max-w-2xl flex-col gap-8">
+      <PageHeader title="Edit show" />
+      <EditShowForm show={show} username={profile?.username ?? ""} />
     </div>
   )
 }

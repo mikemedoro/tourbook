@@ -9,6 +9,7 @@ import { toast } from "sonner"
 import { z } from "zod"
 
 import { Button } from "@/components/ui/button"
+import { FieldCell } from "@/components/ui/form-section"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { createClient } from "@/lib/supabase/client"
@@ -16,9 +17,9 @@ import { createClient } from "@/lib/supabase/client"
 const schema = z.object({
   username: z
     .string()
-    .min(3, "Must be at least 3 characters")
-    .max(30, "Must be 30 characters or fewer")
-    .regex(/^[a-zA-Z0-9_]+$/, "Only letters, numbers, and underscores"),
+    .min(3, "At least 3 characters.")
+    .max(30, "30 characters at most.")
+    .regex(/^[a-zA-Z0-9_]+$/, "Letters, numbers and underscores only."),
 })
 
 type FormValues = z.infer<typeof schema>
@@ -49,7 +50,7 @@ export function UsernameForm({ defaultUsername }: { defaultUsername: string }) {
       .maybeSingle()
 
     if (existing) {
-      setError("username", { message: "Username is already taken" })
+      setError("username", { message: "That username is taken." })
       setSaving(false)
       return
     }
@@ -71,9 +72,9 @@ export function UsernameForm({ defaultUsername }: { defaultUsername: string }) {
 
     if (error) {
       if (error.code === "23505") {
-        setError("username", { message: "Username is already taken" })
+        setError("username", { message: "That username is taken." })
       } else {
-        toast.error("Failed to save username.")
+        toast.error("Couldn’t save your username. Try again.")
       }
       return
     }
@@ -83,8 +84,8 @@ export function UsernameForm({ defaultUsername }: { defaultUsername: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1.5">
+    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-8" noValidate>
+      <FieldCell id="username" error={errors.username?.message}>
         <Label htmlFor="username">Username</Label>
         <Input
           id="username"
@@ -93,10 +94,9 @@ export function UsernameForm({ defaultUsername }: { defaultUsername: string }) {
           autoFocus
           {...register("username")}
         />
-        {errors.username && <p className="text-xs text-destructive">{errors.username.message}</p>}
-      </div>
-      <Button type="submit" disabled={saving} className="w-full">
-        {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+      </FieldCell>
+      <Button type="submit" variant="signal" size="lg" disabled={saving} className="w-full">
+        {saving && <Loader2 className="animate-spin" />}
         Continue
       </Button>
     </form>

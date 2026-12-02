@@ -9,7 +9,8 @@ import { useForm } from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
 
-import { StarRating } from "@/components/shows/star-rating"
+import { RatingFields, type RatingField } from "@/components/shows/rating-input"
+import { SongHighlighter } from "@/components/shows/song-highlighter"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -21,18 +22,21 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { FormActions } from "@/components/ui/form-actions"
+import { FieldCell, FormSection, Optional } from "@/components/ui/form-section"
+import { Frame } from "@/components/ui/frame"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Separator } from "@/components/ui/separator"
 import { Textarea } from "@/components/ui/textarea"
+import { cityLabel } from "@/lib/archive"
+import { cleanArtistName } from "@/lib/artist-tally"
+import { showPhotoUrl } from "@/lib/photos"
 import { createClient } from "@/lib/supabase/client"
-import { ShowPhoto, ShowWithRelations } from "@/types/database"
+import type { ShowPhoto, ShowWithRelations } from "@/types/database"
 
 const schema = z.object({
-  show_date: z.string().min(1, "Date is required"),
+  show_date: z.string().min(1, "Add the date of the show."),
   other_acts: z.string().max(500).optional(),
   notes: z.string().max(2000).optional(),
 })
@@ -103,7 +107,7 @@ export function EditShowForm({ show, username }: EditShowFormProps) {
     setDeleting(true)
     const { error } = await supabase.from("shows").delete().eq("id", show.id)
     if (error) {
-      toast.error("Failed to delete show.")
+      toast.error("Couldn’t delete the show. Try again.")
       setDeleting(false)
       return
     }
@@ -117,7 +121,7 @@ export function EditShowForm({ show, username }: EditShowFormProps) {
       .from("show-photos")
       .remove([photo.storage_path])
     if (storageError) {
-      toast.error("Failed to delete photo.")
+      toast.error("Couldn’t remove the photo. Try again.")
       return
     }
     await supabase.from("show_photos").delete().eq("id", photo.id)
@@ -177,7 +181,7 @@ export function EditShowForm({ show, username }: EditShowFormProps) {
           const { error } = await supabase.storage
             .from("show-photos")
             .upload(path, file, { contentType: file.type })
-          if (error) toast.error(`Photo upload failed: ${error.message}`)
+          if (error) toast.error(`Couldn’t upload ${file.name}.`)
           else paths.push(path)
         }
         if (paths.length > 0) {
@@ -192,201 +196,199 @@ export function EditShowForm({ show, username }: EditShowFormProps) {
       }
 
       toast.success("Show updated.")
-      router.push(`/profile/${username}`)
+      router.push(`/show/${show.id}`)
       router.refresh()
     } catch (err) {
-      toast.error((err as Error).message ?? "Failed to update show.")
+      console.error("Show update failed:", err)
+      toast.error("Couldn’t save your changes. Try again.")
     } finally {
       setSaving(false)
     }
   }
 
-  const ratings: [string, number, (v: number) => void][] = [
-    ["Overall", overallRating, setOverallRating],
-    ["Sound", soundRating, setSoundRating],
-    ["Setlist", setlistRating, setSetlistRating],
-    ["Venue", venueRating, setVenueRating],
-    ["Crowd", crowdRating, setCrowdRating],
+  const ratingFields: RatingField[] = [
+    { label: "Overall", value: overallRating, onChange: setOverallRating },
+    { label: "Sound", value: soundRating, onChange: setSoundRating },
+    { label: "Setlist", value: setlistRating, onChange: setSetlistRating },
+    { label: "Venue", value: venueRating, onChange: setVenueRating },
+    { label: "Crowd", value: crowdRating, onChange: setCrowdRating },
   ]
 
+  const songs = [...show.setlist_songs].sort((a, b) => a.position - b.position)
+  const n = (i: number) => (songs.length > 0 ? i : i - 1)
+
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
-      {/* Show info (read-only) */}
-      <div className="flex flex-col gap-1.5 border-l-2 border-primary pl-3">
-        <h2 className="font-heading text-xl leading-tight font-bold tracking-[-0.02em] uppercase">
-          {show.artist_name}
-        </h2>
-        <p className="font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
-          {show.venue_name} · {show.venue_city}
-          {show.venue_state ? `, ${show.venue_state}` : ""}
-        </p>
-      </div>
-
-      {/* Date */}
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="show_date">Show date *</Label>
-        <Input id="show_date" type="date" {...register("show_date")} />
-        {errors.show_date && <p className="text-xs text-destructive">{errors.show_date.message}</p>}
-      </div>
-
-      {/* Highlighted songs */}
-      {show.setlist_songs.length > 0 && (
-        <>
-          <Separator />
+    <form onSubmit={handleSubmit(onSubmit)} noValidate>
+      <Frame as="div">
+        <FormSection n={1} title="The show">
+          {/* Artist and venue come from setlist.fm and stay fixed */}
           <div className="flex flex-col gap-2">
-            <Label>Highlighted songs</Label>
-            <p className="text-xs text-muted-foreground">Click a song to toggle its highlight</p>
-            <div className="flex flex-wrap gap-2">
-              {[...show.setlist_songs]
-                .sort((a, b) => a.position - b.position)
-                .map((song) => (
-                  <button key={song.id} type="button" onClick={() => toggleHighlight(song.id)}>
-                    <Badge
-                      variant={highlighted.has(song.id) ? "default" : "outline"}
-                      className="max-w-75"
-                    >
-                      <span className="min-w-0 truncate">{song.song_name}</span>
-                    </Badge>
-                  </button>
-                ))}
-            </div>
-          </div>
-        </>
-      )}
-
-      <Separator />
-
-      {/* Ratings */}
-      <div className="flex flex-col gap-4">
-        <Label>Ratings</Label>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {ratings.map(([label, value, onChange]) => (
-            <div key={label} className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium">{label}</span>
-              <StarRating value={value} onChange={onChange} label={label} />
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <Separator />
-
-      {/* Notes */}
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="notes">Notes</Label>
-        <Textarea id="notes" rows={4} placeholder="How was the show?" {...register("notes")} />
-      </div>
-
-      <Separator />
-
-      {/* Other acts */}
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="other_acts">Other acts</Label>
-        <div className="flex gap-2">
-          <Input id="other_acts" placeholder="e.g. Pixies, Oasis" {...register("other_acts")} />
-          {show.setlist_id && (
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              disabled={loadingOtherActs}
-              onClick={fetchOtherActs}
-              title="Fetch other acts from Setlist.fm"
-            >
-              {loadingOtherActs ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <RefreshCw className="h-4 w-4" />
-              )}
-            </Button>
-          )}
-        </div>
-      </div>
-
-      <Separator />
-
-      {/* Photos */}
-      <div className="flex flex-col gap-2">
-        <Label>Photos</Label>
-        {existingPhotos.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {existingPhotos.map((photo) => (
-              <div key={photo.id} className="group relative h-24 w-32 overflow-hidden rounded-md">
-                <Image
-                  src={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/show-photos/${photo.storage_path}`}
-                  alt="Show photo"
-                  fill
-                  sizes="128px"
-                  className="object-cover"
-                />
-                <button
-                  type="button"
-                  onClick={() => handleDeletePhoto(photo)}
-                  className="absolute top-1 right-1 rounded-full bg-black/60 p-0.5 opacity-0 transition-opacity group-hover:opacity-100"
-                >
-                  <X className="h-3.5 w-3.5 text-white" />
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-        {existingPhotos.length < 1 && (
-          <div className="flex flex-col gap-1">
-            <Input type="file" accept="image/*" multiple onChange={handleNewPhotoChange} />
-            <p className="text-xs text-muted-foreground">
-              {1 - existingPhotos.length} slot{1 - existingPhotos.length !== 1 ? "s" : ""} remaining
+            <p className="type-headliner text-3xl sm:text-4xl">
+              {cleanArtistName(show.artist_name)}
+            </p>
+            <p className="text-muted-foreground">
+              {[show.venue_name.trim(), cityLabel(show)].filter(Boolean).join(", ")}
             </p>
           </div>
-        )}
-      </div>
+          <FieldCell id="show_date" error={errors.show_date?.message} className="sm:w-1/2">
+            <Label htmlFor="show_date">Date</Label>
+            <Input id="show_date" type="date" {...register("show_date")} />
+          </FieldCell>
+        </FormSection>
 
-      <FormActions
-        destructive={
-          <AlertDialog>
-            <AlertDialogTrigger
-              type="button"
-              className={buttonVariants({ variant: "destructive" })}
-              disabled={saving || deleting}
-            >
-              <Trash2 className="mr-1.5 h-4 w-4" />
-              Delete
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Delete this show?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  This will permanently delete <strong>{show.artist_name}</strong> at{" "}
-                  {show.venue_name}. This cannot be undone.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction
-                  onClick={handleDelete}
-                  disabled={deleting}
-                  className={buttonVariants({ variant: "destructive-solid" })}
+        {songs.length > 0 && (
+          <FormSection
+            n={2}
+            title="Highlights"
+            aside={`${highlighted.size} of ${songs.length}`}
+            hint="Tap the songs you’d want to remember."
+          >
+            <SongHighlighter
+              songs={songs.map((song) => ({
+                key: song.id,
+                name: song.song_name,
+                isEncore: song.is_encore,
+              }))}
+              highlighted={highlighted}
+              onToggle={toggleHighlight}
+            />
+          </FormSection>
+        )}
+
+        <FormSection n={n(3)} title="Ratings" hint="Out of 5. Leave any you don’t want to score.">
+          <RatingFields fields={ratingFields} />
+        </FormSection>
+
+        <FormSection n={n(4)} title="Notes and photo">
+          <FieldCell id="other_acts" hint="Separate names with commas.">
+            <Label htmlFor="other_acts">
+              Also on the bill <Optional />
+            </Label>
+            <div className="flex items-end gap-3">
+              <Input
+                id="other_acts"
+                placeholder="e.g. Jockstrap, Good Looks"
+                {...register("other_acts")}
+              />
+              {show.setlist_id && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={loadingOtherActs}
+                  onClick={fetchOtherActs}
                 >
-                  {deleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  Delete show
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        }
-      >
-        <Button type="submit" disabled={saving || deleting}>
-          {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          Save changes
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => router.back()}
-          disabled={saving || deleting}
+                  {loadingOtherActs ? <Loader2 className="animate-spin" /> : <RefreshCw />}
+                  Refetch
+                </Button>
+              )}
+            </div>
+          </FieldCell>
+
+          <FieldCell>
+            <Label htmlFor="notes">
+              Notes <Optional />
+            </Label>
+            <Textarea
+              id="notes"
+              rows={4}
+              placeholder="What do you want to remember about the night?"
+              className="font-serif text-2xl leading-snug md:text-2xl"
+              {...register("notes")}
+            />
+          </FieldCell>
+
+          <FieldCell
+            id="photos"
+            hint={
+              existingPhotos.length > 0
+                ? "Remove this photo to add a different one."
+                : newPhotoFiles.length > 0
+                  ? `${newPhotoFiles[0].name} selected`
+                  : "One photo, shown at the top of the show."
+            }
+          >
+            <Label htmlFor="photos">
+              Photo <Optional />
+            </Label>
+            {existingPhotos.map((photo) => (
+              <div
+                key={photo.id}
+                className="relative aspect-3/2 w-full max-w-xs overflow-hidden border"
+              >
+                <Image
+                  src={showPhotoUrl(photo.storage_path)}
+                  alt="Your photo from the show"
+                  fill
+                  sizes="320px"
+                  className="object-cover"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleDeletePhoto(photo)}
+                  className="absolute top-2 right-2 border-rule bg-background/90 hover:bg-background"
+                >
+                  <X />
+                  Remove
+                </Button>
+              </div>
+            ))}
+            {existingPhotos.length === 0 && (
+              <Input id="photos" type="file" accept="image/*" onChange={handleNewPhotoChange} />
+            )}
+          </FieldCell>
+        </FormSection>
+
+        <FormActions
+          className="border-t px-4 py-4 sm:px-6"
+          destructive={
+            <AlertDialog>
+              <AlertDialogTrigger
+                type="button"
+                className={buttonVariants({ variant: "destructive" })}
+                disabled={saving || deleting}
+              >
+                <Trash2 />
+                Delete
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Delete this show?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    {cleanArtistName(show.artist_name)} at {show.venue_name.trim()} comes off your
+                    profile, with its setlist, ratings, notes and photo. This can’t be undone.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Keep it</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={handleDelete}
+                    disabled={deleting}
+                    variant="destructive-solid"
+                  >
+                    {deleting && <Loader2 className="animate-spin" />}
+                    Delete show
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          }
         >
-          Cancel
-        </Button>
-      </FormActions>
+          <Button type="submit" disabled={saving || deleting}>
+            {saving && <Loader2 className="animate-spin" />}
+            {saving ? "Saving…" : "Save changes"}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => router.back()}
+            disabled={saving || deleting}
+          >
+            Cancel
+          </Button>
+        </FormActions>
+      </Frame>
     </form>
   )
 }

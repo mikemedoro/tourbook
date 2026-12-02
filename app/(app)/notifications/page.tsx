@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 
 import { PageHeader } from "@/components/layout/page-header"
@@ -15,6 +16,8 @@ type NotificationRow = {
     display_name: string | null
   } | null
 }
+
+export const metadata: Metadata = { title: "Alerts" }
 
 export default async function NotificationsPage() {
   const supabase = await createClient()
@@ -59,7 +62,7 @@ export default async function NotificationsPage() {
     }))
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-8">
       <PageHeader title="Notifications" />
       <NotificationsList notifications={items} />
     </div>

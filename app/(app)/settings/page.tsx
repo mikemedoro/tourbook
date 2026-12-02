@@ -1,10 +1,12 @@
+import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 
 import { PageHeader } from "@/components/layout/page-header"
 import { EditProfileForm } from "@/components/profile/edit-profile-form"
-import { Ticket, TicketBody } from "@/components/ui/ticket"
 import { createClient } from "@/lib/supabase/server"
-import { Profile } from "@/types/database"
+import type { Profile } from "@/types/database"
+
+export const metadata: Metadata = { title: "Edit profile" }
 
 export default async function SettingsPage() {
   const supabase = await createClient()
@@ -24,13 +26,9 @@ export default async function SettingsPage() {
   if (!profile) redirect("/login")
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader title="Edit profile" description="Update your public profile info." />
-      <Ticket perforated={false}>
-        <TicketBody className="gap-6 p-6">
-          <EditProfileForm profile={profile} />
-        </TicketBody>
-      </Ticket>
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-8">
+      <PageHeader title="Edit profile" description="How you appear to other people on Tourbook." />
+      <EditProfileForm profile={profile} />
     </div>
   )
 }

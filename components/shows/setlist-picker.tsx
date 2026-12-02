@@ -3,10 +3,10 @@
 import { useRef, useState } from "react"
 import { Loader2, X } from "lucide-react"
 
-import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
-import { SetlistFmSetlist } from "@/types/setlistfm"
+import type { SetlistFmSetlist } from "@/types/setlistfm"
 
 interface SetlistPickerProps {
   mbid: string
@@ -70,12 +70,16 @@ export function SetlistPicker({ mbid, onSelect }: SetlistPickerProps) {
 
   function formatDate(dateStr: string) {
     const [day, month, year] = dateStr.split("-")
-    return new Date(Date.UTC(+year, +month - 1, +day)).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-      timeZone: "UTC",
-    })
+    // "Fri 16 Oct 2026", the same date form as the feed
+    return new Date(Date.UTC(+year, +month - 1, +day))
+      .toLocaleDateString("en-GB", {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC",
+      })
+      .replace(/,/g, "")
   }
 
   const filtered = textFilter.trim()
@@ -90,23 +94,18 @@ export function SetlistPicker({ mbid, onSelect }: SetlistPickerProps) {
     : setlists
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3">
       {!loaded && (
-        <button
+        <Button
           type="button"
+          variant="outline"
           onClick={() => load(1)}
           disabled={loading}
-          className="cursor-pointer self-start text-sm text-foreground underline decoration-primary decoration-2 underline-offset-4 hover:decoration-foreground"
+          className="self-start"
         >
-          {loading ? (
-            <span className="flex items-center gap-1.5">
-              <Loader2 className="h-3 w-3 animate-spin" />
-              Loading setlists…
-            </span>
-          ) : (
-            "Browse recent setlists"
-          )}
-        </button>
+          {loading && <Loader2 className="animate-spin" />}
+          {loading ? "Loading setlists…" : "Browse setlists"}
+        </Button>
       )}
 
       {loaded && (
@@ -116,24 +115,27 @@ export function SetlistPicker({ mbid, onSelect }: SetlistPickerProps) {
             placeholder="Year"
             value={yearInput}
             onChange={(e) => handleYearChange(e.target.value)}
-            className="h-8 w-24 text-sm"
+            aria-label="Year"
+            className="w-24"
             min={1960}
             max={new Date().getFullYear()}
           />
           <div className="relative flex-1">
             <Input
               placeholder="Filter by venue or city…"
+              aria-label="Filter by venue or city"
               value={textFilter}
               onChange={(e) => setTextFilter(e.target.value)}
-              className="h-8 pr-7 text-sm"
+              className="pr-8"
             />
             {textFilter && (
               <button
                 type="button"
                 onClick={() => setTextFilter("")}
+                aria-label="Clear filter"
                 className="absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="size-4" />
               </button>
             )}
           </div>
@@ -151,28 +153,35 @@ export function SetlistPicker({ mbid, onSelect }: SetlistPickerProps) {
       )}
 
       {filtered.length > 0 && (
-        <ul className="max-h-95 divide-y overflow-y-auto rounded-md border bg-popover">
+        <ul className="max-h-96 divide-y overflow-y-auto border border-rule bg-popover">
           {filtered.map((s) => {
             const songCount = s.sets.set.reduce((acc, set) => acc + set.song.length, 0)
             return (
               <li key={s.id}>
                 <button
                   type="button"
+                  aria-pressed={selected === s.id}
                   onClick={() => handleSelect(s)}
                   className={cn(
-                    "w-full px-3 py-2 text-left text-sm transition-colors",
-                    selected === s.id ? "bg-primary/10 font-medium" : "hover:bg-muted",
+                    "grid w-full grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-0.5 border-l-2 px-3 py-2.5 text-left transition-colors focus-visible:bg-muted focus-visible:outline-none",
+                    selected === s.id
+                      ? "border-signal bg-muted"
+                      : "border-transparent hover:bg-muted",
                   )}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span>
-                      {formatDate(s.eventDate)} · {s.venue.name}, {s.venue.city.name}
+                  <span className="font-mono text-meta uppercase">{formatDate(s.eventDate)}</span>
+                  <span className="type-label">
+                    {songCount} {songCount === 1 ? "song" : "songs"}
+                  </span>
+                  <span className="col-span-2 min-w-0 truncate">
+                    {s.venue.name}
+                    <span className="text-muted-foreground">, {s.venue.city.name}</span>
+                  </span>
+                  {s.tour && (
+                    <span className="col-span-2 truncate text-sm text-muted-foreground">
+                      {s.tour.name}
                     </span>
-                    <Badge variant="outline" className="shrink-0 text-xs">
-                      {songCount} songs
-                    </Badge>
-                  </div>
-                  {s.tour && <span className="text-xs text-muted-foreground">{s.tour.name}</span>}
+                  )}
                 </button>
               </li>
             )
@@ -181,21 +190,17 @@ export function SetlistPicker({ mbid, onSelect }: SetlistPickerProps) {
       )}
 
       {loaded && hasMore && !textFilter && (
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
           onClick={() => load(page + 1, activeYear ?? undefined)}
           disabled={loading}
-          className="cursor-pointer self-start text-sm text-foreground underline decoration-primary decoration-2 underline-offset-4 hover:decoration-foreground"
+          className="self-start"
         >
-          {loading ? (
-            <span className="flex items-center gap-1.5">
-              <Loader2 className="h-3 w-3 animate-spin" />
-              Loading…
-            </span>
-          ) : (
-            "Load more"
-          )}
-        </button>
+          {loading && <Loader2 className="animate-spin" />}
+          {loading ? "Loading…" : "Load more"}
+        </Button>
       )}
     </div>
   )
