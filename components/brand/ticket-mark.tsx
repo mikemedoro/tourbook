@@ -6,7 +6,7 @@ import type { SVGProps } from "react"
  * public/logo.svg is the full lockup — a 800x330 ticket wrapping the wordmark —
  * where the perforation is only ~6% of the height and disappears below ~40px.
  * This redraws the same idea at a legible aspect: notches on both edges at the
- * midpoint, matching the tear line on ShowCard so the mark and the cards read
+ * midpoint, matching the tear line on the show ticket so the mark and the tickets read
  * as one language. Traced as a single path so it needs no <mask> id.
  */
 export function TicketMark(props: SVGProps<SVGSVGElement>) {

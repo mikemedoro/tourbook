@@ -17,7 +17,7 @@ interface EmptyStateProps {
 export function EmptyState({ title, description, action, className }: EmptyStateProps) {
   return (
     <div className={cn("flex flex-col items-center gap-3 px-6 py-16 text-center", className)}>
-      <p className="font-heading text-base font-bold tracking-[-0.01em] uppercase">{title}</p>
+      <p className="type-title text-2xl">{title}</p>
       {description && <p className="max-w-sm text-sm text-muted-foreground">{description}</p>}
       {action && <div className="mt-1 flex flex-wrap justify-center gap-3">{action}</div>}
     </div>

@@ -1,600 +1,941 @@
 import type { Metadata } from "next"
-import { Trash2 } from "lucide-react"
+import Link from "next/link"
 
+import { TicketMark } from "@/components/brand/ticket-mark"
 import { Wordmark } from "@/components/brand/wordmark"
 import { PageHeader } from "@/components/layout/page-header"
-import { StarRating } from "@/components/shows/star-rating"
-import { Button } from "@/components/ui/button"
+import {
+  OverallScore,
+  RatingAspects,
+  RatingBars,
+  RatingStrip,
+} from "@/components/shows/rating-bars"
+import { SetlistProgramme } from "@/components/shows/setlist-programme"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { EmptyState } from "@/components/ui/empty-state"
 import { FormActions } from "@/components/ui/form-actions"
+import { FieldCell, FieldGroup } from "@/components/ui/form-section"
+import { Frame, FrameBar, FrameFacts, Serial } from "@/components/ui/frame"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { ListHead } from "@/components/ui/list-head"
+import { Separator } from "@/components/ui/separator"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
-import { Ticket, TicketBody, TicketStub, TicketTear } from "@/components/ui/ticket"
 import { UserRow } from "@/components/users/user-row"
+import { cn, getInitials, userAvatarColor } from "@/lib/utils"
+import type { SetlistSong } from "@/types/database"
 
-import { StarRatingDemo, ThemeToggle, TokenValue } from "./token-readout"
+import {
+  HighlighterDemo,
+  OverlayDemos,
+  RatingInputDemo,
+  SelectDemo,
+  SwitchDemo,
+  TabsDemo,
+} from "./demos"
+import { ContrastValue, TokenValue } from "./token-readout"
 
 export const metadata: Metadata = {
-  title: "Tourbook style guide",
+  title: "Style guide",
 }
 
-const meta = "font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground"
+/* ---------------------------------------------------------------------------
+ * Page scaffolding. Sections are numbered and ruled like the archive's year
+ * headings, so the guide is set in the system it documents.
+ * ------------------------------------------------------------------------- */
+
+const SECTIONS = [
+  ["colour", "Colour"],
+  ["type", "Type"],
+  ["structure", "Structure"],
+  ["elements", "HTML elements"],
+  ["buttons", "Buttons"],
+  ["forms", "Forms"],
+  ["navigation", "Navigation"],
+  ["records", "Records"],
+  ["feedback", "Feedback"],
+  ["writing", "Writing"],
+  ["audit", "Open issues"],
+] as const
 
 function Section({
-  n,
-  title,
+  id,
   lede,
   children,
 }: {
-  n: string
-  title: string
-  lede?: string
+  id: (typeof SECTIONS)[number][0]
+  lede?: React.ReactNode
   children: React.ReactNode
 }) {
+  const i = SECTIONS.findIndex(([s]) => s === id)
   return (
-    <section className="flex flex-col gap-6 border-t pt-8">
-      <div className="flex flex-col gap-2">
-        <span className={meta}>{n}</span>
-        <h2 className="font-heading text-2xl font-bold tracking-[-0.02em] uppercase">{title}</h2>
-        {lede && <p className="max-w-2xl text-sm text-muted-foreground">{lede}</p>}
+    <section id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-24">
+      <div className="flex items-baseline gap-4 border-b-3 border-foreground pb-3">
+        <span className="font-mono text-meta text-label tabular-nums">
+          {String(i + 1).padStart(2, "0")}
+        </span>
+        <h2 id={`${id}-heading`} className="type-title text-3xl sm:text-4xl">
+          {SECTIONS[i][1]}
+        </h2>
       </div>
-      {children}
+      {lede && <p className="mt-4 max-w-2xl text-muted-foreground">{lede}</p>}
+      <div className="mt-8 flex flex-col gap-10">{children}</div>
     </section>
   )
 }
 
-function Swatch({ name, className, note }: { name: string; className: string; note?: string }) {
+/** A labelled specimen: what it is on the left, the real thing on the right. */
+function Spec({
+  label,
+  note,
+  children,
+  className,
+}: {
+  label: string
+  note?: React.ReactNode
+  children: React.ReactNode
+  className?: string
+}) {
   return (
-    <div className="flex flex-col gap-2">
-      <div className={`h-16 rounded-md border ${className}`} />
-      <div className="flex flex-col gap-0.5">
-        <code className="font-mono text-[11px]">--{name}</code>
+    <div className="grid gap-3 border-t border-rule pt-4 md:grid-cols-[12rem_minmax(0,1fr)] md:gap-8">
+      <div className="flex flex-col gap-1.5">
+        <h3 className="type-label text-foreground">{label}</h3>
+        {note && <p className="text-sm text-muted-foreground">{note}</p>}
+      </div>
+      <div className={cn("min-w-0", className)}>{children}</div>
+    </div>
+  )
+}
+
+function Code({ children }: { children: React.ReactNode }) {
+  return <code className="font-mono text-[0.875em] text-foreground">{children}</code>
+}
+
+/* ---------------------------------------------------------------------------
+ * Colour
+ * ------------------------------------------------------------------------- */
+
+function Swatch({ name, note }: { name: string; note: string }) {
+  return (
+    <div className="flex flex-col bg-card">
+      <div className="h-14 border-b" style={{ background: `var(--${name})` }} />
+      <div className="flex flex-col gap-1 px-3 py-2.5">
+        <code className="font-mono text-meta-sm text-foreground">--{name}</code>
         <TokenValue name={`--${name}`} />
-        {note && <p className="text-[11px] text-muted-foreground">{note}</p>}
+        <p className="text-sm leading-snug text-muted-foreground">{note}</p>
       </div>
     </div>
   )
 }
 
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col gap-3 border-t py-4 sm:flex-row sm:items-center sm:gap-6">
-      <div className="w-40 shrink-0">
-        <span className={meta}>{label}</span>
-      </div>
-      <div className="min-w-0 flex-1">{children}</div>
-    </div>
-  )
-}
+const SURFACES = [
+  ["background", "The page."],
+  ["card", "Framed sheets, one step up."],
+  ["popover", "Menus and dialogs, one more step."],
+  ["muted", "Hover and highlighted rows."],
+  ["accent", "Menu focus, skeletons."],
+  ["secondary", "Toggled-on buttons."],
+] as const
+
+const INKS = [
+  ["foreground", "Body text, headliners, active rules."],
+  ["muted-foreground", "Secondary text, form labels."],
+  ["label", "Mono caps labels on facts."],
+  ["signal", "The one accent. Marks, Log show, focus."],
+  ["destructive", "Delete and errors only."],
+  ["input", "Control edges, hollow rating segments."],
+  ["rule", "Firm hairlines: control outlines, inner rules."],
+  ["border", "Soft hairlines between cells."],
+] as const
+
+const PAIRS: { fg: string; bg: string; use: string; min: number | null }[] = [
+  { fg: "foreground", bg: "background", use: "Body text", min: 4.5 },
+  { fg: "foreground", bg: "card", use: "Text in a sheet", min: 4.5 },
+  { fg: "muted-foreground", bg: "background", use: "Secondary text", min: 4.5 },
+  { fg: "muted-foreground", bg: "popover", use: "Secondary text in a dialog", min: 4.5 },
+  { fg: "label", bg: "background", use: "Labels on the page", min: 4.5 },
+  { fg: "label", bg: "card", use: "Labels in a sheet", min: 4.5 },
+  { fg: "signal", bg: "background", use: "Signal text and marks", min: 4.5 },
+  { fg: "signal", bg: "card", use: "Signal in a sheet", min: 4.5 },
+  { fg: "primary-foreground", bg: "signal", use: "Ink on the Log show button", min: 4.5 },
+  { fg: "primary-foreground", bg: "primary", use: "Ink on a default button", min: 4.5 },
+  { fg: "destructive", bg: "background", use: "Error messages", min: 4.5 },
+  { fg: "input", bg: "background", use: "Field edges", min: 3 },
+  { fg: "input", bg: "card", use: "Field edges in a sheet", min: 3 },
+  { fg: "rule", bg: "background", use: "Firm hairline", min: null },
+  { fg: "border", bg: "background", use: "Soft hairline", min: null },
+]
+
+/* ---------------------------------------------------------------------------
+ * Sample data for the record components
+ * ------------------------------------------------------------------------- */
+
+const SONGS = [
+  ["Simulation Swarm", false, false],
+  ["Change", false, true],
+  ["Time Escaping", false, false],
+  ["Not", false, true],
+  ["Vampire Empire", true, false],
+].map(([song_name, is_encore, is_highlighted], i) => ({
+  id: `sg-${i}`,
+  show_id: "sg",
+  position: i + 1,
+  song_name,
+  is_encore,
+  is_highlighted,
+})) as unknown as SetlistSong[]
+
+const ASPECTS = [
+  { label: "Sound", value: 4 },
+  { label: "Setlist", value: 5 },
+  { label: "Venue", value: 3 },
+  { label: "Crowd", value: 4 },
+]
 
 export default function StyleGuide() {
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-12 px-5 py-14 sm:px-6 sm:py-20">
-      <header className="flex flex-col gap-4">
-        <div className="flex items-center justify-between gap-4">
-          <Wordmark />
-          <ThemeToggle />
-        </div>
+    <div className="mx-auto flex max-w-5xl flex-col gap-16 px-4 py-10 sm:gap-20 sm:px-8 sm:py-16">
+      <header className="flex flex-col gap-6">
+        <Wordmark />
         <PageHeader
           title="Style guide"
-          description="The single source of truth for Tourbook's visual system. Token values on this page are read from globals.css at runtime and every component below is the real one, so this cannot drift from the app."
+          description="Day Sheet: tour crew paperwork in a dark room. Every component below is imported from the app and every value is read from globals.css in the browser, so this page can’t drift from what ships."
         />
+        <nav aria-label="Sections" className="border-t border-rule pt-4">
+          <ol className="flex flex-wrap gap-x-5 gap-y-2">
+            {SECTIONS.map(([id, title], i) => (
+              <li key={id}>
+                <a
+                  href={`#${id}`}
+                  className="font-mono text-meta-sm tracking-caps uppercase hover:text-signal"
+                >
+                  <span className="text-label tabular-nums">{String(i + 1).padStart(2, "0")}</span>{" "}
+                  {title}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
       </header>
 
+      {/* 01 ------------------------------------------------------------- */}
       <Section
-        n="01"
-        title="Brand"
-        lede="The app is a logbook for gig tickets, and the ticket is the organising idea: perforated card surfaces, poster-scale artist names, and serial-number metadata."
+        id="colour"
+        lede="Dark only. Warm greys, one ink, one orange. The orange goes on what the user picked out or what they can do next, never on decoration."
       >
-        <div className="grid gap-4 sm:grid-cols-3">
-          <Ticket className="rotate-[-1.2deg]">
-            <TicketBody className="gap-2 p-4">
-              <h3 className="font-heading text-lg leading-none font-bold tracking-[-0.02em] uppercase">
-                Big Thief
-              </h3>
-              <p className="font-mono text-[10px] tracking-[0.08em] text-muted-foreground uppercase">
-                Webster Hall · NY
-              </p>
-            </TicketBody>
-            <TicketTear />
-            <TicketStub className="h-12 px-4">
-              <span className={meta}>Nov 02 2023</span>
-            </TicketStub>
-          </Ticket>
-          <div className="sm:col-span-2">
-            <p className="text-sm text-muted-foreground">
-              The perforation is a real CSS mask, not a border image. It cuts notches out of both
-              edges at the tear line so the background, border and any full-bleed photo clip
-              together. The shadow is a <code className="font-mono text-xs">drop-shadow()</code>{" "}
-              filter on the parent, because a box-shadow would be clipped by the mask.
-            </p>
-            <p className="mt-3 text-sm text-muted-foreground">
-              Use the perforation only for a show. Surfaces without a stub pass{" "}
-              <code className="font-mono text-xs">perforated={"{false}"}</code>.
-            </p>
-          </div>
-        </div>
-      </Section>
-
-      <Section
-        n="02"
-        title="Colour"
-        lede="Derived from amber.health. Every neutral carries warm chroma, so nothing reads as default grey. Amber is reserved for actions and ratings; everything structural is ink on bone."
-      >
-        <div className="flex flex-col gap-6">
-          <div>
-            <p className={`${meta} mb-3`}>Surfaces</p>
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-              <Swatch name="background" className="bg-background" note="The page. Bone." />
-              <Swatch name="card" className="bg-card" note="Lifts off the page." />
-              <Swatch
-                name="secondary"
-                className="bg-secondary"
-                note="Clay. Chips, bands, the Following state."
-              />
-              <Swatch
-                name="muted"
-                className="bg-muted"
-                note="Wells and hover. Sits close to the page on purpose."
-              />
-            </div>
-          </div>
-
-          <div>
-            <p className={`${meta} mb-3`}>Ink</p>
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-              <Swatch name="foreground" className="bg-foreground" note="14.3:1 on bone" />
-              <Swatch
-                name="muted-foreground"
-                className="bg-muted-foreground"
-                note="4.9:1 on bone"
-              />
-              <Swatch name="border" className="bg-border" note="Dividers only" />
-              <Swatch name="input" className="bg-input" note="Field edges. 3:1 min." />
-            </div>
-          </div>
-
-          <div>
-            <p className={`${meta} mb-3`}>Accent</p>
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-              <Swatch name="primary" className="bg-primary" note="Actions. Ink on top." />
-              <Swatch name="star" className="bg-star" note="Ratings only" />
-              <Swatch name="destructive" className="bg-destructive" note="Delete" />
-              <Swatch name="accent" className="bg-accent" note="Menu hover surface" />
-            </div>
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-3 rounded-md border bg-secondary/50 p-5">
-          <p className="font-heading text-sm font-bold tracking-[-0.01em] uppercase">
-            Four rules that are easy to get wrong
-          </p>
-          <ol className="flex list-decimal flex-col gap-2 pl-4 text-sm text-muted-foreground">
-            <li>
-              <strong className="text-foreground">Warm fills take ink, never white.</strong> White
-              on the amber primary is 1.9:1 and on the destructive red 3.4:1. Ink is 9.1:1 and
-              4.9:1. Every warm fill in this palette pairs with{" "}
-              <code className="font-mono text-xs">--foreground</code>.
-            </li>
-            <li>
-              <strong className="text-foreground">
-                <code className="font-mono text-xs">--accent</code> is a surface, not a brand
-                colour.
-              </strong>{" "}
-              shadcn uses it for dropdown and select hover. Setting it to the brand amber turns
-              every menu hover into a vivid block.
-            </li>
-            <li>
-              <strong className="text-foreground">Surfaces are a ladder, not a set.</strong> Card
-              sits above the page and secondary below it, each by a visible step. amber.health puts
-              its sand against white; against a bone page the same value lands at 1.1:1 and reads as
-              a smudge rather than a tint.
-            </li>
-            <li>
-              <strong className="text-foreground">
-                <code className="font-mono text-xs">--border</code> and{" "}
-                <code className="font-mono text-xs">--input</code> are not the same.
-              </strong>{" "}
-              Dividers are decorative and stay light. A field boundary identifies the control, so
-              WCAG 1.4.11 wants 3:1 against the surface behind it.
-            </li>
-          </ol>
-        </div>
-      </Section>
-
-      <Section
-        n="03"
-        title="Typography"
-        lede="Three families with three jobs. The split is what stops the app reading as a template: display for names, mono for anything that behaves like a serial number, and a plain sans for prose."
-      >
-        <div className="flex flex-col">
-          <Row label="Display / --font-heading">
-            <p className="font-heading text-3xl leading-[0.95] font-bold tracking-[-0.02em] uppercase">
-              Godspeed You! Black Emperor
-            </p>
-            <p className="mt-2 text-xs text-muted-foreground">
-              Instrument Sans. Artist names, page titles, stat numerals and every button. Always
-              caps with <code className="font-mono">-0.02em</code> tracking; it runs tight and needs
-              the leading pulled in at display sizes. Applied automatically to every{" "}
-              <code className="font-mono">h1</code>–<code className="font-mono">h6</code>.
-            </p>
-          </Row>
-
-          <Row label="Body / --font-sans">
-            <p className="text-base">
-              Three encores. The room went completely silent before Storm and stayed that way for a
-              full minute.
-            </p>
-            <p className="mt-2 text-xs text-muted-foreground">
-              Geist. Notes, descriptions, form labels, empty-state copy. Sentence case.
-            </p>
-          </Row>
-
-          <Row label="Metadata / --font-mono">
-            <p className="font-mono text-xs tracking-[0.08em] uppercase">
-              Brooklyn Steel · Brooklyn / Mar 14 2024 · 11 songs
-            </p>
-            <p className="mt-2 text-xs text-muted-foreground">
-              JetBrains Mono. Dates, venues, counts, handles, timestamps, eyebrows. Caps with
-              tracking from <code className="font-mono">0.08em</code> to{" "}
-              <code className="font-mono">0.18em</code>: looser as the type gets smaller. Never for
-              prose. A bio set in mono caps looks like a serial number.
-            </p>
-          </Row>
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <p className={meta}>Scale in use</p>
-          <div className="flex flex-wrap items-baseline gap-x-6 gap-y-3">
-            {[
-              ["text-3xl", "text-3xl", "Artist, feed card"],
-              ["text-2xl", "text-2xl", "Page title, profile name"],
-              ["text-xl", "text-xl", "Section, card title"],
-              ["text-base", "text-base", "Body"],
-              ["text-sm", "text-sm", "Secondary body"],
-              ["text-xs", "text-xs", "Metadata"],
-              ["text-[10px]", "text-[10px]", "Eyebrow, label"],
-            ].map(([token, cls, use]) => (
-              <div key={token} className="flex flex-col gap-0.5">
-                <span className={`font-heading font-bold ${cls}`}>Aa</span>
-                <code className="font-mono text-[10px] text-muted-foreground">{token}</code>
-                <span className="text-[10px] text-muted-foreground">{use}</span>
-              </div>
+        <Spec label="Surfaces" note="A ladder: each step up is a layer closer to the reader.">
+          <div className="grid grid-cols-2 gap-px border bg-border sm:grid-cols-3">
+            {SURFACES.map(([name, note]) => (
+              <Swatch key={name} name={name} note={note} />
             ))}
           </div>
-        </div>
+        </Spec>
+        <Spec label="Ink and lines">
+          <div className="grid grid-cols-2 gap-px border bg-border sm:grid-cols-4">
+            {INKS.map(([name, note]) => (
+              <Swatch key={name} name={name} note={note} />
+            ))}
+          </div>
+        </Spec>
+        <Spec
+          label="Contrast"
+          note="Measured live from the tokens. Text needs 4.5:1; field edges and marks that carry meaning need 3:1."
+        >
+          <table className="w-full table-fixed border-collapse text-left">
+            <thead>
+              <tr className="border-b border-rule">
+                <th scope="col" className="py-2 pr-4 type-label font-normal">
+                  Pairing
+                </th>
+                <th scope="col" className="py-2 pr-4 type-label font-normal max-sm:hidden">
+                  Used for
+                </th>
+                <th scope="col" className="w-32 py-2 type-label font-normal sm:w-44">
+                  Ratio
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {PAIRS.map((p) => (
+                <tr key={`${p.fg}/${p.bg}`} className="border-b">
+                  <td className="py-2.5 pr-4">
+                    <span className="flex items-center gap-2.5">
+                      <span
+                        aria-hidden="true"
+                        className="grid size-7 shrink-0 place-items-center border border-rule font-mono text-meta-sm font-bold"
+                        style={{ background: `var(--${p.bg})`, color: `var(--${p.fg})` }}
+                      >
+                        Aa
+                      </span>
+                      <span className="font-mono text-meta-sm break-all">
+                        {p.fg} <span className="text-label">on</span> {p.bg}
+                      </span>
+                    </span>
+                  </td>
+                  <td className="py-2.5 pr-4 text-sm text-muted-foreground max-sm:hidden">
+                    {p.use}
+                  </td>
+                  <td className="py-2.5">
+                    <ContrastValue fg={`--${p.fg}`} bg={`--${p.bg}`} min={p.min} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Spec>
       </Section>
 
+      {/* 02 ------------------------------------------------------------- */}
       <Section
-        n="04"
-        title="Shape and space"
-        lede="One radius token drives every corner in the app. The spacing rhythm is deliberately loose: cards breathe at gap-10 and up."
+        id="type"
+        lede="Three families, five voices. The typeface tells you what kind of information a line is: who played, a fact, or something the user wrote."
       >
-        <div className="flex flex-col">
-          <Row label="Radius">
-            <div className="flex flex-wrap items-end gap-4">
+        <Spec label="type-headliner" note="Martian Mono, condensed axis, caps. Artist names only.">
+          <p className="type-headliner text-5xl sm:text-6xl">Black Country, New Road</p>
+          <p className="mt-3 font-mono text-meta text-label">
+            Show page 5xl / 6xl / 8xl · feed 4xl / 5xl · plain feed entry 3xl / 4xl · profile 3xl /
+            5xl · profile row xl
+          </p>
+        </Spec>
+        <Spec label="type-title" note="The same cut, smaller and lighter. Page and section titles.">
+          <p className="type-title text-4xl">Your profile</p>
+          <p className="mt-3 font-mono text-meta text-label">
+            Page 3xl / 4xl · profile year 4xl · dialog xl · empty state 2xl
+          </p>
+        </Spec>
+        <Spec label="type-spec" note="Mono at 13px, mixed case. Dates, counts, places.">
+          <p className="type-spec">Fri 16 Oct 2026 · Brooklyn Steel · 16 songs · 3 highlights</p>
+        </Spec>
+        <Spec
+          label="type-label"
+          note="Mono caps at 12px in the label grey. A word or two, never a sentence."
+        >
+          <p className="type-label">Venue</p>
+        </Spec>
+        <Spec
+          label="type-memory"
+          note="Instrument Serif at 2xl. Only for words the user wrote: notes and captions. The show page sets notes at 3xl."
+        >
+          <p className="max-w-xl type-memory">
+            The room went silent before the last song and stayed that way for a full minute.
+          </p>
+        </Spec>
+        <Spec label="Body" note="Instrument Sans, sentence case. Everything else.">
+          <p className="max-w-xl">
+            Log the shows you go to, keep the setlist, and see who else was in the room.
+          </p>
+          <p className="mt-2 max-w-xl text-sm text-muted-foreground">
+            Secondary copy is text-sm in muted-foreground.
+          </p>
+        </Spec>
+        <Spec
+          label="Scale"
+          note="The only sizes in the app: Tailwind’s steps plus two mono steps. No one-off rem or px sizes."
+        >
+          <table className="w-full border-collapse text-left">
+            <thead>
+              <tr className="border-b border-rule">
+                <th scope="col" className="w-28 py-2 type-label font-normal">
+                  Token
+                </th>
+                <th scope="col" className="w-16 py-2 type-label font-normal">
+                  Size
+                </th>
+                <th scope="col" className="py-2 type-label font-normal">
+                  Used for
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {(
+                [
+                  ["text-8xl", "96", "Show page headliner, wide screens"],
+                  ["text-6xl", "60", "Show page headliner, tablet"],
+                  [
+                    "text-5xl",
+                    "48",
+                    "Show page headliner on phones; feed headliner; profile name; overall score",
+                  ],
+                  ["text-4xl", "36", "Feed headliner on phones; page titles; profile years"],
+                  [
+                    "text-3xl",
+                    "30",
+                    "Page titles on phones; section titles; overall in the ratings strip; show notes",
+                  ],
+                  ["text-2xl", "24", "Notes (type-memory); empty state titles; figures"],
+                  ["text-xl", "20", "Profile show-list headliner; dialog titles"],
+                  ["text-lg", "18", "“with …” support acts"],
+                  ["text-base", "16", "Body; setlist songs; fact values"],
+                  ["text-sm", "14", "Secondary copy, hints, errors"],
+                  ["text-meta", "13", "Mono facts: dates, counts (type-spec)"],
+                  ["text-meta-sm", "12", "Mono labels and buttons (type-label). The floor."],
+                ] as const
+              ).map(([token, px, use]) => (
+                <tr key={token} className="border-b">
+                  <td className="py-2.5 pr-4 font-mono text-meta">{token}</td>
+                  <td className="py-2.5 pr-4 font-mono text-meta text-label tabular-nums">{px}</td>
+                  <td className="py-2.5 text-sm text-muted-foreground">{use}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Spec>
+        <Spec
+          label="Mono floor"
+          note="Mono runs small optically, so nothing in mono goes under 12px."
+        >
+          <div className="flex flex-wrap items-baseline gap-x-8 gap-y-3">
+            <span className="font-mono text-meta">text-meta · 13px</span>
+            <span className="font-mono text-meta-sm">text-meta-sm · 12px</span>
+          </div>
+        </Spec>
+      </Section>
+
+      {/* 03 ------------------------------------------------------------- */}
+      <Section
+        id="structure"
+        lede="Corners are square. Structure comes from hairlines, heavy rules and the corner marks on a frame, not from shadows or fills."
+      >
+        <Spec label="Rules" note="Three weights, three jobs.">
+          <div className="flex flex-col gap-5">
+            <div className="flex items-center gap-4">
+              <span className="h-px flex-1 bg-border" />
+              <code className="w-60 font-mono text-meta-sm text-muted-foreground">
+                border · between cells
+              </code>
+            </div>
+            <div className="flex items-center gap-4">
+              <span className="h-px flex-1 bg-rule" />
+              <code className="w-60 font-mono text-meta-sm text-muted-foreground">
+                rule · controls, inner rules
+              </code>
+            </div>
+            <div className="flex items-center gap-4">
+              <span className="h-0.75 flex-1 bg-foreground" />
+              <code className="w-60 font-mono text-meta-sm text-muted-foreground">
+                3px ink · heads a list
+              </code>
+            </div>
+          </div>
+        </Spec>
+        <Spec
+          label="Frame"
+          note="A hairline box with corner marks, one step up from the page. Only for a real record: a show, a verdict, an owner card."
+        >
+          <Frame as="div">
+            <FrameBar>
+              <span className="font-mono text-meta-sm uppercase">FrameBar</span>
+              <span className="type-label">Header strip</span>
+            </FrameBar>
+            <div className="px-4 py-6 sm:px-6">
+              <p className="text-sm text-muted-foreground">
+                Inside padding is always <Code>px-4 sm:px-6</Code>, so the edges of every block in a
+                frame line up.
+              </p>
+            </div>
+            <FrameFacts
+              className="sm:grid-cols-3"
+              facts={[
+                { label: "Fact", value: "Labelled cell" },
+                { label: "Ruled by", value: "1px gaps", mono: true },
+                { label: "Phones", value: "Two columns" },
+              ]}
+            />
+          </Frame>
+        </Spec>
+        <Spec label="Spacing" note="4px base. These are the gaps the main pages use.">
+          <dl className="grid grid-cols-2 gap-px border bg-border sm:grid-cols-4">
+            {[
+              ["Frame inset", "16 / 24px"],
+              ["Between feed entries", "56 / 80px"],
+              ["Between profile years", "40 / 56px"],
+              ["Page gutter", "16 / 24px"],
+            ].map(([k, v]) => (
+              <div key={k} className="bg-card px-4 py-3">
+                <dt className="type-label">{k}</dt>
+                <dd className="mt-1.5 font-mono text-meta">{v}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-2 font-mono text-meta-sm text-label">Phone / desktop</p>
+        </Spec>
+        <Spec
+          label="Tokens, not one-offs"
+          note="Letter-spacing and repeated grids have names. A bracketed value in a class is a smell: reach for a token first."
+        >
+          <dl className="grid grid-cols-1 gap-px border bg-border sm:grid-cols-2">
+            {[
+              ["tracking-caps", "0.06em · buttons, chips, nav, tabs"],
+              ["tracking-label", "0.08em · 12px mono labels (type-label)"],
+              ["tracking-wordmark", "0.18em · the logotype only"],
+              ["tracking-tight", "Tailwind’s -0.025em · sans headings"],
+              ["border-3", "The heavy rule that heads a list"],
+              ["grid-cols-setlist", "Number, song, tag: setlists and the highlighter"],
+              ["grid-cols-facts-3", "Venue, city, setlist on a feed entry"],
+              ["ink-link", "A link in running text: ink, signal underline"],
+              [
+                "field-cell",
+                "Fill-in lines. Unlayered CSS in globals.css on purpose, so it beats the controls’ own classes",
+              ],
+            ].map(([k, v]) => (
+              <div key={k} className="bg-card px-4 py-3">
+                <dt className="font-mono text-meta">{k}</dt>
+                <dd className="mt-1 text-sm text-muted-foreground">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </Spec>
+        <Spec
+          label="Brand"
+          note="The wordmark in the header; the ticket mark is the favicon and app icon."
+        >
+          <div className="flex items-center gap-8">
+            <Wordmark size="lg" />
+            <TicketMark className="h-8 w-auto text-foreground" aria-hidden="true" />
+          </div>
+        </Spec>
+      </Section>
+
+      {/* 04 ------------------------------------------------------------- */}
+      <Section
+        id="elements"
+        lede="How plain elements are set when they appear in running copy: an about page, settings help, an error."
+      >
+        <Spec
+          label="Headings"
+          note="Titles use type-title; h1–h6 without a class fall back to Instrument Sans."
+        >
+          <div className="flex flex-col gap-3">
+            <h1 className="type-title text-4xl">Heading one</h1>
+            <h2 className="type-title text-2xl">Heading two</h2>
+            <h3 className="type-label text-foreground">Heading three</h3>
+            <h4 className="text-base font-semibold">Unstyled h4 in Instrument Sans</h4>
+          </div>
+        </Spec>
+        <Spec label="Paragraph and inline">
+          <p className="max-w-xl">
+            A paragraph with <strong className="font-semibold">strong text</strong>,{" "}
+            <em>emphasis</em>, an{" "}
+            <a href="#elements" className="ink-link">
+              inline link
+            </a>
+            , some <Code>inline code</Code> and a key:{" "}
+            <kbd className="border border-rule bg-muted px-1.5 py-0.5 font-mono text-meta-sm">
+              Esc
+            </kbd>
+            .
+          </p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            <small>Small print is text-sm in muted-foreground, not a smaller size.</small>
+          </p>
+        </Spec>
+        <Spec label="Lists">
+          <div className="grid gap-6 sm:grid-cols-2">
+            <ul className="flex flex-col gap-1.5">
+              {["Setlist from setlist.fm", "Ratings out of 5", "Up to six photos"].map((t) => (
+                <li key={t} className="flex gap-3">
+                  <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 bg-signal" />
+                  {t}
+                </li>
+              ))}
+            </ul>
+            <ol className="flex flex-col gap-1.5">
+              {["Pick the artist", "Choose the night", "Mark highlights"].map((t, i) => (
+                <li key={t} className="flex gap-3">
+                  <span className="w-6 shrink-0 font-mono text-meta text-signal tabular-nums">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  {t}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </Spec>
+        <Spec label="Quote" note="Quoting the user’s own note: serif, with a signal rule.">
+          <blockquote className="max-w-xl border-l-2 border-signal pl-4 type-memory">
+            Best sound I’ve heard in that room.
+          </blockquote>
+        </Spec>
+        <Spec
+          label="Table"
+          note="Mono caps heads over a 3px rule, hairlines between rows, numbers right-aligned."
+        >
+          <table className="w-full border-collapse text-left">
+            <thead>
+              <tr className="border-b-3 border-foreground">
+                <th scope="col" className="pb-2 type-label font-normal">
+                  Venue
+                </th>
+                <th scope="col" className="pb-2 type-label font-normal">
+                  City
+                </th>
+                <th scope="col" className="pb-2 text-right type-label font-normal">
+                  Shows
+                </th>
+              </tr>
+            </thead>
+            <tbody>
               {[
-                ["rounded-sm", "rounded-sm"],
-                ["rounded-md", "rounded-md"],
-                ["rounded-lg", "rounded-lg"],
-                ["rounded-xl", "rounded-xl"],
-                ["rounded-2xl", "rounded-2xl"],
-              ].map(([token, cls]) => (
-                <div key={token} className="flex flex-col items-center gap-1.5">
-                  <div className={`size-14 border bg-card ${cls}`} />
-                  <code className="font-mono text-[10px] text-muted-foreground">{token}</code>
-                </div>
+                ["Brooklyn Steel", "Brooklyn, NY", 9],
+                ["Union Transfer", "Philadelphia, PA", 6],
+                ["The Fillmore", "San Francisco, CA", 2],
+              ].map(([v, c, n]) => (
+                <tr key={v as string} className="border-b">
+                  <td className="py-2.5 pr-4 font-semibold">{v}</td>
+                  <td className="py-2.5 pr-4 text-muted-foreground">{c}</td>
+                  <td className="py-2.5 text-right font-mono text-meta tabular-nums">{n}</td>
+                </tr>
               ))}
-            </div>
-            <p className="mt-3 text-xs text-muted-foreground">
-              All computed from <code className="font-mono">--radius</code> (
-              <TokenValue name="--radius" />
-              ). Change that one value and the whole app moves together. Cards use{" "}
-              <code className="font-mono">rounded-xl</code>, controls{" "}
-              <code className="font-mono">rounded-md</code>.
-            </p>
-          </Row>
-
-          <Row label="Spacing">
-            <div className="flex flex-wrap items-end gap-3">
-              {["2", "3", "4", "5", "6", "8", "10", "12"].map((n) => (
-                <div key={n} className="flex flex-col items-center gap-1.5">
-                  <div
-                    className={`w-4 bg-primary h-${n}`}
-                    style={{ height: `${Number(n) * 4}px` }}
-                  />
-                  <code className="font-mono text-[10px] text-muted-foreground">{n}</code>
-                </div>
-              ))}
-            </div>
-            <p className="mt-3 text-xs text-muted-foreground">
-              4px base. Card interiors use 6 (<code className="font-mono">p-6</code>), page gutters
-              5 to 6, gaps between feed cards 10 to 12, and section breaks on the landing page 24 to
-              28.
-            </p>
-          </Row>
-        </div>
+            </tbody>
+          </table>
+        </Spec>
+        <Spec label="Separator">
+          <Separator />
+        </Spec>
       </Section>
 
+      {/* 05 ------------------------------------------------------------- */}
       <Section
-        n="05"
-        title="Buttons"
-        lede="Pick by intent, not by appearance. Every variant below has exactly one job; when in doubt the question is what the button means, not what weight looks right."
+        id="buttons"
+        lede="Square, mono caps. Pick by what the button means: one commit per view, one orange button in the whole app."
       >
-        <div className="flex flex-col">
-          {[
-            ["default", "The one commit action in a view", <Button key="a">Log a show</Button>],
-            [
-              "outline",
-              "Alternative or escape route",
-              <Button key="b" variant="outline">
-                Cancel
-              </Button>,
-            ],
-            [
-              "secondary",
-              "A toggled-on state, not an action",
-              <Button key="c" variant="secondary">
-                Following
-              </Button>,
-            ],
-            [
-              "ghost",
-              "Low-emphasis chrome, icon nav",
-              <Button key="d" variant="ghost">
-                Filter
-              </Button>,
-            ],
+        {(
+          [
+            ["signal", "Log show and the sign-up invitation. Nothing else.", "Log show"],
+            ["default", "The one commit action in a view.", "Save changes"],
+            ["outline", "The alternative beside a commit, or a quiet action.", "Cancel"],
+            ["secondary", "A toggled-on state, not an action.", "Following"],
+            ["ghost", "Chrome: icon buttons, row affordances.", "Filter"],
             [
               "destructive",
-              "Delete trigger, low emphasis",
-              <Button key="e" variant="destructive">
-                <Trash2 className="mr-1.5 size-4" />
-                Delete
-              </Button>,
+              "A delete trigger. Quiet, so it isn’t hit on the way to Save.",
+              "Delete",
             ],
-            [
-              "destructive-solid",
-              "Confirm inside the dialog",
-              <Button key="f" variant="destructive-solid">
-                Delete show
-              </Button>,
-            ],
-          ].map(([variant, use, node]) => (
-            <Row key={variant as string} label={variant as string}>
-              <div className="flex flex-wrap items-center gap-4">
-                {node as React.ReactNode}
-                <span className="text-xs text-muted-foreground">{use as string}</span>
-              </div>
-            </Row>
-          ))}
-          <Row label="Sizes">
+            ["destructive-solid", "The confirm inside a delete dialog.", "Delete show"],
+            ["link", "Inline navigation in running copy.", "View setlist"],
+          ] as const
+        ).map(([variant, use, text]) => (
+          <Spec key={variant} label={variant} note={use}>
             <div className="flex flex-wrap items-center gap-3">
-              <Button size="lg">Large</Button>
-              <Button>Default</Button>
-              <Button size="sm">Small</Button>
-              <Button size="xs">XS</Button>
+              <Button variant={variant}>{text}</Button>
+              {variant !== "link" && (
+                <Button variant={variant} disabled>
+                  {text}
+                </Button>
+              )}
             </div>
-            <p className="mt-3 text-xs text-muted-foreground">
-              <code className="font-mono">lg</code> is for marketing surfaces only.{" "}
-              <code className="font-mono">default</code> for page and form actions,{" "}
-              <code className="font-mono">sm</code> inside dense rows and the navbar.
-            </p>
-          </Row>
-          <Row label="Type">
-            <p className="text-sm text-muted-foreground">
-              Buttons are set in Instrument Sans caps with{" "}
-              <code className="font-mono text-xs">0.045em</code> tracking, the same family as the
-              headings. Sentence-case Geist was the only lowercase type in the interface and made
-              every button read as a stock component.
-            </p>
-          </Row>
-          <Row label="States">
-            <div className="flex flex-wrap items-center gap-3">
-              <Button>Default</Button>
-              <Button disabled>Disabled</Button>
-              <Button variant="outline" disabled>
-                Disabled outline
-              </Button>
-            </div>
-          </Row>
-        </div>
+          </Spec>
+        ))}
+        <Spec label="Sizes" note="lg on the landing page only; sm in rows and the navbar.">
+          <div className="flex flex-wrap items-center gap-3">
+            <Button size="lg">Large · 44</Button>
+            <Button>Default · 36</Button>
+            <Button size="sm">Small · 32</Button>
+            <Button size="xs">XS · 24</Button>
+          </div>
+        </Spec>
+        <Spec label="As a link" note="Navigation styled as a button uses buttonVariants on a Link.">
+          <Link href="#buttons" className={buttonVariants({ variant: "outline" })}>
+            Edit show
+          </Link>
+        </Spec>
       </Section>
 
-      <Section n="06" title="Components">
-        <div className="flex flex-col gap-8">
-          <div className="flex flex-col gap-3">
-            <p className={meta}>Ticket · the show surface</p>
-            <Ticket>
-              <TicketBody className="gap-3">
-                <h3 className="font-heading text-2xl leading-[0.95] font-bold tracking-[-0.02em] uppercase">
-                  Black Country, New Road
-                </h3>
-                <p className="border-l-2 border-primary pl-2.5 font-mono text-xs tracking-[0.08em] uppercase">
-                  Music Hall of Williamsburg
-                  <span className="text-muted-foreground"> · Brooklyn</span>
-                </p>
-                <div className="flex flex-col gap-1.5">
-                  <span className={meta}>Highlights</span>
-                  <p className="font-mono text-xs leading-relaxed tracking-[0.08em] uppercase">
-                    Sunglasses · Basketball Shoes
-                  </p>
-                </div>
-              </TicketBody>
-              <TicketTear />
-              <TicketStub>
-                <span className={meta}>Jun 21 2023 · 9 songs</span>
-                <StarRating value={5} readonly size="sm" label="Overall" />
-              </TicketStub>
-            </Ticket>
-            <p className="text-xs text-muted-foreground">
-              <code className="font-mono">TicketStub</code> is fixed at{" "}
-              <code className="font-mono">h-12</code> to match{" "}
-              <code className="font-mono">--tear-offset</code>. If you change one you must change
-              the other, or the notches drift off the dashed line.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-3">
-            <p className={meta}>UserRow · people lists</p>
-            <Ticket perforated={false}>
-              <TicketBody className="gap-0 p-0">
-                <div className="divide-y">
-                  <UserRow
-                    username="mikemedoro"
-                    displayName="Mike Medoro"
-                    primary={<span>@mikemedoro</span>}
-                    secondary="Brooklyn. Mostly post-rock."
-                    action={<Button size="sm">Follow</Button>}
-                  />
-                  <UserRow
-                    username="dana"
-                    displayName="Dana Reyes"
-                    primary={
-                      <>
-                        <span className="font-semibold">@dana</span>{" "}
-                        <span className="font-normal">started following you</span>
-                      </>
-                    }
-                    meta="2 days ago"
-                    action={
-                      <Button size="sm" variant="secondary" className="min-w-24">
-                        Following
-                      </Button>
-                    }
-                  />
-                </div>
-              </TicketBody>
-            </Ticket>
-            <p className="text-xs text-muted-foreground">
-              <code className="font-mono">secondary</code> is prose and{" "}
-              <code className="font-mono">meta</code> is mono caps. Bios go in the first, timestamps
-              in the second.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-3">
-            <p className={meta}>Form fields and actions</p>
-            <Ticket perforated={false}>
-              <TicketBody className="gap-5 p-6">
-                <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="sg-venue">Venue</Label>
-                  <Input id="sg-venue" placeholder="e.g. Madison Square Garden" />
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="sg-notes">Notes</Label>
-                  <Textarea id="sg-notes" rows={2} placeholder="How was the night?" />
-                </div>
-                <FormActions
-                  destructive={
-                    <Button variant="destructive">
-                      <Trash2 className="mr-1.5 size-4" />
-                      Delete
-                    </Button>
-                  }
-                >
-                  <Button>Save changes</Button>
-                  <Button variant="outline">Cancel</Button>
-                </FormActions>
-              </TicketBody>
-            </Ticket>
-            <p className="text-xs text-muted-foreground">
-              Commit and cancel on the left, destructive pushed right so it is not on the path to
-              Save. Auth forms are the one exception and keep a full-width submit.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-3">
-            <p className={meta}>Empty state</p>
-            <Ticket perforated={false}>
-              <TicketBody className="p-0">
-                <EmptyState
-                  title="Nothing here yet"
-                  description="Follow a few friends, or log the last show you went to."
-                  action={
-                    <>
-                      <Button>Log a show</Button>
-                      <Button variant="outline">Find people</Button>
-                    </>
-                  }
-                />
-              </TicketBody>
-            </Ticket>
-            <p className="text-xs text-muted-foreground">
-              Title is a short display-caps phrase with no full stop. Guidance goes in the
-              description.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-3">
-            <p className={meta}>Ratings</p>
-            <div className="flex flex-wrap items-end gap-8 rounded-md border bg-card p-5">
-              <div className="flex flex-col gap-2">
-                <span className={meta}>Interactive</span>
-                <StarRatingDemo />
-              </div>
-              <div className="flex flex-col gap-2">
-                <span className={meta}>Read-only</span>
-                <StarRating value={4} readonly label="Overall" />
-              </div>
-              <div className="flex w-40 flex-col gap-1.5">
-                <span className={meta}>Sound</span>
-                <span className="flex gap-0.5" role="img" aria-label="Sound: 4 out of 5">
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <span
-                      key={n}
-                      className={`h-1 flex-1 rounded-full ${n <= 4 ? "bg-primary" : "bg-border"}`}
-                    />
-                  ))}
-                </span>
-              </div>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Stars carry the overall score. Sub-ratings use meters, because four more rows of stars
-              on one card is 25 identical glyphs. Read-only ratings are output, not controls, so
-              they render as an image with a label rather than disabled buttons.
-            </p>
-          </div>
-        </div>
-      </Section>
-
+      {/* 06 ------------------------------------------------------------- */}
       <Section
-        n="07"
-        title="Writing"
-        lede="Copy conventions that keep the interface sounding like one person wrote it."
+        id="forms"
+        lede="Fields are fill-in lines: a mono caps label over a bare rule, like a paper form. The rule firms up on hover, turns signal on focus and red on an error. Search boxes outside a form keep a square hairline box."
       >
-        <div className="flex flex-col">
-          <Row label="Page titles">
-            <p className="text-sm">Display caps, no full stop. “Log a show”, not “Log A Show”.</p>
-          </Row>
-          <Row label="Toasts">
-            <p className="text-sm">
-              Sentence case, always end in a full stop, never an exclamation mark. “Show logged.”
-              not “Show logged!”
-            </p>
-          </Row>
-          <Row label="Separators">
-            <p className="text-sm">
-              A middle dot (·) between metadata values. No em or en dashes anywhere in the
-              interface; they are the most reliable tell of machine-written copy.
-            </p>
-          </Row>
-          <Row label="Empty states">
-            <p className="text-sm">
-              Short title, then one sentence of guidance that names the next action.
-            </p>
-          </Row>
-        </div>
+        <Spec
+          label="Text field"
+          note="Default, filled, error and disabled. Lay fields out with FieldGroup; each is a FieldCell."
+        >
+          <FieldGroup className="sm:grid-cols-2">
+            <FieldCell>
+              <Label htmlFor="sg-venue">Venue</Label>
+              <Input id="sg-venue" placeholder="e.g. Brooklyn Steel" />
+            </FieldCell>
+            <FieldCell>
+              <Label htmlFor="sg-city">City</Label>
+              <Input id="sg-city" defaultValue="Philadelphia" />
+            </FieldCell>
+            <FieldCell id="sg-user" error="Letters, numbers and underscores only.">
+              <Label htmlFor="sg-user">Username</Label>
+              <Input id="sg-user" defaultValue="sam k" />
+            </FieldCell>
+            <FieldCell id="sg-email" hint="Can’t be changed here.">
+              <Label htmlFor="sg-email">Email</Label>
+              <Input
+                id="sg-email"
+                defaultValue="you@example.com"
+
+                disabled
+              />
+            </FieldCell>
+          </FieldGroup>
+        </Spec>
+        <Spec label="Date">
+          <FieldCell className="sm:w-64">
+            <Label htmlFor="sg-date">Date</Label>
+            <Input id="sg-date" type="date" defaultValue="2026-10-16" />
+          </FieldCell>
+        </Spec>
+        <Spec label="Textarea" note="With a counter, set as a label so it lines up.">
+          <FieldCell>
+            <div className="flex items-baseline justify-between">
+              <Label htmlFor="sg-notes">Notes</Label>
+              <span className="font-mono text-meta-sm text-label tabular-nums">48/2000</span>
+            </div>
+            <Textarea id="sg-notes" rows={3} defaultValue="Best sound I’ve heard in that room." />
+          </FieldCell>
+        </Spec>
+        <Spec label="Select">
+          <SelectDemo />
+        </Spec>
+        <Spec label="Switch" note="On is orange: it’s a setting the user turned on.">
+          <SwitchDemo />
+        </Spec>
+        <Spec
+          label="Form actions"
+          note="Commit and cancel on the left; delete pushed right, off the path to Save."
+        >
+          <FormActions destructive={<Button variant="destructive">Delete</Button>}>
+            <Button>Save changes</Button>
+            <Button variant="outline">Cancel</Button>
+          </FormActions>
+        </Spec>
+        <Spec
+          label="Rating input"
+          note="Five segments, the shape ratings are shown in. Tap the current score to clear it; arrow keys work too."
+        >
+          <RatingInputDemo />
+        </Spec>
+        <Spec label="Highlighter" note="The setlist as the show page draws it, every row a toggle.">
+          <HighlighterDemo />
+        </Spec>
       </Section>
 
-      <footer className="border-t pt-8">
-        <p className="text-xs text-muted-foreground">
-          Live at <code className="font-mono">/style-guide</code>. Values are read from{" "}
-          <code className="font-mono">app/globals.css</code> in the browser and the components are
-          imported from the app, so editing a token or a component updates this page automatically.
-        </p>
-      </footer>
+      {/* 07 ------------------------------------------------------------- */}
+      <Section
+        id="navigation"
+        lede="Every “where am I” marker is the same: mono caps, with a 2px signal rule under the active item."
+      >
+        <Spec label="Tabs">
+          <TabsDemo />
+        </Spec>
+        <Spec
+          label="Sort switch"
+          note="The profile’s sort. Same marker as tabs, without the full-width rule."
+        >
+          <div className="flex items-center gap-4 font-mono text-meta-sm tracking-caps uppercase">
+            <span className="type-label">Sort</span>
+            <span className="border-b-2 border-signal pb-0.5">Newest</span>
+            <span className="border-b-2 border-transparent pb-0.5 text-muted-foreground">
+              Oldest
+            </span>
+            <span className="border-b-2 border-transparent pb-0.5 text-muted-foreground">
+              Top rated
+            </span>
+          </div>
+        </Spec>
+        <Spec
+          label="Toggle"
+          note="Two or three views of the same list: the feed’s Following / Everyone, the profile’s views."
+        >
+          <div className="flex">
+            <span className="border border-foreground bg-foreground px-3 py-1.5 font-mono text-meta-sm tracking-caps text-background uppercase">
+              Following
+            </span>
+            <span className="-ml-px border border-rule px-3 py-1.5 font-mono text-meta-sm tracking-caps uppercase">
+              Everyone
+            </span>
+          </div>
+        </Spec>
+        <Spec label="Chips" note="Square mono chips for status. Never pills.">
+          <div className="flex flex-wrap items-center gap-3">
+            <Serial n={19} total={42} />
+            <Badge>Default</Badge>
+            <Badge variant="secondary">Secondary</Badge>
+            <Badge variant="outline">Private</Badge>
+            <Badge variant="destructive">Failed</Badge>
+          </div>
+        </Spec>
+        <Spec label="Avatars" note="Square, initials in mono, colour from the username.">
+          <div className="flex items-end gap-4">
+            {[
+              ["size-6", "mike"],
+              ["size-9", "dana"],
+              ["size-14", "rosa"],
+            ].map(([size, u]) => (
+              <Avatar key={size} className={size}>
+                <AvatarFallback style={userAvatarColor(u)}>{getInitials(null, u)}</AvatarFallback>
+              </Avatar>
+            ))}
+          </div>
+        </Spec>
+      </Section>
+
+      {/* 08 ------------------------------------------------------------- */}
+      <Section
+        id="records"
+        lede="The parts a show is built from. The feed, the show page and the profile all use these, so a fact always looks the same wherever it appears."
+      >
+        <Spec
+          label="Sheet header"
+          note="FrameBar, headliner, FrameFacts: the top of a feed entry and a show page."
+        >
+          <Frame as="div">
+            <FrameBar>
+              <span className="flex items-center gap-2">
+                <Serial n={19} total={42} />
+                <span className="border border-rule px-1.5 py-px font-mono text-meta-sm tracking-caps uppercase">
+                  Private
+                </span>
+              </span>
+              <span className="type-label">Logged 2 days ago</span>
+            </FrameBar>
+            <div className="px-4 pt-6 pb-5 sm:px-6 sm:pt-7 sm:pb-6">
+              <p className="type-headliner text-4xl sm:text-5xl">Black Country, New Road</p>
+              <p className="mt-2 text-lg text-muted-foreground">with Jockstrap</p>
+            </div>
+            <FrameFacts
+              className="sm:grid-cols-facts-3"
+              facts={[
+                { label: "Venue", value: "Union Transfer", wide: true },
+                { label: "City", value: "Philadelphia, PA" },
+                { label: "Setlist", value: "16 songs · 3 highlights", mono: true },
+              ]}
+            />
+            <RatingStrip overall={4} aspects={ASPECTS} />
+          </Frame>
+        </Spec>
+        <Spec
+          label="Ratings"
+          note="Whole numbers, so five segments: never a bar that implies decimals. Every number says “/5” or is labelled."
+        >
+          <div className="flex flex-col gap-6">
+            <div className="flex items-end gap-10">
+              <OverallScore value={4} className="text-5xl" />
+              <div className="w-40">
+                <RatingBars value={3} />
+              </div>
+            </div>
+            <RatingAspects aspects={ASPECTS} />
+          </div>
+        </Spec>
+        <Spec
+          label="Setlist"
+          note="Highlights on a raised row with an orange number; the encore after a dashed rule."
+        >
+          <SetlistProgramme songs={SONGS} />
+        </Spec>
+        <Spec
+          label="List head"
+          note="Starts every list: setlist, Also there, search results, notifications."
+        >
+          <ListHead title="Setlist" aside="Via setlist.fm · 2 highlights" />
+        </Spec>
+        <Spec label="Section label" note="Heads a block inside a sheet: Notes, Highlights.">
+          <h4 className="flex items-center gap-2 type-label">
+            <span aria-hidden="true" className="size-1.5 bg-signal" />
+            Highlights
+          </h4>
+        </Spec>
+        <Spec label="People" note="UserRow: bio in sans, timestamps in mono.">
+          <div className="divide-y border-y">
+            <UserRow
+              username="dana"
+              displayName="Dana Reyes"
+              secondary="Philadelphia. Mostly post-rock."
+              action={<Button size="sm">Follow</Button>}
+            />
+            <UserRow
+              username="rosa"
+              displayName="Rosa Lind"
+              primary={
+                <>
+                  <span className="font-semibold">Rosa Lind</span>{" "}
+                  <span className="font-normal text-muted-foreground">started following you</span>
+                </>
+              }
+              meta="2 days ago"
+              unread
+              action={
+                <Button size="sm" variant="secondary">
+                  Following
+                </Button>
+              }
+            />
+          </div>
+        </Spec>
+      </Section>
+
+      {/* 09 ------------------------------------------------------------- */}
+      <Section id="feedback" lede="Loading, empty, confirm and done.">
+        <Spec label="Overlays and toasts" note="Open each to check it.">
+          <OverlayDemos />
+        </Spec>
+        <Spec label="Empty state">
+          <div className="border border-dashed border-rule">
+            <EmptyState
+              title="No shows yet"
+              description="Log the last show you went to and it starts your Tourbook."
+              action={<Button variant="signal">Log show</Button>}
+            />
+          </div>
+        </Spec>
+        <Spec label="Loading" note="Flat blocks that pulse, shaped like what’s coming.">
+          <div className="flex flex-col gap-3">
+            <Skeleton className="h-10 w-3/4" />
+            <Skeleton className="h-4 w-1/2" />
+            <div className="grid grid-cols-3 gap-px border bg-border">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="bg-card px-4 py-3">
+                  <Skeleton className="h-3 w-12" />
+                  <Skeleton className="mt-2 h-4 w-20" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </Spec>
+      </Section>
+
+      {/* 10 ------------------------------------------------------------- */}
+      <Section id="writing">
+        {[
+          [
+            "Caps",
+            "Only artist names, titles, labels and buttons. Sentences, notes and descriptions stay in sentence case.",
+          ],
+          [
+            "Numbers",
+            "Every number says what it is: “4/5”, “16 songs”, “Show 19 of 42”. No bare figures.",
+          ],
+          [
+            "Highlights",
+            "The songs a user picked out are highlights, everywhere. They’re listed only on the show page; the feed just counts them.",
+          ],
+          ["Separators", "A middle dot (·) between facts. No em or en dashes in the interface."],
+          ["Toasts", "Sentence case, ending in a full stop. No exclamation marks."],
+          ["Empty states", "A short title, then one sentence that names the next step."],
+        ].map(([k, v]) => (
+          <Spec key={k} label={k}>
+            <p className="max-w-xl">{v}</p>
+          </Spec>
+        ))}
+      </Section>
+
+      {/* 11 ------------------------------------------------------------- */}
+      <Section id="audit" lede="Where the app doesn’t match this page yet.">
+        <Spec label="None">
+          <p className="max-w-xl">
+            Every page is on the Day Sheet system. Add anything that drifts from this page here.
+          </p>
+        </Spec>
+      </Section>
     </div>
   )
 }

@@ -1,11 +1,8 @@
 import { cn } from "@/lib/utils"
 
 /**
- * Typographic wordmark — no container.
- *
- * public/logo.svg sets TOURBOOK in light, widely letterspaced caps inside a
- * white ticket. The ticket needs a dark ground and goes illegible below ~40px,
- * so for inline UI we keep its type character and drop the badge.
+ * Typographic wordmark, no container: heavy mono caps, widely spaced, like the
+ * header of a crew day sheet.
  */
 export function Wordmark({
   className,
@@ -17,8 +14,8 @@ export function Wordmark({
   return (
     <span
       className={cn(
-        "font-heading font-bold tracking-[0.12em] text-foreground uppercase",
-        size === "lg" ? "text-lg" : "text-[0.9375rem]",
+        "font-mono font-extrabold tracking-wordmark text-foreground uppercase",
+        size === "lg" ? "text-lg" : "text-sm",
         className,
       )}
     >

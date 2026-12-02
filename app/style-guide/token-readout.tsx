@@ -2,15 +2,6 @@
 
 import { useEffect, useState } from "react"
 
-import { StarRating } from "@/components/shows/star-rating"
-
-/**
- * Normalises any CSS colour to hex via a canvas.
- *
- * Chrome computes these tokens to `lab()`, so neither the raw property value
- * nor getComputedStyle().color is hex. Canvas fillStyle does the conversion for
- * us and returns "#rrggbb", or "rgba(...)" when there is alpha.
- */
 /**
  * Normalises any CSS colour to sRGB hex by painting it and reading the pixel.
  *
@@ -18,74 +9,88 @@ import { StarRating } from "@/components/shows/star-rating"
  * fillStyle serialise straight back to `lab()`, so neither gives us hex.
  * Reading the rasterised pixel does, whatever colour space the source used.
  */
-function toHex(input: string): string {
-  if (!input) return ""
+function toRgb(input: string): [number, number, number, number] | null {
+  if (!input) return null
   const canvas = document.createElement("canvas")
   canvas.width = canvas.height = 1
   const ctx = canvas.getContext("2d", { willReadFrequently: true })
-  if (!ctx) return input
-
+  if (!ctx) return null
   ctx.clearRect(0, 0, 1, 1)
   ctx.fillStyle = "#000"
   ctx.fillStyle = input
   ctx.fillRect(0, 0, 1, 1)
-
   const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data
-  const hex = [r, g, b].map((n) => n.toString(16).padStart(2, "0")).join("")
-  // Alpha comes back premultiplied, so report it rather than folding it in
-  return a < 255 ? `#${hex} · ${Math.round((a / 255) * 100)}%` : `#${hex}`
+  return [r, g, b, a]
+}
+
+function readToken(name: string) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+}
+
+function hex([r, g, b]: [number, number, number, number]) {
+  return `#${[r, g, b].map((n) => n.toString(16).padStart(2, "0")).join("")}`
+}
+
+/** WCAG 2.x relative luminance. */
+function luminance([r, g, b]: [number, number, number, number]) {
+  const lin = (c: number) => {
+    const s = c / 255
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+  }
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+}
+
+function contrast(a: [number, number, number, number], b: [number, number, number, number]) {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (hi + 0.05) / (lo + 0.05)
 }
 
 /**
- * Reads the resolved value of a CSS custom property at runtime.
- *
- * The point of this page is to be the single source of truth, which it can only
- * be if it reports what globals.css actually says today. Hardcoding the values
- * here would create a second copy that silently drifts.
+ * Reads the resolved value of a CSS custom property at runtime, so this page
+ * reports what globals.css says today rather than a copy that drifts.
  */
 export function TokenValue({ name }: { name: string }) {
-  const [value, setValue] = useState<string>("")
-
+  const [value, setValue] = useState("")
   useEffect(() => {
-    const read = () =>
-      setValue(toHex(getComputedStyle(document.documentElement).getPropertyValue(name).trim()))
-    read()
-    // Re-read when the theme class flips, since the value changes with it
-    const observer = new MutationObserver(read)
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
-    })
-    return () => observer.disconnect()
+    const rgb = toRgb(readToken(name))
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reading the DOM once on mount
+    setValue(rgb ? hex(rgb) : readToken(name))
   }, [name])
-
   return (
-    <code className="font-mono text-[10px] break-all text-muted-foreground">{value || " "}</code>
+    <code className="font-mono text-meta-sm break-all text-muted-foreground">{value || " "}</code>
   )
 }
 
-/** Live star rating so the interactive state is demonstrable, not just described. */
-export function StarRatingDemo() {
-  const [value, setValue] = useState(4)
-  return <StarRating value={value} onChange={setValue} label="Overall" />
-}
-
-/** Toggles the `dark` class so both themes can be checked on one page. */
-export function ThemeToggle() {
-  const [dark, setDark] = useState(false)
-
+/**
+ * Measured contrast between two tokens, with the WCAG bar it has to clear.
+ * Text needs 4.5:1; control edges and meaningful marks need 3:1 (1.4.11).
+ */
+export function ContrastValue({
+  fg,
+  bg,
+  min,
+}: {
+  fg: string
+  bg: string
+  /** The bar this pairing must clear, or null for decorative pairings. */
+  min: number | null
+}) {
+  const [ratio, setRatio] = useState<number | null>(null)
   useEffect(() => {
-    document.documentElement.classList.toggle("dark", dark)
-    return () => document.documentElement.classList.remove("dark")
-  }, [dark])
+    const a = toRgb(readToken(fg))
+    const b = toRgb(readToken(bg))
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reading the DOM once on mount
+    if (a && b) setRatio(contrast(a, b))
+  }, [fg, bg])
 
+  if (ratio === null) return <span className="font-mono text-meta"> </span>
+  const pass = min === null || ratio >= min
   return (
-    <button
-      type="button"
-      onClick={() => setDark((d) => !d)}
-      className="font-mono text-[11px] tracking-[0.12em] text-muted-foreground uppercase transition-colors hover:text-foreground"
-    >
-      {dark ? "→ light" : "→ dark"}
-    </button>
+    <span className="flex flex-col gap-x-2 font-mono text-meta tabular-nums sm:flex-row sm:items-baseline">
+      <span className="font-semibold">{ratio.toFixed(1)}:1</span>
+      <span className={pass ? "text-label" : "font-semibold text-destructive"}>
+        {min === null ? "decorative" : pass ? `passes ${min}:1` : `fails ${min}:1`}
+      </span>
+    </span>
   )
 }
