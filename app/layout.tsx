@@ -1,28 +1,41 @@
-import type { Metadata } from "next"
-import { Geist, Instrument_Sans, JetBrains_Mono } from "next/font/google"
+import type { Metadata, Viewport } from "next"
+import { Instrument_Sans, Instrument_Serif, Martian_Mono } from "next/font/google"
 
 import "./globals.css"
 
 import { Toaster } from "@/components/ui/sonner"
 import { cn } from "@/lib/utils"
 
-// Body copy
-const geist = Geist({ subsets: ["latin"], variable: "--font-geist" })
-
-// Headings / display
+// UI and body text
 const instrumentSans = Instrument_Sans({
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
+  axes: ["wdth"],
   variable: "--font-instrument-sans",
 })
 
-// Tertiary: dates, venue codes, counts, anything tabular
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
+// Memories: notes and captions the user wrote, and nothing else
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin", "latin-ext"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-instrument-serif",
 })
 
+// The crew-sheet voice: headliners and titles on the condensed (wdth 75) cut,
+// labels, dates and counts at normal width
+const martianMono = Martian_Mono({
+  subsets: ["latin", "latin-ext"],
+  axes: ["wdth"],
+  variable: "--font-martian-mono",
+})
+
+export const viewport: Viewport = {
+  themeColor: "#121211",
+  colorScheme: "dark",
+}
+
 export const metadata: Metadata = {
-  title: "Tourbook: log every show",
+  title: { default: "Tourbook: log every show", template: "%s · Tourbook" },
   description: "Track the concerts you've attended, rate the experience, and share with friends.",
 }
 
@@ -35,12 +48,14 @@ export default function RootLayout({
     <html
       lang="en"
       className={cn(
+        // Dark is the only theme. The class keeps component dark: variants on.
+        "dark",
         "h-full",
         "antialiased",
         "font-sans",
-        geist.variable,
         instrumentSans.variable,
-        jetbrainsMono.variable,
+        instrumentSerif.variable,
+        martianMono.variable,
       )}
     >
       <body className="min-h-full bg-background text-foreground">

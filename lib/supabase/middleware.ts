@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { createServerClient } from "@supabase/ssr"
 
+import { safeNextPath } from "@/lib/next-path"
+
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
 
@@ -30,23 +32,26 @@ export async function updateSession(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname
 
-  // Protect app routes
+  // Protect app routes. Show pages (/show/[id]) and profiles (/profile/[username])
+  // are public, so only edit screens are guarded here; RLS decides what's readable.
   const isAppRoute =
-    pathname.startsWith("/(app)") ||
-    ["/feed", "/log-show", "/profile", "/show"].some((p) => pathname.startsWith(p))
+    ["/feed", "/log-show"].some((p) => pathname.startsWith(p)) ||
+    /^\/show\/[^/]+\/edit\/?$/.test(pathname)
 
   if (!user && isAppRoute) {
+    // Back to this page after login
     const url = request.nextUrl.clone()
     url.pathname = "/login"
+    url.search = ""
+    url.searchParams.set("next", pathname + request.nextUrl.search)
     return NextResponse.redirect(url)
   }
 
-  // Redirect logged-in users away from auth pages
+  // Signed-in visitors skip the auth pages, straight to where they were headed
   const isAuthRoute = pathname === "/login" || pathname === "/register"
   if (user && isAuthRoute) {
-    const url = request.nextUrl.clone()
-    url.pathname = "/feed"
-    return NextResponse.redirect(url)
+    const next = safeNextPath(request.nextUrl.searchParams.get("next")) ?? "/feed"
+    return NextResponse.redirect(new URL(next, request.url))
   }
 
   return supabaseResponse

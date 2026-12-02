@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils"
 
 interface PageHeaderProps {
   title: string
-  description?: string
+  description?: React.ReactNode
   /** Primary action for the page, rendered right-aligned on the title row. */
   action?: React.ReactNode
   /** Auth and onboarding screens are single-column and centred. */
@@ -13,9 +13,9 @@ interface PageHeaderProps {
 }
 
 /**
- * One heading treatment for every app route. Previously each page hand-rolled
- * `text-2xl font-bold`, which meant the page title outweighed the artist name
- * on the cards below it — the wrong thing was loudest.
+ * One heading treatment for every app route: the title in condensed mono caps,
+ * like the header block of a day sheet. Smaller than a headliner, so the artist
+ * names on the page below stay the loudest thing.
  */
 export function PageHeader({
   title,
@@ -34,10 +34,8 @@ export function PageHeader({
         className,
       )}
     >
-      <div className={cn("flex min-w-0 flex-col gap-1", centered && "items-center text-center")}>
-        <h1 className="font-heading text-xl font-bold tracking-[-0.02em] uppercase sm:text-2xl">
-          {title}
-        </h1>
+      <div className={cn("flex min-w-0 flex-col gap-2", centered && "items-center text-center")}>
+        <h1 className="type-title text-3xl sm:text-4xl">{title}</h1>
         {description && <p className="text-sm text-muted-foreground">{description}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}

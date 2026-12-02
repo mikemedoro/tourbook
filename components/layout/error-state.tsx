@@ -35,7 +35,7 @@ export function ErrorState({
         action={<Button onClick={onRetry}>{retryLabel}</Button>}
       />
       {digest && (
-        <p className="font-mono text-[10px] tracking-[0.14em] text-muted-foreground uppercase">
+        <p className="font-mono text-meta-sm tracking-label text-muted-foreground uppercase">
           Ref {digest}
         </p>
       )}

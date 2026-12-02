@@ -2,10 +2,10 @@
 
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { Bell, LogOut, PlusCircle, Search, Settings, User } from "lucide-react"
 import { toast } from "sonner"
 
 import { Wordmark } from "@/components/brand/wordmark"
+import { isNavActive, primaryNav } from "@/components/layout/nav-items"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { buttonVariants } from "@/components/ui/button"
 import {
@@ -15,49 +15,52 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import type { Viewer } from "@/lib/queries/viewer"
 import { createClient } from "@/lib/supabase/client"
-import { cn, getInitials, userAvatarGradient } from "@/lib/utils"
+import { cn, getInitials, userAvatarColor } from "@/lib/utils"
 
-interface NavbarProps {
-  user: {
-    username: string
-    display_name: string | null
-  } | null
-  unreadNotifications?: number
-}
-
-export function Navbar({ user, unreadNotifications = 0 }: NavbarProps) {
+/**
+ * The masthead of the day sheet. Words, not icons, set in mono caps; the active
+ * item sits on an orange bar along the header's bottom rule. Log show is the
+ * one orange button in the app. On phones the tab bar carries the navigation
+ * and this bar keeps only the wordmark and the account menu.
+ */
+export function Navbar({ viewer }: { viewer: Viewer }) {
   const router = useRouter()
   const pathname = usePathname()
   const supabase = createClient()
 
   async function handleSignOut() {
     await supabase.auth.signOut()
-    toast.success("Signed out")
+    toast.success("Signed out.")
     router.push("/")
     router.refresh()
   }
 
-  const initials = user ? getInitials(user.display_name, user.username) : undefined
+  const items = primaryNav(viewer.username)
+  const unread = viewer.unreadNotifications
+  const alertsActive = isNavActive(pathname, "/notifications")
 
   return (
-    <header className="sticky top-0 z-40 flex items-center justify-between border-b bg-background/95 px-5 py-4 backdrop-blur sm:px-6">
-      <div className="flex items-center gap-5">
-        <Link href="/feed" aria-label="Tourbook home" className="shrink-0">
+    <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-4 border-b bg-background px-5 sm:h-16 sm:px-6 md:px-8">
+      <div className="flex h-full items-center gap-6 md:gap-10">
+        <Link href="/feed" aria-label="Tourbook, go to feed" className="shrink-0">
           <Wordmark />
         </Link>
 
-        <nav className="hidden items-center gap-4 sm:flex">
-          {[{ href: "/feed", label: "Feed" }].map((item) => {
-            const active = pathname === item.href
+        <nav aria-label="Primary" className="hidden h-full items-stretch gap-5 sm:flex md:gap-7">
+          {items.map((item) => {
+            const active = isNavActive(pathname, item.href, item.match)
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "font-mono text-[11px] tracking-[0.12em] uppercase transition-colors",
-                  active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+                  "-mb-px flex items-center border-b-2 font-mono text-meta-sm tracking-label whitespace-nowrap uppercase transition-colors",
+                  active
+                    ? "border-signal text-foreground"
+                    : "border-transparent text-muted-foreground hover:text-foreground",
                 )}
               >
                 {item.label}
@@ -67,69 +70,67 @@ export function Navbar({ user, unreadNotifications = 0 }: NavbarProps) {
         </nav>
       </div>
 
-      <div className="flex items-center gap-3">
-        <div className="hidden items-center sm:flex">
-          <Link
-            href="/find"
-            aria-label="Find people"
-            className={buttonVariants({ variant: "ghost", size: "sm" })}
-            title="Find people"
-          >
-            <Search className="h-4 w-4" />
-          </Link>
-          <Link
-            href="/notifications"
-            aria-label={
-              unreadNotifications > 0
-                ? `Notifications (${unreadNotifications} unread)`
-                : "Notifications"
-            }
-            className={buttonVariants({ variant: "ghost", size: "sm" })}
-            title="Notifications"
-          >
-            <span className="relative">
-              <Bell className="h-4 w-4" />
-              {unreadNotifications > 0 && (
-                <span className="absolute -top-2 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-0.5 text-[10px] leading-none text-white">
-                  {unreadNotifications > 9 ? "9+" : unreadNotifications}
-                </span>
-              )}
+      <div className="flex items-center gap-2 sm:gap-3 md:gap-4">
+        <Link
+          href="/notifications"
+          aria-current={alertsActive ? "page" : undefined}
+          aria-label={unread > 0 ? `Alerts, ${unread} unread` : "Alerts"}
+          className={cn(
+            "hidden items-center gap-1.5 font-mono text-meta-sm tracking-label whitespace-nowrap uppercase transition-colors sm:inline-flex",
+            alertsActive ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+          )}
+        >
+          Alerts
+          {unread > 0 && (
+            <span
+              aria-hidden="true"
+              className="min-w-5 bg-signal px-1 text-center leading-5 font-semibold text-background tabular-nums"
+            >
+              {unread > 9 ? "9+" : unread}
             </span>
-          </Link>
-        </div>
+          )}
+        </Link>
+
         <Link
           href="/log-show"
-          className={cn(buttonVariants({ size: "sm" }), "hidden sm:inline-flex")}
+          className={cn(buttonVariants({ variant: "signal" }), "hidden sm:inline-flex")}
         >
-          <PlusCircle className="h-4 w-4 sm:mr-1.5" />
-          <span className="max-sm:sr-only">Log show</span>
+          + Log<span className="max-md:hidden"> show</span>
         </Link>
 
         <DropdownMenu>
-          <DropdownMenuTrigger className="rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
-            <Avatar className="h-8 w-8">
+          <DropdownMenuTrigger
+            aria-label="Account"
+            className="focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            <Avatar className="size-9">
               <AvatarFallback
-                className="text-xs"
-                style={user ? userAvatarGradient(user.username) : undefined}
+                style={viewer.username ? userAvatarColor(viewer.username) : undefined}
               >
-                {initials}
+                {viewer.username ? getInitials(viewer.displayName, viewer.username) : "?"}
               </AvatarFallback>
             </Avatar>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48">
-            <DropdownMenuItem render={<Link href={`/profile/${user?.username}`} />}>
-              <User className="mr-2 h-4 w-4" />
-              My profile
-            </DropdownMenuItem>
-            <DropdownMenuItem render={<Link href="/settings" />}>
-              <Settings className="mr-2 h-4 w-4" />
-              Edit profile
-            </DropdownMenuItem>
+          <DropdownMenuContent align="end" className="w-52">
+            {viewer.username && (
+              <DropdownMenuItem
+                render={<Link href={`/profile/${viewer.username}`} />}
+                className="flex-col items-start gap-0.5"
+              >
+                <span className="w-full truncate text-sm font-semibold">
+                  {viewer.displayName || `@${viewer.username}`}
+                </span>
+                {viewer.displayName && (
+                  <span className="w-full truncate font-mono text-meta text-muted-foreground">
+                    @{viewer.username}
+                  </span>
+                )}
+              </DropdownMenuItem>
+            )}
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={handleSignOut} className="text-destructive">
-              <LogOut className="mr-2 h-4 w-4" />
-              Sign out
-            </DropdownMenuItem>
+            <DropdownMenuItem render={<Link href="/settings" />}>Profile settings</DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={handleSignOut}>Sign out</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

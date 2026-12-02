@@ -1,15 +1,16 @@
 "use client"
 
 // Error boundaries must be Client Components
-import { Geist, Instrument_Sans, JetBrains_Mono } from "next/font/google"
+import { Instrument_Sans, JetBrains_Mono } from "next/font/google"
 
 import "./globals.css"
 
 import { cn } from "@/lib/utils"
 
-const geist = Geist({ subsets: ["latin"], variable: "--font-geist" })
+// Same options as the root layout, so both resolve to one font file
 const instrumentSans = Instrument_Sans({
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
+  axes: ["wdth"],
   variable: "--font-instrument-sans",
 })
 const jetbrainsMono = JetBrains_Mono({
@@ -36,18 +37,13 @@ export default function GlobalError({
   return (
     <html
       lang="en"
-      className={cn(
-        "h-full antialiased",
-        geist.variable,
-        instrumentSans.variable,
-        jetbrainsMono.variable,
-      )}
+      className={cn("h-full antialiased", instrumentSans.variable, jetbrainsMono.variable)}
     >
       <body className="min-h-full bg-background font-sans text-foreground">
         <title>Something went wrong · Tourbook</title>
         <main className="flex min-h-screen flex-col items-center justify-center gap-4 px-5 text-center">
-          <p className="font-heading text-base font-bold tracking-[0.2em] uppercase">Tourbook</p>
-          <h1 className="font-heading text-2xl font-bold tracking-[-0.02em] uppercase">
+          <p className="font-heading text-base font-bold tracking-wordmark uppercase">Tourbook</p>
+          <h1 className="font-heading text-2xl font-bold tracking-tight uppercase">
             Something went wrong
           </h1>
           <p className="max-w-sm text-sm text-muted-foreground">
@@ -56,12 +52,12 @@ export default function GlobalError({
           <button
             type="button"
             onClick={() => unstable_retry()}
-            className="mt-2 rounded-md bg-primary px-3.5 py-2 font-heading text-[0.8125rem] font-bold tracking-[0.045em] text-primary-foreground uppercase"
+            className="mt-2 rounded-md bg-primary px-3.5 py-2 text-sm font-semibold text-primary-foreground"
           >
             Try again
           </button>
           {error.digest && (
-            <p className="font-mono text-[10px] tracking-[0.14em] text-muted-foreground uppercase">
+            <p className="font-mono text-meta-sm tracking-label text-muted-foreground uppercase">
               Ref {error.digest}
             </p>
           )}
