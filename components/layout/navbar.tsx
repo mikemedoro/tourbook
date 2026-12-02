@@ -53,12 +53,12 @@ export function Navbar({ viewer }: { viewer: Viewer }) {
 
   return (
     <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-4 border-b bg-page px-5 sm:h-16 sm:px-6 md:px-8">
-      <div className="flex h-full items-center gap-6 md:gap-10">
+      <div className="flex h-full items-center gap-6 md:gap-8">
         <Link href="/feed" aria-label="Tourbook, go to feed" className="shrink-0">
           <Wordmark />
         </Link>
 
-        <nav aria-label="Primary" className="hidden h-full items-stretch gap-5 sm:flex md:gap-7">
+        <nav aria-label="Primary" className="hidden h-full items-stretch gap-5 sm:flex">
           {items.map((item) => {
             const active = isNavActive(pathname, item.href, item.match)
             return (
@@ -80,7 +80,7 @@ export function Navbar({ viewer }: { viewer: Viewer }) {
         </nav>
       </div>
 
-      <div className="flex items-center gap-2 sm:gap-3 md:gap-4">
+      <div className="flex items-center gap-2 md:gap-3">
         {viewer.username && (
           <div className="hidden lg:block">
             <HeaderSearch viewerId={viewer.id} />
