@@ -5,6 +5,7 @@ import { Instrument_Sans, JetBrains_Mono } from "next/font/google"
 
 import "./globals.css"
 
+import { Logo } from "@/components/brand/logo"
 import { cn } from "@/lib/utils"
 
 // Same options as the root layout, so both resolve to one font file
@@ -42,7 +43,7 @@ export default function GlobalError({
       <body className="min-h-full bg-page font-sans text-foreground">
         <title>Something went wrong · Tourbook</title>
         <main className="flex min-h-screen flex-col items-center justify-center gap-4 px-5 text-center">
-          <p className="font-heading text-base font-bold tracking-wordmark uppercase">Tourbook</p>
+          <Logo />
           <h1 className="font-heading text-2xl font-bold tracking-tight uppercase">
             Something went wrong
           </h1>

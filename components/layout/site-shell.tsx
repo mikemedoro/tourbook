@@ -1,6 +1,6 @@
 import Link from "next/link"
 
-import { Wordmark } from "@/components/brand/wordmark"
+import { Logo } from "@/components/brand/logo"
 import { AuthLinks } from "@/components/layout/auth-links"
 import { MobileTabBar } from "@/components/layout/mobile-tab-bar"
 import { Navbar } from "@/components/layout/navbar"
@@ -40,7 +40,7 @@ export function PublicHeader() {
     <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-4 border-b bg-page px-5 sm:h-16 sm:px-8">
       <div className="flex items-center gap-10">
         <Link href="/" aria-label="Tourbook home">
-          <Wordmark />
+          <Logo />
         </Link>
         <Link
           href="/discover"

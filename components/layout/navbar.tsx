@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation"
 import { Bell, Search } from "lucide-react"
 import { toast } from "sonner"
 
-import { Wordmark } from "@/components/brand/wordmark"
+import { Logo } from "@/components/brand/logo"
 import { HeaderSearch } from "@/components/layout/header-search"
 import { isNavActive, primaryNav } from "@/components/layout/nav-items"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
@@ -26,8 +26,8 @@ import { cn, getInitials, userAvatarColor } from "@/lib/utils"
  * active one sits on a gold bar along the header's bottom rule. The two
  * utilities on the right are icons: people search (a field from lg, a link to
  * Find below that) and the alerts bell with its unread count. Log show is the
- * one orange button in the app. On phones the tab bar carries the navigation
- * and this bar keeps only the wordmark and the account menu.
+ * one gold button in the app. On phones the tab bar carries the navigation
+ * and this bar keeps only the logo and the account menu.
  */
 export function Navbar({ viewer }: { viewer: Viewer }) {
   const router = useRouter()
@@ -55,7 +55,7 @@ export function Navbar({ viewer }: { viewer: Viewer }) {
     <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-4 border-b bg-page px-5 sm:h-16 sm:px-6 md:px-8">
       <div className="flex h-full items-center gap-6 md:gap-8">
         <Link href="/feed" aria-label="Tourbook, go to feed" className="shrink-0">
-          <Wordmark />
+          <Logo />
         </Link>
 
         <nav aria-label="Primary" className="hidden h-full items-stretch gap-5 sm:flex">

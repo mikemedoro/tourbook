@@ -1,8 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 
-import { TicketMark } from "@/components/brand/ticket-mark"
-import { Wordmark } from "@/components/brand/wordmark"
+import { Logo } from "@/components/brand/logo"
 import { HeaderSearch } from "@/components/layout/header-search"
 import { PageHeader } from "@/components/layout/page-header"
 import {
@@ -200,7 +199,7 @@ export default function StyleGuide() {
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-16 px-4 py-10 sm:gap-20 sm:px-8 sm:py-16">
       <header className="flex flex-col gap-6">
-        <Wordmark />
+        <Logo />
         <PageHeader
           title="Style guide"
           description="Day Sheet: tour crew paperwork in a dark room. Every component below is imported from the app and every value is read from globals.css in the browser, so this page can’t drift from what ships."
@@ -471,7 +470,6 @@ export default function StyleGuide() {
             {[
               ["tracking-caps", "0.06em · buttons, chips, nav, tabs"],
               ["tracking-label", "0.08em · 12px mono labels (type-label)"],
-              ["tracking-wordmark", "0.18em · the logotype only"],
               ["tracking-tight", "Tailwind’s -0.025em · sans headings"],
               ["border-3", "The heavy rule that heads a list"],
               ["grid-cols-setlist", "Number, song, tag: setlists and the highlighter"],
@@ -491,11 +489,12 @@ export default function StyleGuide() {
         </Spec>
         <Spec
           label="Brand"
-          note="The wordmark in the header; the ticket mark is the favicon and app icon."
+          note="The full logo in every header; the ticket alone is the favicon and app icon. Masters in public/brand."
         >
           <div className="flex items-center gap-8">
-            <Wordmark size="lg" />
-            <TicketMark className="h-8 w-auto text-foreground" aria-hidden="true" />
+            <Logo size="lg" />
+            {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG master, shown as-is */}
+            <img src="/brand/tourbook-app-icon.svg" alt="App icon" className="size-12" />
           </div>
         </Spec>
       </Section>

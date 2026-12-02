@@ -1,6 +1,6 @@
 import Link from "next/link"
 
-import { Wordmark } from "@/components/brand/wordmark"
+import { Logo } from "@/components/brand/logo"
 import { buttonVariants } from "@/components/ui/button"
 import { EmptyState } from "@/components/ui/empty-state"
 
@@ -8,7 +8,7 @@ export default function NotFound() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-6 px-5">
       <Link href="/" aria-label="Tourbook home">
-        <Wordmark />
+        <Logo />
       </Link>
       <EmptyState
         title="Page not found"

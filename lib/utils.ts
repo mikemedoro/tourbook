@@ -8,7 +8,7 @@ const twMerge = extendTailwindMerge({
   extend: {
     theme: {
       text: ["meta", "meta-sm"],
-      tracking: ["caps", "label", "wordmark"],
+      tracking: ["caps", "label"],
     },
     classGroups: {
       "grid-cols": [{ "grid-cols": ["setlist", "facts-3"] }],

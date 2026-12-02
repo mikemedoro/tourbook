@@ -2,7 +2,7 @@ import Link from "next/link"
 import { redirect } from "next/navigation"
 import { Suspense } from "react"
 
-import { Wordmark } from "@/components/brand/wordmark"
+import { Logo } from "@/components/brand/logo"
 import { PublicHeader } from "@/components/layout/site-shell"
 import { FeedCard } from "@/components/shows/feed-card"
 import { buttonVariants } from "@/components/ui/button"
@@ -128,7 +128,7 @@ export default async function LandingPage() {
       </main>
 
       <footer className="flex flex-wrap items-center justify-between gap-4 border-t px-4 py-7 sm:px-8">
-        <Wordmark />
+        <Logo />
         <span className="type-label">Setlist data from setlist.fm</span>
       </footer>
     </div>

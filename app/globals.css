@@ -19,11 +19,10 @@
   --text-meta-sm: 0.75rem;
   --text-meta-sm--line-height: 1.4;
   /* Letter-spacing for caps. Caps need air, more as they get smaller:
-     tracking-caps for buttons, chips and nav; tracking-label for 12px labels;
-     tracking-wordmark for the logotype only. Headings use Tailwind's tight. */
+     tracking-caps for buttons, chips and nav; tracking-label for 12px labels.
+     Headings use Tailwind's tight. */
   --tracking-caps: 0.06em;
   --tracking-label: 0.08em;
-  --tracking-wordmark: 0.18em;
   --color-star: var(--star);
   --color-signal: var(--signal);
   --color-signal-ink: var(--signal-ink);
