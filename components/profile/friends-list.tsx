@@ -1,7 +1,7 @@
 import { EmptyState } from "@/components/ui/empty-state"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { UserRow } from "@/components/users/user-row"
-import { Profile } from "@/types/database"
+import type { Profile } from "@/types/database"
 
 type FriendProfile = Pick<Profile, "id" | "username" | "display_name">
 
@@ -24,12 +24,7 @@ export function FriendsList({ following, followers }: FriendsListProps) {
         ) : (
           <div className="-mx-5 divide-y">
             {following.map((p) => (
-              <UserRow
-                key={p.id}
-                username={p.username}
-                displayName={p.display_name}
-                secondary={p.display_name ? `@${p.username}` : undefined}
-              />
+              <UserRow key={p.id} username={p.username} displayName={p.display_name} />
             ))}
           </div>
         )}
@@ -41,12 +36,7 @@ export function FriendsList({ following, followers }: FriendsListProps) {
         ) : (
           <div className="-mx-5 divide-y">
             {followers.map((p) => (
-              <UserRow
-                key={p.id}
-                username={p.username}
-                displayName={p.display_name}
-                secondary={p.display_name ? `@${p.username}` : undefined}
-              />
+              <UserRow key={p.id} username={p.username} displayName={p.display_name} />
             ))}
           </div>
         )}

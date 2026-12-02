@@ -73,7 +73,7 @@ export function VenueMap({ markers }: VenueMapProps) {
         el.style.height = "14px"
         el.style.borderRadius = "50%"
         el.style.backgroundColor = "#ff6c45"
-        el.style.border = "2px solid #f3ece6"
+        el.style.border = "2px solid #ffffff"
         el.style.boxShadow = "0 1px 4px rgba(29,29,29,0.35)"
         el.style.cursor = "pointer"
 
