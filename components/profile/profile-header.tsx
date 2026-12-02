@@ -1,13 +1,14 @@
 "use client"
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { buttonVariants } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { FollowButton } from "@/components/follows/follow-button"
-import { Profile } from "@/types/database"
-import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { userAvatarGradient, getInitials } from "@/lib/utils"
+import { useRouter } from "next/navigation"
+
+import { FollowButton } from "@/components/follows/follow-button"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
+import { buttonVariants } from "@/components/ui/button"
+import { getInitials, userAvatarGradient } from "@/lib/utils"
+import { Profile } from "@/types/database"
 
 interface ProfileHeaderProps {
   profile: Profile
@@ -59,10 +60,7 @@ export function ProfileHeader({
       </div>
 
       {isOwner ? (
-        <Link
-          href="/settings"
-          className={buttonVariants({ variant: "outline", size: "sm" })}
-        >
+        <Link href="/settings" className={buttonVariants({ variant: "outline", size: "sm" })}>
           Edit profile
         </Link>
       ) : (

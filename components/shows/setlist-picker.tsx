@@ -1,7 +1,8 @@
 "use client"
 
-import { useState, useRef } from "react"
+import { useRef, useState } from "react"
 import { Loader2, X } from "lucide-react"
+
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
@@ -34,7 +35,7 @@ export function SetlistPicker({ mbid, onSelect }: SetlistPickerProps) {
       const res = await fetch(`/api/setlistfm/artist/${mbid}/setlists?${params}`)
       const data = await res.json()
       const fetched: SetlistFmSetlist[] = data.setlist ?? []
-      setSetlists(prev => pageNum === 1 ? fetched : [...prev, ...fetched])
+      setSetlists((prev) => (pageNum === 1 ? fetched : [...prev, ...fetched]))
       setLoaded(true)
       setPage(pageNum)
       setHasMore(fetched.length === 20)
@@ -95,7 +96,7 @@ export function SetlistPicker({ mbid, onSelect }: SetlistPickerProps) {
           type="button"
           onClick={() => load(1)}
           disabled={loading}
-          className="text-sm text-foreground underline decoration-primary decoration-2 underline-offset-4 hover:decoration-foreground self-start cursor-pointer"
+          className="cursor-pointer self-start text-sm text-foreground underline decoration-primary decoration-2 underline-offset-4 hover:decoration-foreground"
         >
           {loading ? (
             <span className="flex items-center gap-1.5">
@@ -115,7 +116,7 @@ export function SetlistPicker({ mbid, onSelect }: SetlistPickerProps) {
             placeholder="Year"
             value={yearInput}
             onChange={(e) => handleYearChange(e.target.value)}
-            className="w-24 h-8 text-sm"
+            className="h-8 w-24 text-sm"
             min={1960}
             max={new Date().getFullYear()}
           />
@@ -124,13 +125,13 @@ export function SetlistPicker({ mbid, onSelect }: SetlistPickerProps) {
               placeholder="Filter by venue or city…"
               value={textFilter}
               onChange={(e) => setTextFilter(e.target.value)}
-              className="h-8 text-sm pr-7"
+              className="h-8 pr-7 text-sm"
             />
             {textFilter && (
               <button
                 type="button"
                 onClick={() => setTextFilter("")}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                className="absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -152,34 +153,26 @@ export function SetlistPicker({ mbid, onSelect }: SetlistPickerProps) {
       {filtered.length > 0 && (
         <ul className="max-h-95 divide-y overflow-y-auto rounded-md border bg-popover">
           {filtered.map((s) => {
-            const songCount = s.sets.set.reduce(
-              (acc, set) => acc + set.song.length,
-              0
-            )
+            const songCount = s.sets.set.reduce((acc, set) => acc + set.song.length, 0)
             return (
               <li key={s.id}>
                 <button
                   type="button"
                   onClick={() => handleSelect(s)}
                   className={cn(
-                    "w-full text-left px-3 py-2 text-sm transition-colors",
-                    selected === s.id
-                      ? "bg-primary/10 font-medium"
-                      : "hover:bg-muted"
+                    "w-full px-3 py-2 text-left text-sm transition-colors",
+                    selected === s.id ? "bg-primary/10 font-medium" : "hover:bg-muted",
                   )}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span>
-                      {formatDate(s.eventDate)} · {s.venue.name},{" "}
-                      {s.venue.city.name}
+                      {formatDate(s.eventDate)} · {s.venue.name}, {s.venue.city.name}
                     </span>
                     <Badge variant="outline" className="shrink-0 text-xs">
                       {songCount} songs
                     </Badge>
                   </div>
-                  {s.tour && (
-                    <span className="text-xs text-muted-foreground">{s.tour.name}</span>
-                  )}
+                  {s.tour && <span className="text-xs text-muted-foreground">{s.tour.name}</span>}
                 </button>
               </li>
             )
@@ -192,7 +185,7 @@ export function SetlistPicker({ mbid, onSelect }: SetlistPickerProps) {
           type="button"
           onClick={() => load(page + 1, activeYear ?? undefined)}
           disabled={loading}
-          className="text-sm text-foreground underline decoration-primary decoration-2 underline-offset-4 hover:decoration-foreground self-start cursor-pointer"
+          className="cursor-pointer self-start text-sm text-foreground underline decoration-primary decoration-2 underline-offset-4 hover:decoration-foreground"
         >
           {loading ? (
             <span className="flex items-center gap-1.5">
@@ -207,4 +200,3 @@ export function SetlistPicker({ mbid, onSelect }: SetlistPickerProps) {
     </div>
   )
 }
-

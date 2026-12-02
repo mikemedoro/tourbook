@@ -1,14 +1,15 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { useRouter } from "next/navigation"
-import { formatDistanceToNow } from "date-fns"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { useEffect, useState } from "react"
+import { formatDistanceToNow } from "date-fns"
+
+import { markNotificationsRead } from "@/app/actions"
+import { FollowButton } from "@/components/follows/follow-button"
 import { EmptyState } from "@/components/ui/empty-state"
 import { Ticket, TicketBody } from "@/components/ui/ticket"
-import { FollowButton } from "@/components/follows/follow-button"
 import { UserRow } from "@/components/users/user-row"
-import { markNotificationsRead } from "@/app/actions"
 
 type NotificationItem = {
   id: string
@@ -30,7 +31,7 @@ interface NotificationsListProps {
 export function NotificationsList({ notifications }: NotificationsListProps) {
   const router = useRouter()
   const [following] = useState<Set<string>>(
-    new Set(notifications.filter((n) => n.isFollowingBack).map((n) => n.actor.id))
+    new Set(notifications.filter((n) => n.isFollowingBack).map((n) => n.actor.id)),
   )
 
   // Mark all unread as read on mount
@@ -38,15 +39,12 @@ export function NotificationsList({ notifications }: NotificationsListProps) {
     const hasUnread = notifications.some((n) => !n.read)
     if (!hasUnread) return
     markNotificationsRead().then(() => router.refresh())
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   if (notifications.length === 0) {
     return (
-      <EmptyState
-        title="Nothing yet"
-        description="When someone follows you, it shows up here."
-      />
+      <EmptyState title="Nothing yet" description="When someone follows you, it shows up here." />
     )
   }
 

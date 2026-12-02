@@ -179,7 +179,8 @@
   .ticket-perforated {
     --tear-offset: 3rem;
     --notch-radius: 0.6rem;
-    -webkit-mask-image: radial-gradient(
+    -webkit-mask-image:
+      radial-gradient(
         circle var(--notch-radius) at 0 calc(100% - var(--tear-offset)),
         transparent 98%,
         #000 100%
@@ -190,7 +191,8 @@
         #000 100%
       );
     -webkit-mask-composite: source-in;
-    mask-image: radial-gradient(
+    mask-image:
+      radial-gradient(
         circle var(--notch-radius) at 0 calc(100% - var(--tear-offset)),
         transparent 98%,
         #000 100%
@@ -202,5 +204,4 @@
       );
     mask-composite: intersect;
   }
-
 }

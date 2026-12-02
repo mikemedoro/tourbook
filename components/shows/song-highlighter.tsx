@@ -1,6 +1,7 @@
 "use client"
 
 import { Star } from "lucide-react"
+
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 
@@ -15,9 +16,7 @@ export function SongHighlighter({ songs, highlighted, onToggle }: SongHighlighte
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-xs text-muted-foreground">
-        Click a song to mark it as a highlight.
-      </p>
+      <p className="text-xs text-muted-foreground">Click a song to mark it as a highlight.</p>
       <div className="flex flex-wrap gap-1.5">
         {songs.map((song, i) => {
           const isHighlighted = highlighted.has(song.name)
@@ -26,18 +25,16 @@ export function SongHighlighter({ songs, highlighted, onToggle }: SongHighlighte
               key={`${song.name}-${i}`}
               type="button"
               onClick={() => onToggle(song.name)}
-              className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-full"
+              className="rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               <Badge
                 variant={isHighlighted ? "default" : "outline"}
                 className={cn(
-                  "cursor-pointer transition-colors text-xs",
-                  song.isEncore && "italic opacity-80"
+                  "cursor-pointer text-xs transition-colors",
+                  song.isEncore && "italic opacity-80",
                 )}
               >
-                {isHighlighted && (
-                  <Star className="h-3 w-3 mr-1 fill-current" />
-                )}
+                {isHighlighted && <Star className="mr-1 h-3 w-3 fill-current" />}
                 {song.name}
               </Badge>
             </button>

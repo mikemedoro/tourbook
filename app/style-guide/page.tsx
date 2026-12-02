@@ -1,18 +1,19 @@
 import type { Metadata } from "next"
 import { Trash2 } from "lucide-react"
 
+import { Wordmark } from "@/components/brand/wordmark"
+import { PageHeader } from "@/components/layout/page-header"
+import { StarRating } from "@/components/shows/star-rating"
 import { Button } from "@/components/ui/button"
+import { EmptyState } from "@/components/ui/empty-state"
+import { FormActions } from "@/components/ui/form-actions"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { Ticket, TicketBody, TicketTear, TicketStub } from "@/components/ui/ticket"
-import { FormActions } from "@/components/ui/form-actions"
-import { EmptyState } from "@/components/ui/empty-state"
-import { PageHeader } from "@/components/layout/page-header"
+import { Ticket, TicketBody, TicketStub, TicketTear } from "@/components/ui/ticket"
 import { UserRow } from "@/components/users/user-row"
-import { StarRating } from "@/components/shows/star-rating"
-import { Wordmark } from "@/components/brand/wordmark"
-import { TokenValue, ThemeToggle, StarRatingDemo } from "./token-readout"
+
+import { StarRatingDemo, ThemeToggle, TokenValue } from "./token-readout"
 
 export const metadata: Metadata = {
   title: "Tourbook style guide",
@@ -35,9 +36,7 @@ function Section({
     <section className="flex flex-col gap-6 border-t pt-8">
       <div className="flex flex-col gap-2">
         <span className={meta}>{n}</span>
-        <h2 className="font-heading text-2xl font-bold tracking-[-0.02em] uppercase">
-          {title}
-        </h2>
+        <h2 className="font-heading text-2xl font-bold tracking-[-0.02em] uppercase">{title}</h2>
         {lede && <p className="max-w-2xl text-sm text-muted-foreground">{lede}</p>}
       </div>
       {children}
@@ -45,15 +44,7 @@ function Section({
   )
 }
 
-function Swatch({
-  name,
-  className,
-  note,
-}: {
-  name: string
-  className: string
-  note?: string
-}) {
+function Swatch({ name, className, note }: { name: string; className: string; note?: string }) {
   return (
     <div className="flex flex-col gap-2">
       <div className={`h-16 rounded-md border ${className}`} />
@@ -113,11 +104,10 @@ export default function StyleGuide() {
           </Ticket>
           <div className="sm:col-span-2">
             <p className="text-sm text-muted-foreground">
-              The perforation is a real CSS mask, not a border image. It cuts notches
-              out of both edges at the tear line so the background, border and any
-              full-bleed photo clip together. The shadow is a{" "}
-              <code className="font-mono text-xs">drop-shadow()</code> filter on the
-              parent, because a box-shadow would be clipped by the mask.
+              The perforation is a real CSS mask, not a border image. It cuts notches out of both
+              edges at the tear line so the background, border and any full-bleed photo clip
+              together. The shadow is a <code className="font-mono text-xs">drop-shadow()</code>{" "}
+              filter on the parent, because a box-shadow would be clipped by the mask.
             </p>
             <p className="mt-3 text-sm text-muted-foreground">
               Use the perforation only for a show. Surfaces without a stub pass{" "}
@@ -138,8 +128,16 @@ export default function StyleGuide() {
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               <Swatch name="background" className="bg-background" note="The page. Bone." />
               <Swatch name="card" className="bg-card" note="Lifts off the page." />
-              <Swatch name="secondary" className="bg-secondary" note="Clay. Chips, bands, the Following state." />
-              <Swatch name="muted" className="bg-muted" note="Wells and hover. Sits close to the page on purpose." />
+              <Swatch
+                name="secondary"
+                className="bg-secondary"
+                note="Clay. Chips, bands, the Following state."
+              />
+              <Swatch
+                name="muted"
+                className="bg-muted"
+                note="Wells and hover. Sits close to the page on purpose."
+              />
             </div>
           </div>
 
@@ -147,7 +145,11 @@ export default function StyleGuide() {
             <p className={`${meta} mb-3`}>Ink</p>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               <Swatch name="foreground" className="bg-foreground" note="14.3:1 on bone" />
-              <Swatch name="muted-foreground" className="bg-muted-foreground" note="4.9:1 on bone" />
+              <Swatch
+                name="muted-foreground"
+                className="bg-muted-foreground"
+                note="4.9:1 on bone"
+              />
               <Swatch name="border" className="bg-border" note="Dividers only" />
               <Swatch name="input" className="bg-input" note="Field edges. 3:1 min." />
             </div>
@@ -170,32 +172,32 @@ export default function StyleGuide() {
           </p>
           <ol className="flex list-decimal flex-col gap-2 pl-4 text-sm text-muted-foreground">
             <li>
-              <strong className="text-foreground">Warm fills take ink, never white.</strong>{" "}
-              White on the amber primary is 1.9:1 and on the destructive red 3.4:1. Ink
-              is 9.1:1 and 4.9:1. Every warm fill in this palette pairs with{" "}
+              <strong className="text-foreground">Warm fills take ink, never white.</strong> White
+              on the amber primary is 1.9:1 and on the destructive red 3.4:1. Ink is 9.1:1 and
+              4.9:1. Every warm fill in this palette pairs with{" "}
               <code className="font-mono text-xs">--foreground</code>.
             </li>
             <li>
               <strong className="text-foreground">
-                <code className="font-mono text-xs">--accent</code> is a surface, not a
-                brand colour.
+                <code className="font-mono text-xs">--accent</code> is a surface, not a brand
+                colour.
               </strong>{" "}
-              shadcn uses it for dropdown and select hover. Setting it to the brand
-              amber turns every menu hover into a vivid block.
+              shadcn uses it for dropdown and select hover. Setting it to the brand amber turns
+              every menu hover into a vivid block.
             </li>
             <li>
-              <strong className="text-foreground">Surfaces are a ladder, not a set.</strong>{" "}
-              Card sits above the page and secondary below it, each by a visible step.
-              amber.health puts its sand against white; against a bone page the same
-              value lands at 1.1:1 and reads as a smudge rather than a tint.
+              <strong className="text-foreground">Surfaces are a ladder, not a set.</strong> Card
+              sits above the page and secondary below it, each by a visible step. amber.health puts
+              its sand against white; against a bone page the same value lands at 1.1:1 and reads as
+              a smudge rather than a tint.
             </li>
             <li>
               <strong className="text-foreground">
                 <code className="font-mono text-xs">--border</code> and{" "}
                 <code className="font-mono text-xs">--input</code> are not the same.
               </strong>{" "}
-              Dividers are decorative and stay light. A field boundary identifies the
-              control, so WCAG 1.4.11 wants 3:1 against the surface behind it.
+              Dividers are decorative and stay light. A field boundary identifies the control, so
+              WCAG 1.4.11 wants 3:1 against the surface behind it.
             </li>
           </ol>
         </div>
@@ -212,22 +214,20 @@ export default function StyleGuide() {
               Godspeed You! Black Emperor
             </p>
             <p className="mt-2 text-xs text-muted-foreground">
-              Instrument Sans. Artist names, page titles, stat numerals and every
-              button. Always caps
-              with <code className="font-mono">-0.02em</code> tracking; it runs tight
-              and needs the leading pulled in at display sizes. Applied automatically
-              to every <code className="font-mono">h1</code>–<code className="font-mono">h6</code>.
+              Instrument Sans. Artist names, page titles, stat numerals and every button. Always
+              caps with <code className="font-mono">-0.02em</code> tracking; it runs tight and needs
+              the leading pulled in at display sizes. Applied automatically to every{" "}
+              <code className="font-mono">h1</code>–<code className="font-mono">h6</code>.
             </p>
           </Row>
 
           <Row label="Body / --font-sans">
             <p className="text-base">
-              Three encores. The room went completely silent before Storm and stayed
-              that way for a full minute.
+              Three encores. The room went completely silent before Storm and stayed that way for a
+              full minute.
             </p>
             <p className="mt-2 text-xs text-muted-foreground">
-              Geist. Notes, descriptions, form labels, empty-state copy. Sentence
-              case.
+              Geist. Notes, descriptions, form labels, empty-state copy. Sentence case.
             </p>
           </Row>
 
@@ -236,11 +236,10 @@ export default function StyleGuide() {
               Brooklyn Steel · Brooklyn / Mar 14 2024 · 11 songs
             </p>
             <p className="mt-2 text-xs text-muted-foreground">
-              JetBrains Mono. Dates, venues, counts, handles, timestamps, eyebrows. Caps
-              with tracking from <code className="font-mono">0.08em</code> to{" "}
-              <code className="font-mono">0.18em</code>: looser as the type gets
-              smaller. Never for prose. A bio set in mono caps looks like a serial
-              number.
+              JetBrains Mono. Dates, venues, counts, handles, timestamps, eyebrows. Caps with
+              tracking from <code className="font-mono">0.08em</code> to{" "}
+              <code className="font-mono">0.18em</code>: looser as the type gets smaller. Never for
+              prose. A bio set in mono caps looks like a serial number.
             </p>
           </Row>
         </div>
@@ -301,15 +300,18 @@ export default function StyleGuide() {
             <div className="flex flex-wrap items-end gap-3">
               {["2", "3", "4", "5", "6", "8", "10", "12"].map((n) => (
                 <div key={n} className="flex flex-col items-center gap-1.5">
-                  <div className={`w-4 bg-primary h-${n}`} style={{ height: `${Number(n) * 4}px` }} />
+                  <div
+                    className={`w-4 bg-primary h-${n}`}
+                    style={{ height: `${Number(n) * 4}px` }}
+                  />
                   <code className="font-mono text-[10px] text-muted-foreground">{n}</code>
                 </div>
               ))}
             </div>
             <p className="mt-3 text-xs text-muted-foreground">
-              4px base. Card interiors use 6 (<code className="font-mono">p-6</code>),
-              page gutters 5 to 6, gaps between feed cards 10 to 12, and section breaks
-              on the landing page 24 to 28.
+              4px base. Card interiors use 6 (<code className="font-mono">p-6</code>), page gutters
+              5 to 6, gaps between feed cards 10 to 12, and section breaks on the landing page 24 to
+              28.
             </p>
           </Row>
         </div>
@@ -323,11 +325,42 @@ export default function StyleGuide() {
         <div className="flex flex-col">
           {[
             ["default", "The one commit action in a view", <Button key="a">Log a show</Button>],
-            ["outline", "Alternative or escape route", <Button key="b" variant="outline">Cancel</Button>],
-            ["secondary", "A toggled-on state, not an action", <Button key="c" variant="secondary">Following</Button>],
-            ["ghost", "Low-emphasis chrome, icon nav", <Button key="d" variant="ghost">Filter</Button>],
-            ["destructive", "Delete trigger, low emphasis", <Button key="e" variant="destructive"><Trash2 className="mr-1.5 size-4" />Delete</Button>],
-            ["destructive-solid", "Confirm inside the dialog", <Button key="f" variant="destructive-solid">Delete show</Button>],
+            [
+              "outline",
+              "Alternative or escape route",
+              <Button key="b" variant="outline">
+                Cancel
+              </Button>,
+            ],
+            [
+              "secondary",
+              "A toggled-on state, not an action",
+              <Button key="c" variant="secondary">
+                Following
+              </Button>,
+            ],
+            [
+              "ghost",
+              "Low-emphasis chrome, icon nav",
+              <Button key="d" variant="ghost">
+                Filter
+              </Button>,
+            ],
+            [
+              "destructive",
+              "Delete trigger, low emphasis",
+              <Button key="e" variant="destructive">
+                <Trash2 className="mr-1.5 size-4" />
+                Delete
+              </Button>,
+            ],
+            [
+              "destructive-solid",
+              "Confirm inside the dialog",
+              <Button key="f" variant="destructive-solid">
+                Delete show
+              </Button>,
+            ],
           ].map(([variant, use, node]) => (
             <Row key={variant as string} label={variant as string}>
               <div className="flex flex-wrap items-center gap-4">
@@ -352,16 +385,18 @@ export default function StyleGuide() {
           <Row label="Type">
             <p className="text-sm text-muted-foreground">
               Buttons are set in Instrument Sans caps with{" "}
-              <code className="font-mono text-xs">0.045em</code> tracking, the same
-              family as the headings. Sentence-case Geist was the only lowercase type
-              in the interface and made every button read as a stock component.
+              <code className="font-mono text-xs">0.045em</code> tracking, the same family as the
+              headings. Sentence-case Geist was the only lowercase type in the interface and made
+              every button read as a stock component.
             </p>
           </Row>
           <Row label="States">
             <div className="flex flex-wrap items-center gap-3">
               <Button>Default</Button>
               <Button disabled>Disabled</Button>
-              <Button variant="outline" disabled>Disabled outline</Button>
+              <Button variant="outline" disabled>
+                Disabled outline
+              </Button>
             </div>
           </Row>
         </div>
@@ -396,8 +431,8 @@ export default function StyleGuide() {
             <p className="text-xs text-muted-foreground">
               <code className="font-mono">TicketStub</code> is fixed at{" "}
               <code className="font-mono">h-12</code> to match{" "}
-              <code className="font-mono">--tear-offset</code>. If you change one you
-              must change the other, or the notches drift off the dashed line.
+              <code className="font-mono">--tear-offset</code>. If you change one you must change
+              the other, or the notches drift off the dashed line.
             </p>
           </div>
 
@@ -434,8 +469,8 @@ export default function StyleGuide() {
             </Ticket>
             <p className="text-xs text-muted-foreground">
               <code className="font-mono">secondary</code> is prose and{" "}
-              <code className="font-mono">meta</code> is mono caps. Bios go in the
-              first, timestamps in the second.
+              <code className="font-mono">meta</code> is mono caps. Bios go in the first, timestamps
+              in the second.
             </p>
           </div>
 
@@ -465,9 +500,8 @@ export default function StyleGuide() {
               </TicketBody>
             </Ticket>
             <p className="text-xs text-muted-foreground">
-              Commit and cancel on the left, destructive pushed right so it is not on
-              the path to Save. Auth forms are the one exception and keep a full-width
-              submit.
+              Commit and cancel on the left, destructive pushed right so it is not on the path to
+              Save. Auth forms are the one exception and keep a full-width submit.
             </p>
           </div>
 
@@ -488,8 +522,8 @@ export default function StyleGuide() {
               </TicketBody>
             </Ticket>
             <p className="text-xs text-muted-foreground">
-              Title is a short display-caps phrase with no full stop. Guidance goes in
-              the description.
+              Title is a short display-caps phrase with no full stop. Guidance goes in the
+              description.
             </p>
           </div>
 
@@ -506,11 +540,7 @@ export default function StyleGuide() {
               </div>
               <div className="flex w-40 flex-col gap-1.5">
                 <span className={meta}>Sound</span>
-                <span
-                  className="flex gap-0.5"
-                  role="img"
-                  aria-label="Sound: 4 out of 5"
-                >
+                <span className="flex gap-0.5" role="img" aria-label="Sound: 4 out of 5">
                   {[1, 2, 3, 4, 5].map((n) => (
                     <span
                       key={n}
@@ -521,10 +551,9 @@ export default function StyleGuide() {
               </div>
             </div>
             <p className="text-xs text-muted-foreground">
-              Stars carry the overall score. Sub-ratings use meters, because four more
-              rows of stars on one card is 25 identical glyphs. Read-only ratings are
-              output, not controls, so they render as an image with a label rather than
-              disabled buttons.
+              Stars carry the overall score. Sub-ratings use meters, because four more rows of stars
+              on one card is 25 identical glyphs. Read-only ratings are output, not controls, so
+              they render as an image with a label rather than disabled buttons.
             </p>
           </div>
         </div>
@@ -541,14 +570,14 @@ export default function StyleGuide() {
           </Row>
           <Row label="Toasts">
             <p className="text-sm">
-              Sentence case, always end in a full stop, never an exclamation mark.
-              “Show logged.” not “Show logged!”
+              Sentence case, always end in a full stop, never an exclamation mark. “Show logged.”
+              not “Show logged!”
             </p>
           </Row>
           <Row label="Separators">
             <p className="text-sm">
-              A middle dot (·) between metadata values. No em or en dashes anywhere in
-              the interface; they are the most reliable tell of machine-written copy.
+              A middle dot (·) between metadata values. No em or en dashes anywhere in the
+              interface; they are the most reliable tell of machine-written copy.
             </p>
           </Row>
           <Row label="Empty states">
@@ -562,9 +591,8 @@ export default function StyleGuide() {
       <footer className="border-t pt-8">
         <p className="text-xs text-muted-foreground">
           Live at <code className="font-mono">/style-guide</code>. Values are read from{" "}
-          <code className="font-mono">app/globals.css</code> in the browser and the
-          components are imported from the app, so editing a token or a component
-          updates this page automatically.
+          <code className="font-mono">app/globals.css</code> in the browser and the components are
+          imported from the app, so editing a token or a component updates this page automatically.
         </p>
       </footer>
     </div>

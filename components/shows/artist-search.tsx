@@ -1,9 +1,10 @@
 "use client"
 
-import { useState, useCallback, useRef } from "react"
-import { Input } from "@/components/ui/input"
+import { useCallback, useRef, useState } from "react"
+import { Loader2, Search } from "lucide-react"
+
 import { Button } from "@/components/ui/button"
-import { Search, Loader2 } from "lucide-react"
+import { Input } from "@/components/ui/input"
 import { SetlistFmArtist } from "@/types/setlistfm"
 
 interface ArtistSearchProps {
@@ -28,10 +29,9 @@ export function ArtistSearch({ onSelect }: ArtistSearchProps) {
     setSearched(false)
 
     try {
-      const res = await fetch(
-        `/api/setlistfm/search?q=${encodeURIComponent(query.trim())}`,
-        { signal: controller.signal }
-      )
+      const res = await fetch(`/api/setlistfm/search?q=${encodeURIComponent(query.trim())}`, {
+        signal: controller.signal,
+      })
       const data = await res.json()
       setResults(data.artist ?? [])
       setSearched(true)
@@ -68,11 +68,7 @@ export function ArtistSearch({ onSelect }: ArtistSearchProps) {
           onKeyDown={handleKeyDown}
         />
         <Button type="button" variant="outline" onClick={search} disabled={loading}>
-          {loading ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Search className="h-4 w-4" />
-          )}
+          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
         </Button>
       </div>
 
@@ -82,14 +78,12 @@ export function ArtistSearch({ onSelect }: ArtistSearchProps) {
             <li key={artist.mbid}>
               <button
                 type="button"
-                className="w-full text-left px-3 py-2 text-sm hover:bg-muted transition-colors"
+                className="w-full px-3 py-2 text-left text-sm transition-colors hover:bg-muted"
                 onClick={() => handleSelect(artist)}
               >
                 <span className="font-medium">{artist.name}</span>
                 {artist.disambiguation && (
-                  <span className="text-muted-foreground ml-1.5">
-                    ({artist.disambiguation})
-                  </span>
+                  <span className="ml-1.5 text-muted-foreground">({artist.disambiguation})</span>
                 )}
               </button>
             </li>

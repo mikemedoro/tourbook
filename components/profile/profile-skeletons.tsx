@@ -1,5 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton"
-import { Ticket, TicketBody, TicketTear, TicketStub } from "@/components/ui/ticket"
+import { Ticket, TicketBody, TicketStub, TicketTear } from "@/components/ui/ticket"
 
 /**
  * Fallbacks for the streamed sections of the profile.

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react"
 import { toast } from "sonner"
+
 import { followUser, unfollowUser } from "@/app/actions/follows"
 
 interface UseFollowToggleOptions {

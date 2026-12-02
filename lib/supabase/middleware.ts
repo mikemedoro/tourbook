@@ -1,5 +1,5 @@
-import { createServerClient } from '@supabase/ssr'
-import { NextResponse, type NextRequest } from 'next/server'
+import { NextResponse, type NextRequest } from "next/server"
+import { createServerClient } from "@supabase/ssr"
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
@@ -13,16 +13,14 @@ export async function updateSession(request: NextRequest) {
           return request.cookies.getAll()
         },
         setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value }) =>
-            request.cookies.set(name, value)
-          )
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
           supabaseResponse = NextResponse.next({ request })
           cookiesToSet.forEach(({ name, value, options }) =>
-            supabaseResponse.cookies.set(name, value, options)
+            supabaseResponse.cookies.set(name, value, options),
           )
         },
       },
-    }
+    },
   )
 
   // Refresh the session — required for Server Components
@@ -33,20 +31,21 @@ export async function updateSession(request: NextRequest) {
   const pathname = request.nextUrl.pathname
 
   // Protect app routes
-  const isAppRoute = pathname.startsWith('/(app)') ||
-    ['/feed', '/log-show', '/profile', '/show'].some(p => pathname.startsWith(p))
+  const isAppRoute =
+    pathname.startsWith("/(app)") ||
+    ["/feed", "/log-show", "/profile", "/show"].some((p) => pathname.startsWith(p))
 
   if (!user && isAppRoute) {
     const url = request.nextUrl.clone()
-    url.pathname = '/login'
+    url.pathname = "/login"
     return NextResponse.redirect(url)
   }
 
   // Redirect logged-in users away from auth pages
-  const isAuthRoute = pathname === '/login' || pathname === '/register'
+  const isAuthRoute = pathname === "/login" || pathname === "/register"
   if (user && isAuthRoute) {
     const url = request.nextUrl.clone()
-    url.pathname = '/feed'
+    url.pathname = "/feed"
     return NextResponse.redirect(url)
   }
 

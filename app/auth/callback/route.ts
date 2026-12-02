@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+
 import { createClient } from "@/lib/supabase/server"
 
 export async function GET(request: Request) {
@@ -6,15 +7,16 @@ export async function GET(request: Request) {
   const code = searchParams.get("code")
   const nextParam = searchParams.get("next")
   // Only allow relative paths beginning with a single "/" to prevent open redirects.
-  const next =
-    nextParam && /^\/(?!\/)/.test(nextParam) ? nextParam : "/feed"
+  const next = nextParam && /^\/(?!\/)/.test(nextParam) ? nextParam : "/feed"
 
   if (code) {
     const supabase = await createClient()
     const { error } = await supabase.auth.exchangeCodeForSession(code)
     if (!error) {
       // Check if this user has an auto-generated username (OAuth signup without username choice)
-      const { data: { user } } = await supabase.auth.getUser()
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
       if (user) {
         const { data: profile } = await supabase
           .from("profiles")

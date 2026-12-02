@@ -10,12 +10,12 @@ const NOMINATIM_HEADERS = {
 
 async function nominatimSearch(
   name: string,
-  city?: string
+  city?: string,
 ): Promise<{ lat: number; lng: number } | null> {
   const q = encodeURIComponent(city ? `${name}, ${city}` : name)
   const res = await fetch(
     `https://nominatim.openstreetmap.org/search?q=${q}&format=json&limit=1&addressdetails=0`,
-    { headers: NOMINATIM_HEADERS, next: { revalidate: 60 * 60 * 24 * 30 } }
+    { headers: NOMINATIM_HEADERS, next: { revalidate: 60 * 60 * 24 * 30 } },
   )
   if (!res.ok) return null
   const data = await res.json()

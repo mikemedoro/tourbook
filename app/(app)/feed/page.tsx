@@ -1,13 +1,14 @@
-import { Suspense } from "react"
-import { redirect } from "next/navigation"
-import { createClient } from "@/lib/supabase/server"
-import { FeedList } from "@/components/shows/feed-list"
-import { PageHeader } from "@/components/layout/page-header"
-import { EmptyState } from "@/components/ui/empty-state"
-import { FeedSkeleton } from "@/components/profile/profile-skeletons"
-import { buttonVariants } from "@/components/ui/button"
 import Link from "next/link"
+import { redirect } from "next/navigation"
+import { Suspense } from "react"
 import { PlusCircle } from "lucide-react"
+
+import { PageHeader } from "@/components/layout/page-header"
+import { FeedSkeleton } from "@/components/profile/profile-skeletons"
+import { FeedList } from "@/components/shows/feed-list"
+import { buttonVariants } from "@/components/ui/button"
+import { EmptyState } from "@/components/ui/empty-state"
+import { createClient } from "@/lib/supabase/server"
 import { ShowWithSongs } from "@/types/database"
 
 const PAGE_SIZE = 20
@@ -26,9 +27,7 @@ async function Feed({ userId }: { userId: string }) {
     .eq("follower_id", userId)
 
   const followingIds =
-    (follows as Array<{ following_id: string }> | null)?.map(
-      (f) => f.following_id
-    ) ?? []
+    (follows as Array<{ following_id: string }> | null)?.map((f) => f.following_id) ?? []
 
   const { data: rawShows } = await supabase
     .from("shows")
@@ -38,7 +37,7 @@ async function Feed({ userId }: { userId: string }) {
       setlist_songs(*),
       show_photos(*),
       profiles(username, display_name)
-    `
+    `,
     )
     .in("user_id", [userId, ...followingIds])
     .eq("is_public", true)

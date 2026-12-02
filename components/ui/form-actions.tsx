@@ -18,10 +18,7 @@ export function FormActions({
   return (
     <div
       data-slot="form-actions"
-      className={cn(
-        "flex flex-wrap items-center justify-between gap-3 border-t pt-6",
-        className
-      )}
+      className={cn("flex flex-wrap items-center justify-between gap-3 border-t pt-6", className)}
       {...props}
     >
       <div className="flex items-center gap-3">{children}</div>

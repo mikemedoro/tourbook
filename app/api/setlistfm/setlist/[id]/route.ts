@@ -1,10 +1,8 @@
 import { NextResponse } from "next/server"
+
 import { getSetlist } from "@/lib/setlistfm/client"
 
-export async function GET(
-  _request: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
 
   try {

@@ -54,7 +54,5 @@ export function tallyArtists(shows: TallyInput[]): ArtistCount[] {
     }
   }
 
-  return [...byKey.values()].sort(
-    (a, b) => b.count - a.count || a.name.localeCompare(b.name)
-  )
+  return [...byKey.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
 }

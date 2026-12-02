@@ -1,7 +1,8 @@
 import { redirect } from "next/navigation"
-import { createClient } from "@/lib/supabase/server"
-import { NotificationsList } from "@/components/notifications/notifications-list"
+
 import { PageHeader } from "@/components/layout/page-header"
+import { NotificationsList } from "@/components/notifications/notifications-list"
+import { createClient } from "@/lib/supabase/server"
 
 type NotificationRow = {
   id: string
@@ -42,7 +43,7 @@ export default async function NotificationsPage() {
       .eq("follower_id", user.id)
       .in("following_id", actorIds)
     followingSet = new Set(
-      ((myFollows ?? []) as { following_id: string }[]).map((f) => f.following_id)
+      ((myFollows ?? []) as { following_id: string }[]).map((f) => f.following_id),
     )
   }
 

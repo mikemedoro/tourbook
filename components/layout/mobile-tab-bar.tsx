@@ -2,7 +2,8 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Home, Search, PlusCircle, Bell } from "lucide-react"
+import { Bell, Home, PlusCircle, Search } from "lucide-react"
+
 import { cn } from "@/lib/utils"
 
 interface MobileTabBarProps {
@@ -31,7 +32,13 @@ export function MobileTabBar({ unreadNotifications = 0 }: MobileTabBarProps) {
         active={isActive("/notifications")}
         badge={unreadNotifications}
       />
-      <TabLink href="/log-show" label="Log" icon={PlusCircle} active={isActive("/log-show")} highlight />
+      <TabLink
+        href="/log-show"
+        label="Log"
+        icon={PlusCircle}
+        active={isActive("/log-show")}
+        highlight
+      />
     </nav>
   )
 }
@@ -57,7 +64,7 @@ function TabLink({
       aria-current={active ? "page" : undefined}
       className={cn(
         "flex h-16 flex-col items-center justify-center gap-1",
-        highlight || active ? "text-foreground" : "text-muted-foreground"
+        highlight || active ? "text-foreground" : "text-muted-foreground",
       )}
     >
       <span className="relative">

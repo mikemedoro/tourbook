@@ -1,10 +1,11 @@
 "use client"
 
 import { useState, useTransition } from "react"
+import { Loader2 } from "lucide-react"
+
+import { loadMoreFeedShows } from "@/app/actions"
 import { ShowCard } from "@/components/shows/show-card"
 import { Button } from "@/components/ui/button"
-import { Loader2 } from "lucide-react"
-import { loadMoreFeedShows } from "@/app/actions"
 import { ShowWithSongs } from "@/types/database"
 
 interface FeedListProps {
@@ -13,7 +14,11 @@ interface FeedListProps {
   loadMore?: (offset: number) => Promise<{ shows: ShowWithSongs[]; hasMore: boolean }>
 }
 
-export function FeedList({ initialShows, initialHasMore, loadMore = loadMoreFeedShows }: FeedListProps) {
+export function FeedList({
+  initialShows,
+  initialHasMore,
+  loadMore = loadMoreFeedShows,
+}: FeedListProps) {
   const [shows, setShows] = useState(initialShows)
   const [hasMore, setHasMore] = useState(initialHasMore)
   const [isPending, startTransition] = useTransition()
@@ -35,7 +40,7 @@ export function FeedList({ initialShows, initialHasMore, loadMore = loadMoreFeed
       {hasMore && (
         <div className="flex justify-center pt-4">
           <Button variant="outline" onClick={handleLoadMore} disabled={isPending}>
-            {isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+            {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Load more
           </Button>
         </div>

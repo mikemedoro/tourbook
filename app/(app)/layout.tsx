@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation"
-import { createClient } from "@/lib/supabase/server"
-import { Navbar } from "@/components/layout/navbar"
-import { MobileTabBar } from "@/components/layout/mobile-tab-bar"
 
+import { MobileTabBar } from "@/components/layout/mobile-tab-bar"
+import { Navbar } from "@/components/layout/navbar"
+import { createClient } from "@/lib/supabase/server"
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
@@ -12,7 +12,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   if (!user) redirect("/login")
 
-  const { data: profile, } = await supabase
+  const { data: profile } = await supabase
     .from("profiles")
     .select("username, display_name")
     .eq("id", user.id)
@@ -25,9 +25,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     .eq("read", false)
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="flex min-h-screen flex-col">
       <Navbar user={profile} unreadNotifications={unreadNotifications ?? 0} />
-      <main className="flex-1 container max-w-4xl mx-auto px-5 pt-14 pb-28 sm:px-6 sm:py-20">{children}</main>
+      <main className="container mx-auto max-w-4xl flex-1 px-5 pt-14 pb-28 sm:px-6 sm:py-20">
+        {children}
+      </main>
       <MobileTabBar unreadNotifications={unreadNotifications ?? 0} />
     </div>
   )

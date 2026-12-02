@@ -1,18 +1,19 @@
 "use client"
 
-import { useState } from "react"
-import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { useForm } from "react-hook-form"
+import { useRouter } from "next/navigation"
+import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { z } from "zod"
-import { toast } from "sonner"
 import { Loader2 } from "lucide-react"
+import { useForm } from "react-hook-form"
+import { toast } from "sonner"
+import { z } from "zod"
+
+import { PageHeader } from "@/components/layout/page-header"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
-import { PageHeader } from "@/components/layout/page-header"
 import { createClient } from "@/lib/supabase/client"
 
 const schema = z.object({
@@ -99,9 +100,7 @@ export default function LoginPage() {
             autoComplete="email"
             {...register("email")}
           />
-          {errors.email && (
-            <p className="text-destructive text-xs">{errors.email.message}</p>
-          )}
+          {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
         </div>
 
         <div className="flex flex-col gap-1.5">
@@ -112,9 +111,7 @@ export default function LoginPage() {
             autoComplete="current-password"
             {...register("password")}
           />
-          {errors.password && (
-            <p className="text-destructive text-xs">{errors.password.message}</p>
-          )}
+          {errors.password && <p className="text-xs text-destructive">{errors.password.message}</p>}
         </div>
 
         <Button type="submit" className="w-full" disabled={loading}>
@@ -125,7 +122,7 @@ export default function LoginPage() {
 
       <p className="text-center text-sm text-muted-foreground">
         Don&apos;t have an account?{" "}
-        <Link href="/register" className="underline underline-offset-4 text-foreground">
+        <Link href="/register" className="text-foreground underline underline-offset-4">
           Sign up
         </Link>
       </p>

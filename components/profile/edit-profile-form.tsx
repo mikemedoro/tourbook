@@ -1,19 +1,20 @@
 "use client"
 
-import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { Controller, useForm } from "react-hook-form"
+import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { z } from "zod"
+import { Controller, useForm } from "react-hook-form"
 import { toast } from "sonner"
-import { createClient } from "@/lib/supabase/client"
+import { z } from "zod"
+
 import { Button } from "@/components/ui/button"
 import { FormActions } from "@/components/ui/form-actions"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Switch } from "@/components/ui/switch"
 import { Separator } from "@/components/ui/separator"
+import { Switch } from "@/components/ui/switch"
+import { Textarea } from "@/components/ui/textarea"
+import { createClient } from "@/lib/supabase/client"
 import { Profile } from "@/types/database"
 
 const schema = z.object({
@@ -73,12 +74,12 @@ export function EditProfileForm({ profile }: EditProfileFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5 max-w-md">
+    <form onSubmit={handleSubmit(onSubmit)} className="flex max-w-md flex-col gap-5">
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="display_name">Name</Label>
         <Input id="display_name" placeholder="Your name" {...register("display_name")} />
         {errors.display_name && (
-          <p className="text-destructive text-xs">{errors.display_name.message}</p>
+          <p className="text-xs text-destructive">{errors.display_name.message}</p>
         )}
       </div>
 
@@ -94,9 +95,7 @@ export function EditProfileForm({ profile }: EditProfileFormProps) {
           className="resize-none"
           {...register("bio")}
         />
-        {errors.bio && (
-          <p className="text-destructive text-xs">{errors.bio.message}</p>
-        )}
+        {errors.bio && <p className="text-xs text-destructive">{errors.bio.message}</p>}
       </div>
 
       <Separator />
@@ -105,9 +104,8 @@ export function EditProfileForm({ profile }: EditProfileFormProps) {
         <div className="flex flex-col gap-1">
           <Label htmlFor="is_private">Private profile</Label>
           <p id="is_private-description" className="text-xs text-muted-foreground">
-            Only you can see your profile and shows, including people who
-            already follow you. You won&apos;t appear in search, feeds, or
-            Recent shows.
+            Only you can see your profile and shows, including people who already follow you. You
+            won&apos;t appear in search, feeds, or Recent shows.
           </p>
         </div>
         <Controller

@@ -1,8 +1,8 @@
 import Link from "next/link"
 
+import { Wordmark } from "@/components/brand/wordmark"
 import { buttonVariants } from "@/components/ui/button"
 import { EmptyState } from "@/components/ui/empty-state"
-import { Wordmark } from "@/components/brand/wordmark"
 
 export default function NotFound() {
   return (

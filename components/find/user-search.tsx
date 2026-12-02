@@ -1,12 +1,13 @@
 "use client"
 
-import { useEffect, useState, useCallback } from "react"
 import Link from "next/link"
-import { Search, Loader2 } from "lucide-react"
-import { Input } from "@/components/ui/input"
-import { EmptyState } from "@/components/ui/empty-state"
-import { Ticket, TicketBody } from "@/components/ui/ticket"
+import { useCallback, useEffect, useState } from "react"
+import { Loader2, Search } from "lucide-react"
+
 import { FollowButton } from "@/components/follows/follow-button"
+import { EmptyState } from "@/components/ui/empty-state"
+import { Input } from "@/components/ui/input"
+import { Ticket, TicketBody } from "@/components/ui/ticket"
 import { UserRow } from "@/components/users/user-row"
 import { createClient } from "@/lib/supabase/client"
 
@@ -36,36 +37,40 @@ export function UserSearch({ currentUserId }: UserSearchProps) {
       .select("following_id")
       .eq("follower_id", currentUserId)
       .then(({ data }) => {
-        if (data) setFollowing(new Set((data as { following_id: string }[]).map((r) => r.following_id)))
+        if (data)
+          setFollowing(new Set((data as { following_id: string }[]).map((r) => r.following_id)))
       })
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUserId])
 
-  const search = useCallback(async (q: string) => {
-    const trimmed = q.trim()
-    if (!trimmed) {
-      setResults([])
-      setSearched(false)
-      return
-    }
-    setLoading(true)
-    // .ilike() sends one URL-encoded value, unlike .or() which splices raw
-    // text into a PostgREST filter tree. Escape LIKE wildcards so "%" and "_"
-    // in the query match literally.
-    const pattern = trimmed.replace(/[\\%_]/g, (c) => `\\${c}`)
-    const { data } = await supabase
-      .from("profiles")
-      .select("id, username, display_name, bio")
-      .ilike("username", `%${pattern}%`)
-      .eq("is_public", true)
-      .neq("id", currentUserId)
-      .limit(20)
+  const search = useCallback(
+    async (q: string) => {
+      const trimmed = q.trim()
+      if (!trimmed) {
+        setResults([])
+        setSearched(false)
+        return
+      }
+      setLoading(true)
+      // .ilike() sends one URL-encoded value, unlike .or() which splices raw
+      // text into a PostgREST filter tree. Escape LIKE wildcards so "%" and "_"
+      // in the query match literally.
+      const pattern = trimmed.replace(/[\\%_]/g, (c) => `\\${c}`)
+      const { data } = await supabase
+        .from("profiles")
+        .select("id, username, display_name, bio")
+        .ilike("username", `%${pattern}%`)
+        .eq("is_public", true)
+        .neq("id", currentUserId)
+        .limit(20)
 
-    setResults((data as UserResult[]) ?? [])
-    setSearched(true)
-    setLoading(false)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentUserId])
+      setResults((data as UserResult[]) ?? [])
+      setSearched(true)
+      setLoading(false)
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    },
+    [currentUserId],
+  )
 
   // Debounce search
   useEffect(() => {
@@ -87,7 +92,7 @@ export function UserSearch({ currentUserId }: UserSearchProps) {
   return (
     <div className="flex flex-col gap-6">
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           className="pl-9"
           placeholder="Search by username…"
@@ -96,7 +101,7 @@ export function UserSearch({ currentUserId }: UserSearchProps) {
           autoFocus
         />
         {loading && (
-          <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-muted-foreground" />
+          <Loader2 className="absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />
         )}
       </div>
 

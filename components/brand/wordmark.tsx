@@ -17,11 +17,9 @@ export function Wordmark({
   return (
     <span
       className={cn(
-        "font-heading tracking-[0.12em] font-bold text-foreground uppercase",
-        size === "lg"
-          ? "text-lg"
-          : "text-[0.9375rem]",
-        className
+        "font-heading font-bold tracking-[0.12em] text-foreground uppercase",
+        size === "lg" ? "text-lg" : "text-[0.9375rem]",
+        className,
       )}
     >
       Tourbook

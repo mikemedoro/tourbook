@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+
 import { searchArtists } from "@/lib/setlistfm/client"
 
 export async function GET(request: Request) {

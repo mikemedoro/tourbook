@@ -1,18 +1,19 @@
 "use client"
 
-import { useState } from "react"
-import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { useForm } from "react-hook-form"
+import { useRouter } from "next/navigation"
+import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { z } from "zod"
-import { toast } from "sonner"
 import { Loader2 } from "lucide-react"
+import { useForm } from "react-hook-form"
+import { toast } from "sonner"
+import { z } from "zod"
+
+import { PageHeader } from "@/components/layout/page-header"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
-import { PageHeader } from "@/components/layout/page-header"
 import { createClient } from "@/lib/supabase/client"
 
 const schema = z.object({
@@ -115,7 +116,7 @@ export default function RegisterPage() {
               {...register("first_name")}
             />
             {errors.first_name && (
-              <p className="text-destructive text-xs">{errors.first_name.message}</p>
+              <p className="text-xs text-destructive">{errors.first_name.message}</p>
             )}
           </div>
           <div className="flex flex-col gap-1.5">
@@ -127,7 +128,7 @@ export default function RegisterPage() {
               {...register("last_name")}
             />
             {errors.last_name && (
-              <p className="text-destructive text-xs">{errors.last_name.message}</p>
+              <p className="text-xs text-destructive">{errors.last_name.message}</p>
             )}
           </div>
         </div>
@@ -141,9 +142,7 @@ export default function RegisterPage() {
             className="lowercase"
             {...register("username")}
           />
-          {errors.username && (
-            <p className="text-destructive text-xs">{errors.username.message}</p>
-          )}
+          {errors.username && <p className="text-xs text-destructive">{errors.username.message}</p>}
         </div>
 
         <div className="flex flex-col gap-1.5">
@@ -155,9 +154,7 @@ export default function RegisterPage() {
             autoComplete="email"
             {...register("email")}
           />
-          {errors.email && (
-            <p className="text-destructive text-xs">{errors.email.message}</p>
-          )}
+          {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
         </div>
 
         <div className="flex flex-col gap-1.5">
@@ -168,9 +165,7 @@ export default function RegisterPage() {
             autoComplete="new-password"
             {...register("password")}
           />
-          {errors.password && (
-            <p className="text-destructive text-xs">{errors.password.message}</p>
-          )}
+          {errors.password && <p className="text-xs text-destructive">{errors.password.message}</p>}
         </div>
 
         <Button type="submit" className="w-full" disabled={loading}>
@@ -181,7 +176,7 @@ export default function RegisterPage() {
 
       <p className="text-center text-sm text-muted-foreground">
         Already have an account?{" "}
-        <Link href="/login" className="underline underline-offset-4 text-foreground">
+        <Link href="/login" className="text-foreground underline underline-offset-4">
           Sign in
         </Link>
       </p>

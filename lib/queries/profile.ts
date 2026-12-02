@@ -40,64 +40,54 @@ export const getCurrentUser = cache(async () => {
 
 export const getProfileByUsername = cache(async (username: string) => {
   const supabase = await createClient()
-  const { data } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("username", username)
-    .single()
+  const { data } = await supabase.from("profiles").select("*").eq("username", username).single()
   return data as Profile | null
 })
 
 /** Lightweight: every show, scalar columns only. Feeds stats, artists and the map. */
-export const getStatShows = cache(
-  async (profileId: string, includePrivate: boolean) => {
-    const supabase = await createClient()
-    let query = supabase
-      .from("shows")
-      .select(
-        "id, artist_name, artist_mbid, venue_name, venue_city, venue_state, venue_country, venue_lat, venue_lng, show_date"
-      )
-      .eq("user_id", profileId)
-    if (!includePrivate) query = query.eq("is_public", true)
-    const { data } = await query
-    return (data as StatShow[] | null) ?? []
-  }
-)
+export const getStatShows = cache(async (profileId: string, includePrivate: boolean) => {
+  const supabase = await createClient()
+  let query = supabase
+    .from("shows")
+    .select(
+      "id, artist_name, artist_mbid, venue_name, venue_city, venue_state, venue_country, venue_lat, venue_lng, show_date",
+    )
+    .eq("user_id", profileId)
+  if (!includePrivate) query = query.eq("is_public", true)
+  const { data } = await query
+  return (data as StatShow[] | null) ?? []
+})
 
-export const getTopShows = cache(
-  async (profileId: string, includePrivate: boolean) => {
-    const supabase = await createClient()
-    let query = supabase
-      .from("shows")
-      .select("*, setlist_songs(*), show_photos(*)")
-      .eq("user_id", profileId)
-      .not("overall_rating", "is", null)
-      .order("overall_rating", { ascending: false })
-      .limit(10)
-    if (!includePrivate) query = query.eq("is_public", true)
-    const { data } = await query
-    return (data as ShowWithRelations[] | null) ?? []
-  }
-)
+export const getTopShows = cache(async (profileId: string, includePrivate: boolean) => {
+  const supabase = await createClient()
+  let query = supabase
+    .from("shows")
+    .select("*, setlist_songs(*), show_photos(*)")
+    .eq("user_id", profileId)
+    .not("overall_rating", "is", null)
+    .order("overall_rating", { ascending: false })
+    .limit(10)
+  if (!includePrivate) query = query.eq("is_public", true)
+  const { data } = await query
+  return (data as ShowWithRelations[] | null) ?? []
+})
 
-export const getFirstPageShows = cache(
-  async (profileId: string, includePrivate: boolean) => {
-    const supabase = await createClient()
-    let query = supabase
-      .from("shows")
-      .select("*, setlist_songs(*), show_photos(*)")
-      .eq("user_id", profileId)
-      .order("show_date", { ascending: false })
-      .range(0, PROFILE_PAGE_SIZE) // one extra row to detect hasMore
-    if (!includePrivate) query = query.eq("is_public", true)
-    const { data } = await query
-    const all = (data as ShowWithRelations[] | null) ?? []
-    return {
-      shows: all.slice(0, PROFILE_PAGE_SIZE),
-      hasMore: all.length > PROFILE_PAGE_SIZE,
-    }
+export const getFirstPageShows = cache(async (profileId: string, includePrivate: boolean) => {
+  const supabase = await createClient()
+  let query = supabase
+    .from("shows")
+    .select("*, setlist_songs(*), show_photos(*)")
+    .eq("user_id", profileId)
+    .order("show_date", { ascending: false })
+    .range(0, PROFILE_PAGE_SIZE) // one extra row to detect hasMore
+  if (!includePrivate) query = query.eq("is_public", true)
+  const { data } = await query
+  const all = (data as ShowWithRelations[] | null) ?? []
+  return {
+    shows: all.slice(0, PROFILE_PAGE_SIZE),
+    hasMore: all.length > PROFILE_PAGE_SIZE,
   }
-)
+})
 
 export const getFollowLists = cache(async (profileId: string) => {
   const supabase = await createClient()
@@ -115,9 +105,7 @@ export const getFollowLists = cache(async (profileId: string) => {
   ])
 
   const unwrap = (rows: Relation[] | null) =>
-    (rows ?? [])
-      .map((r) => r.profiles)
-      .filter((p): p is FriendProfile => p !== null)
+    (rows ?? []).map((r) => r.profiles).filter((p): p is FriendProfile => p !== null)
 
   return {
     following: unwrap(rawFollowing as Relation[] | null),
@@ -125,15 +113,13 @@ export const getFollowLists = cache(async (profileId: string) => {
   }
 })
 
-export const getIsFollowing = cache(
-  async (currentUserId: string, profileId: string) => {
-    const supabase = await createClient()
-    const { data } = await supabase
-      .from("follows")
-      .select("follower_id")
-      .eq("follower_id", currentUserId)
-      .eq("following_id", profileId)
-      .single()
-    return !!data
-  }
-)
+export const getIsFollowing = cache(async (currentUserId: string, profileId: string) => {
+  const supabase = await createClient()
+  const { data } = await supabase
+    .from("follows")
+    .select("follower_id")
+    .eq("follower_id", currentUserId)
+    .eq("following_id", profileId)
+    .single()
+  return !!data
+})

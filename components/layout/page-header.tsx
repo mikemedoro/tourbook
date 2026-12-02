@@ -31,21 +31,14 @@ export function PageHeader({
       className={cn(
         "flex gap-4",
         centered ? "flex-col items-center" : "items-start justify-between",
-        className
+        className,
       )}
     >
-      <div
-        className={cn(
-          "flex min-w-0 flex-col gap-1",
-          centered && "items-center text-center"
-        )}
-      >
+      <div className={cn("flex min-w-0 flex-col gap-1", centered && "items-center text-center")}>
         <h1 className="font-heading text-xl font-bold tracking-[-0.02em] uppercase sm:text-2xl">
           {title}
         </h1>
-        {description && (
-          <p className="text-sm text-muted-foreground">{description}</p>
-        )}
+        {description && <p className="text-sm text-muted-foreground">{description}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}
     </div>

@@ -1,10 +1,8 @@
 import { NextResponse } from "next/server"
+
 import { getArtistSetlists, searchSetlists } from "@/lib/setlistfm/client"
 
-export async function GET(
-  request: Request,
-  { params }: { params: Promise<{ mbid: string }> }
-) {
+export async function GET(request: Request, { params }: { params: Promise<{ mbid: string }> }) {
   const { mbid } = await params
   const { searchParams } = new URL(request.url)
   const page = Number(searchParams.get("page") ?? "1")

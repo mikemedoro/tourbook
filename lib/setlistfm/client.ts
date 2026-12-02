@@ -1,7 +1,7 @@
 import {
   SetlistFmArtistSearchResponse,
-  SetlistFmSetlistSearchResponse,
   SetlistFmSetlist,
+  SetlistFmSetlistSearchResponse,
 } from "@/types/setlistfm"
 
 const BASE_URL = "https://api.setlist.fm/rest/1.0"

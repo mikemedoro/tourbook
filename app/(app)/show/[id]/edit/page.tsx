@@ -1,8 +1,9 @@
 import { notFound, redirect } from "next/navigation"
-import { createClient } from "@/lib/supabase/server"
-import { EditShowForm } from "@/components/shows/edit-show-form"
+
 import { PageHeader } from "@/components/layout/page-header"
+import { EditShowForm } from "@/components/shows/edit-show-form"
 import { Ticket, TicketBody } from "@/components/ui/ticket"
+import { createClient } from "@/lib/supabase/server"
 import { ShowWithRelations } from "@/types/database"
 
 interface Props {
@@ -39,7 +40,7 @@ export default async function EditShowPage({ params }: Props) {
   const profile = rawProfile as { username: string } | null
 
   return (
-    <div className="max-w-xl mx-auto flex flex-col gap-6">
+    <div className="mx-auto flex max-w-xl flex-col gap-6">
       <PageHeader
         title="Edit show"
         description="Update your ratings, notes, and song highlights."

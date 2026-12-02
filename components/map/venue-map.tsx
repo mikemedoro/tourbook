@@ -1,7 +1,8 @@
 "use client"
 
-import { useRef, useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import mapboxgl from "mapbox-gl"
+
 import "mapbox-gl/dist/mapbox-gl.css"
 
 mapboxgl.accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN!
@@ -22,7 +23,7 @@ interface VenueMapProps {
 
 async function geocodeVenue(
   label: string,
-  city: string
+  city: string,
 ): Promise<{ lat: number; lng: number } | null> {
   try {
     const params = new URLSearchParams({ name: label, city })
@@ -37,9 +38,7 @@ async function geocodeVenue(
 export function VenueMap({ markers }: VenueMapProps) {
   const mapContainer = useRef<HTMLDivElement>(null)
   const mapRef = useRef<mapboxgl.Map | null>(null)
-  const [resolved, setResolved] = useState<VenueMarker[] | null>(
-    markers.length === 0 ? [] : null
-  )
+  const [resolved, setResolved] = useState<VenueMarker[] | null>(markers.length === 0 ? [] : null)
 
   // Geocode each venue to get precise coords (overrides city-level coords from Setlist.fm)
   useEffect(() => {
@@ -48,7 +47,7 @@ export function VenueMap({ markers }: VenueMapProps) {
       markers.map(async (m) => {
         const coords = await geocodeVenue(m.label, m.city)
         return coords ? { ...m, lat: coords.lat, lng: coords.lng } : m
-      })
+      }),
     ).then(setResolved)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -60,10 +59,7 @@ export function VenueMap({ markers }: VenueMapProps) {
     const map = new mapboxgl.Map({
       container: mapContainer.current,
       style: "mapbox://styles/mapbox/light-v11",
-      center:
-        resolved.length > 0
-          ? [resolved[0].lng, resolved[0].lat]
-          : [-98.5795, 39.8283],
+      center: resolved.length > 0 ? [resolved[0].lng, resolved[0].lat] : [-98.5795, 39.8283],
       zoom: resolved.length > 0 ? 5 : 3,
     })
 
@@ -85,8 +81,8 @@ export function VenueMap({ markers }: VenueMapProps) {
           .setLngLat([marker.lng, marker.lat])
           .setPopup(
             new mapboxgl.Popup({ offset: 10 }).setHTML(
-              `<div style="font-weight:600;font-size:0.875rem">${marker.label}</div><div style="font-size:0.75rem;color:#9ca3af">${marker.city}</div>`
-            )
+              `<div style="font-weight:600;font-size:0.875rem">${marker.label}</div><div style="font-size:0.75rem;color:#9ca3af">${marker.city}</div>`,
+            ),
           )
           .addTo(map)
       })
@@ -106,7 +102,7 @@ export function VenueMap({ markers }: VenueMapProps) {
 
   if (markers.length === 0) {
     return (
-      <div className="flex items-center justify-center h-64 rounded-lg border bg-muted text-muted-foreground text-sm">
+      <div className="flex h-64 items-center justify-center rounded-lg border bg-muted text-sm text-muted-foreground">
         No venues with location data yet.
       </div>
     )
@@ -114,7 +110,7 @@ export function VenueMap({ markers }: VenueMapProps) {
 
   if (!resolved) {
     return (
-      <div className="flex items-center justify-center h-120 rounded-lg border bg-muted text-muted-foreground text-sm">
+      <div className="flex h-120 items-center justify-center rounded-lg border bg-muted text-sm text-muted-foreground">
         Loading map…
       </div>
     )
@@ -123,7 +119,7 @@ export function VenueMap({ markers }: VenueMapProps) {
   return (
     <div
       ref={mapContainer}
-      className="h-120 rounded-lg overflow-hidden border"
+      className="h-120 overflow-hidden rounded-lg border"
       aria-label="Map of visited venues"
     />
   )

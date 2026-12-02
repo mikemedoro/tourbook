@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 import { Geist, Instrument_Sans, JetBrains_Mono } from "next/font/google"
+
 import "./globals.css"
+
 import { Toaster } from "@/components/ui/sonner"
 import { cn } from "@/lib/utils"
 
@@ -38,7 +40,7 @@ export default function RootLayout({
         "font-sans",
         geist.variable,
         instrumentSans.variable,
-        jetbrainsMono.variable
+        jetbrainsMono.variable,
       )}
     >
       <body className="min-h-full bg-background text-foreground">

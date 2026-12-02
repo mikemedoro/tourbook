@@ -31,9 +31,7 @@ function toHex(input: string): string {
   ctx.fillRect(0, 0, 1, 1)
 
   const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data
-  const hex = [r, g, b]
-    .map((n) => n.toString(16).padStart(2, "0"))
-    .join("")
+  const hex = [r, g, b].map((n) => n.toString(16).padStart(2, "0")).join("")
   // Alpha comes back premultiplied, so report it rather than folding it in
   return a < 255 ? `#${hex} · ${Math.round((a / 255) * 100)}%` : `#${hex}`
 }
@@ -50,13 +48,7 @@ export function TokenValue({ name }: { name: string }) {
 
   useEffect(() => {
     const read = () =>
-      setValue(
-        toHex(
-          getComputedStyle(document.documentElement)
-            .getPropertyValue(name)
-            .trim()
-        )
-      )
+      setValue(toHex(getComputedStyle(document.documentElement).getPropertyValue(name).trim()))
     read()
     // Re-read when the theme class flips, since the value changes with it
     const observer = new MutationObserver(read)
@@ -68,9 +60,7 @@ export function TokenValue({ name }: { name: string }) {
   }, [name])
 
   return (
-    <code className="font-mono text-[10px] break-all text-muted-foreground">
-      {value || " "}
-    </code>
+    <code className="font-mono text-[10px] break-all text-muted-foreground">{value || " "}</code>
   )
 }
 

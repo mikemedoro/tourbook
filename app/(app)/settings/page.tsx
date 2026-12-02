@@ -1,8 +1,9 @@
 import { redirect } from "next/navigation"
-import { createClient } from "@/lib/supabase/server"
-import { EditProfileForm } from "@/components/profile/edit-profile-form"
+
 import { PageHeader } from "@/components/layout/page-header"
+import { EditProfileForm } from "@/components/profile/edit-profile-form"
 import { Ticket, TicketBody } from "@/components/ui/ticket"
+import { createClient } from "@/lib/supabase/server"
 import { Profile } from "@/types/database"
 
 export default async function SettingsPage() {

@@ -1,24 +1,25 @@
 "use client"
 
-import { useState, useCallback } from "react"
 import { useRouter } from "next/navigation"
-import { useForm } from "react-hook-form"
+import { useCallback, useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { z } from "zod"
+import { Loader2, RefreshCw } from "lucide-react"
+import { useForm } from "react-hook-form"
 import { toast } from "sonner"
-import { Button } from "@/components/ui/button"
-import { FormActions } from "@/components/ui/form-actions"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Separator } from "@/components/ui/separator"
+import { z } from "zod"
+
 import { ArtistSearch } from "@/components/shows/artist-search"
 import { SetlistPicker } from "@/components/shows/setlist-picker"
 import { SongHighlighter } from "@/components/shows/song-highlighter"
 import { StarRating } from "@/components/shows/star-rating"
+import { Button } from "@/components/ui/button"
+import { FormActions } from "@/components/ui/form-actions"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Separator } from "@/components/ui/separator"
+import { Textarea } from "@/components/ui/textarea"
 import { createClient } from "@/lib/supabase/client"
 import { SetlistFmArtist, SetlistFmSetlist } from "@/types/setlistfm"
-import { Loader2, RefreshCw } from "lucide-react"
 
 const schema = z.object({
   show_date: z.string().min(1, "Date is required"),
@@ -79,7 +80,15 @@ export function LogShowForm({ userId }: LogShowFormProps) {
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { show_date: "", venue_name: "", venue_city: "", venue_state: "", venue_country: "", other_acts: "", notes: "" },
+    defaultValues: {
+      show_date: "",
+      venue_name: "",
+      venue_city: "",
+      venue_state: "",
+      venue_country: "",
+      other_acts: "",
+      notes: "",
+    },
   })
 
   function handleArtistSelect(artist: SetlistFmArtist) {
@@ -145,7 +154,7 @@ export function LogShowForm({ userId }: LogShowFormProps) {
   function fetchOtherActs(venueId: string, date: string, excludeArtist: string) {
     setLoadingOtherActs(true)
     fetch(
-      `/api/setlistfm/venue-setlists?venueId=${venueId}&date=${date}&exclude=${encodeURIComponent(excludeArtist)}`
+      `/api/setlistfm/venue-setlists?venueId=${venueId}&date=${date}&exclude=${encodeURIComponent(excludeArtist)}`,
     )
       .then((r) => r.json())
       .then((data) => {
@@ -281,7 +290,7 @@ export function LogShowForm({ userId }: LogShowFormProps) {
       venueRating,
       photos,
       userId,
-    ]
+    ],
   )
 
   return (
@@ -298,8 +307,11 @@ export function LogShowForm({ userId }: LogShowFormProps) {
           <Separator />
           <div className="flex flex-col gap-3">
             <div>
-              <Label>Import from Setlist.fm <span className="text-muted-foreground font-normal">(optional)</span></Label>
-              <p className="text-xs text-muted-foreground mt-1">
+              <Label>
+                Import from Setlist.fm{" "}
+                <span className="font-normal text-muted-foreground">(optional)</span>
+              </Label>
+              <p className="mt-1 text-xs text-muted-foreground">
                 Select a past setlist to auto-fill the date, venue, and songs.
               </p>
             </div>
@@ -319,15 +331,19 @@ export function LogShowForm({ userId }: LogShowFormProps) {
               <Label htmlFor="show_date">Date *</Label>
               <Input id="show_date" type="date" {...register("show_date")} />
               {errors.show_date && (
-                <p className="text-destructive text-xs">{errors.show_date.message}</p>
+                <p className="text-xs text-destructive">{errors.show_date.message}</p>
               )}
             </div>
 
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="venue_name">Venue *</Label>
-              <Input id="venue_name" placeholder="e.g. Madison Square Garden" {...register("venue_name")} />
+              <Input
+                id="venue_name"
+                placeholder="e.g. Madison Square Garden"
+                {...register("venue_name")}
+              />
               {errors.venue_name && (
-                <p className="text-destructive text-xs">{errors.venue_name.message}</p>
+                <p className="text-xs text-destructive">{errors.venue_name.message}</p>
               )}
             </div>
 
@@ -336,7 +352,7 @@ export function LogShowForm({ userId }: LogShowFormProps) {
                 <Label htmlFor="venue_city">City *</Label>
                 <Input id="venue_city" placeholder="e.g. New York" {...register("venue_city")} />
                 {errors.venue_city && (
-                  <p className="text-destructive text-xs">{errors.venue_city.message}</p>
+                  <p className="text-xs text-destructive">{errors.venue_city.message}</p>
                 )}
               </div>
               <div className="flex flex-col gap-1.5">
@@ -347,7 +363,11 @@ export function LogShowForm({ userId }: LogShowFormProps) {
 
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="venue_country">Country</Label>
-              <Input id="venue_country" placeholder="e.g. United States" {...register("venue_country")} />
+              <Input
+                id="venue_country"
+                placeholder="e.g. United States"
+                {...register("venue_country")}
+              />
             </div>
           </div>
         </>
@@ -359,11 +379,7 @@ export function LogShowForm({ userId }: LogShowFormProps) {
           <Separator />
           <div className="flex flex-col gap-3">
             <Label>Highlight your favorite songs</Label>
-            <SongHighlighter
-              songs={songs}
-              highlighted={highlighted}
-              onToggle={toggleHighlight}
-            />
+            <SongHighlighter songs={songs} highlighted={highlighted} onToggle={toggleHighlight} />
           </div>
         </>
       )}
@@ -374,7 +390,7 @@ export function LogShowForm({ userId }: LogShowFormProps) {
       <div className="flex flex-col gap-4">
         <Label>Ratings</Label>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <span className="text-sm font-medium">Overall</span>
             <StarRating value={overallRating} onChange={setOverallRating} label="Overall" />
@@ -405,13 +421,9 @@ export function LogShowForm({ userId }: LogShowFormProps) {
         <Label htmlFor="other_acts">Other acts</Label>
         <div className="flex gap-2">
           <div className="relative flex-1">
-            <Input
-              id="other_acts"
-              placeholder="e.g. Pixies, Oasis"
-              {...register("other_acts")}
-            />
+            <Input id="other_acts" placeholder="e.g. Pixies, Oasis" {...register("other_acts")} />
             {loadingOtherActs && (
-              <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-muted-foreground" />
+              <Loader2 className="absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />
             )}
           </div>
           {selectedSetlist && (
@@ -420,7 +432,13 @@ export function LogShowForm({ userId }: LogShowFormProps) {
               variant="outline"
               size="icon"
               disabled={loadingOtherActs}
-              onClick={() => fetchOtherActs(selectedSetlist.venue.id, selectedSetlist.eventDate, selectedSetlist.artist.name)}
+              onClick={() =>
+                fetchOtherActs(
+                  selectedSetlist.venue.id,
+                  selectedSetlist.eventDate,
+                  selectedSetlist.artist.name,
+                )
+              }
               title="Re-fetch other acts from Setlist.fm"
             >
               <RefreshCw className="h-4 w-4" />
@@ -446,13 +464,7 @@ export function LogShowForm({ userId }: LogShowFormProps) {
       {/* Photos */}
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="photos">Photo</Label>
-        <Input
-          id="photos"
-          type="file"
-          accept="image/*"
-          multiple
-          onChange={handlePhotoChange}
-        />
+        <Input id="photos" type="file" accept="image/*" multiple onChange={handlePhotoChange} />
         {photos.length > 0 && (
           <p className="text-xs text-muted-foreground">
             {photos.length} photo{photos.length !== 1 ? "s" : ""} selected
@@ -465,12 +477,7 @@ export function LogShowForm({ userId }: LogShowFormProps) {
           {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {saving ? "Saving…" : "Log show"}
         </Button>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => router.back()}
-          disabled={saving}
-        >
+        <Button type="button" variant="outline" onClick={() => router.back()} disabled={saving}>
           Cancel
         </Button>
       </FormActions>

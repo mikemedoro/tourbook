@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+
 import { getSetlist, getVenueSetlists } from "@/lib/setlistfm/client"
 
 export async function GET(request: Request) {
@@ -25,9 +26,7 @@ export async function GET(request: Request) {
     }
 
     const data = await getVenueSetlists(resolvedVenueId, resolvedDate)
-    const other_acts = data.setlist
-      .map((s) => s.artist.name)
-      .filter((name) => name !== exclude)
+    const other_acts = data.setlist.map((s) => s.artist.name).filter((name) => name !== exclude)
     return NextResponse.json({ other_acts })
   } catch (err) {
     console.error(err)

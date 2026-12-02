@@ -1,8 +1,8 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
 import { useFollowToggle } from "@/hooks/use-follow-toggle"
+import { cn } from "@/lib/utils"
 
 interface FollowButtonProps {
   targetUserId: string
@@ -61,7 +61,7 @@ export function FollowButton({
         "group/follow shrink-0",
         size === "sm" ? "min-w-24" : "min-w-28",
         following && "hover:bg-destructive/10 hover:text-destructive",
-        className
+        className,
       )}
     >
       {following ? (

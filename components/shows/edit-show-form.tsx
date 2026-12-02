@@ -1,23 +1,15 @@
 "use client"
 
-import { useState } from "react"
-import { useRouter } from "next/navigation"
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { z } from "zod"
-import { toast } from "sonner"
 import Image from "next/image"
-import { Button, buttonVariants } from "@/components/ui/button"
-import { FormActions } from "@/components/ui/form-actions"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Separator } from "@/components/ui/separator"
-import { Badge } from "@/components/ui/badge"
-import { StarRating } from "@/components/shows/star-rating"
-import { createClient } from "@/lib/supabase/client"
-import { ShowPhoto, ShowWithRelations } from "@/types/database"
+import { useRouter } from "next/navigation"
+import { useState } from "react"
+import { zodResolver } from "@hookform/resolvers/zod"
 import { Loader2, RefreshCw, Trash2, X } from "lucide-react"
+import { useForm } from "react-hook-form"
+import { toast } from "sonner"
+import { z } from "zod"
+
+import { StarRating } from "@/components/shows/star-rating"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -29,6 +21,15 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import { Badge } from "@/components/ui/badge"
+import { Button, buttonVariants } from "@/components/ui/button"
+import { FormActions } from "@/components/ui/form-actions"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Separator } from "@/components/ui/separator"
+import { Textarea } from "@/components/ui/textarea"
+import { createClient } from "@/lib/supabase/client"
+import { ShowPhoto, ShowWithRelations } from "@/types/database"
 
 const schema = z.object({
   show_date: z.string().min(1, "Date is required"),
@@ -48,7 +49,7 @@ export function EditShowForm({ show, username }: EditShowFormProps) {
   const supabase = createClient()
 
   const [highlighted, setHighlighted] = useState<Set<string>>(
-    new Set(show.setlist_songs.filter((s) => s.is_highlighted).map((s) => s.id))
+    new Set(show.setlist_songs.filter((s) => s.is_highlighted).map((s) => s.id)),
   )
   const [existingPhotos, setExistingPhotos] = useState<ShowPhoto[]>(show.show_photos)
   const [newPhotoFiles, setNewPhotoFiles] = useState<File[]>([])
@@ -79,7 +80,7 @@ export function EditShowForm({ show, username }: EditShowFormProps) {
     if (!show.setlist_id) return
     setLoadingOtherActs(true)
     fetch(
-      `/api/setlistfm/venue-setlists?setlistId=${show.setlist_id}&exclude=${encodeURIComponent(show.artist_name)}`
+      `/api/setlistfm/venue-setlists?setlistId=${show.setlist_id}&exclude=${encodeURIComponent(show.artist_name)}`,
     )
       .then((r) => r.json())
       .then((data: { other_acts: string[] }) => {
@@ -130,72 +131,74 @@ export function EditShowForm({ show, username }: EditShowFormProps) {
   }
 
   async function onSubmit(values: FormValues) {
-      setSaving(true)
+    setSaving(true)
 
-      try {
-        const { error: showError } = await supabase
-          .from("shows")
-          .update({
-            show_date: values.show_date,
-            overall_rating: overallRating || null,
-            sound_rating: soundRating || null,
-            crowd_rating: crowdRating || null,
-            setlist_rating: setlistRating || null,
-            venue_rating: venueRating || null,
-            notes: values.notes || null,
-            other_acts: values.other_acts?.trim() || null,
-          })
-          .eq("id", show.id)
+    try {
+      const { error: showError } = await supabase
+        .from("shows")
+        .update({
+          show_date: values.show_date,
+          overall_rating: overallRating || null,
+          sound_rating: soundRating || null,
+          crowd_rating: crowdRating || null,
+          setlist_rating: setlistRating || null,
+          venue_rating: venueRating || null,
+          notes: values.notes || null,
+          other_acts: values.other_acts?.trim() || null,
+        })
+        .eq("id", show.id)
 
-        if (showError) throw new Error(showError.message)
+      if (showError) throw new Error(showError.message)
 
-        // Highlight changes: at most two batched updates instead of one per song
-        const turnOn = show.setlist_songs
-          .filter((s) => !s.is_highlighted && highlighted.has(s.id))
-          .map((s) => s.id)
-        const turnOff = show.setlist_songs
-          .filter((s) => s.is_highlighted && !highlighted.has(s.id))
-          .map((s) => s.id)
-        const highlightResults = await Promise.all([
-          turnOn.length > 0
-            ? supabase.from("setlist_songs").update({ is_highlighted: true }).in("id", turnOn)
-            : null,
-          turnOff.length > 0
-            ? supabase.from("setlist_songs").update({ is_highlighted: false }).in("id", turnOff)
-            : null,
-        ])
-        const highlightError = highlightResults.find((r) => r?.error)?.error
-        if (highlightError) throw new Error(highlightError.message)
+      // Highlight changes: at most two batched updates instead of one per song
+      const turnOn = show.setlist_songs
+        .filter((s) => !s.is_highlighted && highlighted.has(s.id))
+        .map((s) => s.id)
+      const turnOff = show.setlist_songs
+        .filter((s) => s.is_highlighted && !highlighted.has(s.id))
+        .map((s) => s.id)
+      const highlightResults = await Promise.all([
+        turnOn.length > 0
+          ? supabase.from("setlist_songs").update({ is_highlighted: true }).in("id", turnOn)
+          : null,
+        turnOff.length > 0
+          ? supabase.from("setlist_songs").update({ is_highlighted: false }).in("id", turnOff)
+          : null,
+      ])
+      const highlightError = highlightResults.find((r) => r?.error)?.error
+      if (highlightError) throw new Error(highlightError.message)
 
-        // Upload new photos
-        if (newPhotoFiles.length > 0) {
-          const paths: string[] = []
-          for (const file of newPhotoFiles) {
-            const ext = file.name.split(".").pop()
-            const path = `${show.user_id}/${show.id}/${crypto.randomUUID()}.${ext}`
-            const { error } = await supabase.storage.from("show-photos").upload(path, file, { contentType: file.type })
-            if (error) toast.error(`Photo upload failed: ${error.message}`)
-            else paths.push(path)
-          }
-          if (paths.length > 0) {
-            const { error: photoRowError } = await supabase
-              .from("show_photos")
-              .insert(paths.map((p) => ({ show_id: show.id, storage_path: p })))
-            if (photoRowError) {
-              await supabase.storage.from("show-photos").remove(paths)
-              throw new Error("Photo couldn't be saved.")
-            }
+      // Upload new photos
+      if (newPhotoFiles.length > 0) {
+        const paths: string[] = []
+        for (const file of newPhotoFiles) {
+          const ext = file.name.split(".").pop()
+          const path = `${show.user_id}/${show.id}/${crypto.randomUUID()}.${ext}`
+          const { error } = await supabase.storage
+            .from("show-photos")
+            .upload(path, file, { contentType: file.type })
+          if (error) toast.error(`Photo upload failed: ${error.message}`)
+          else paths.push(path)
+        }
+        if (paths.length > 0) {
+          const { error: photoRowError } = await supabase
+            .from("show_photos")
+            .insert(paths.map((p) => ({ show_id: show.id, storage_path: p })))
+          if (photoRowError) {
+            await supabase.storage.from("show-photos").remove(paths)
+            throw new Error("Photo couldn't be saved.")
           }
         }
-
-        toast.success("Show updated.")
-        router.push(`/profile/${username}`)
-        router.refresh()
-      } catch (err) {
-        toast.error((err as Error).message ?? "Failed to update show.")
-      } finally {
-        setSaving(false)
       }
+
+      toast.success("Show updated.")
+      router.push(`/profile/${username}`)
+      router.refresh()
+    } catch (err) {
+      toast.error((err as Error).message ?? "Failed to update show.")
+    } finally {
+      setSaving(false)
+    }
   }
 
   const ratings: [string, number, (v: number) => void][] = [
@@ -223,9 +226,7 @@ export function EditShowForm({ show, username }: EditShowFormProps) {
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="show_date">Show date *</Label>
         <Input id="show_date" type="date" {...register("show_date")} />
-        {errors.show_date && (
-          <p className="text-destructive text-xs">{errors.show_date.message}</p>
-        )}
+        {errors.show_date && <p className="text-xs text-destructive">{errors.show_date.message}</p>}
       </div>
 
       {/* Highlighted songs */}
@@ -234,20 +235,17 @@ export function EditShowForm({ show, username }: EditShowFormProps) {
           <Separator />
           <div className="flex flex-col gap-2">
             <Label>Highlighted songs</Label>
-            <p className="text-xs text-muted-foreground">
-              Click a song to toggle its highlight
-            </p>
+            <p className="text-xs text-muted-foreground">Click a song to toggle its highlight</p>
             <div className="flex flex-wrap gap-2">
               {[...show.setlist_songs]
                 .sort((a, b) => a.position - b.position)
                 .map((song) => (
-                  <button
-                    key={song.id}
-                    type="button"
-                    onClick={() => toggleHighlight(song.id)}
-                  >
-                    <Badge variant={highlighted.has(song.id) ? "default" : "outline"} className="max-w-75">
-                      <span className="truncate min-w-0">{song.song_name}</span>
+                  <button key={song.id} type="button" onClick={() => toggleHighlight(song.id)}>
+                    <Badge
+                      variant={highlighted.has(song.id) ? "default" : "outline"}
+                      className="max-w-75"
+                    >
+                      <span className="min-w-0 truncate">{song.song_name}</span>
                     </Badge>
                   </button>
                 ))}
@@ -261,7 +259,7 @@ export function EditShowForm({ show, username }: EditShowFormProps) {
       {/* Ratings */}
       <div className="flex flex-col gap-4">
         <Label>Ratings</Label>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {ratings.map(([label, value, onChange]) => (
             <div key={label} className="flex flex-col gap-1.5">
               <span className="text-sm font-medium">{label}</span>
@@ -276,12 +274,7 @@ export function EditShowForm({ show, username }: EditShowFormProps) {
       {/* Notes */}
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="notes">Notes</Label>
-        <Textarea
-          id="notes"
-          rows={4}
-          placeholder="How was the show?"
-          {...register("notes")}
-        />
+        <Textarea id="notes" rows={4} placeholder="How was the show?" {...register("notes")} />
       </div>
 
       <Separator />
@@ -290,11 +283,7 @@ export function EditShowForm({ show, username }: EditShowFormProps) {
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="other_acts">Other acts</Label>
         <div className="flex gap-2">
-          <Input
-            id="other_acts"
-            placeholder="e.g. Pixies, Oasis"
-            {...register("other_acts")}
-          />
+          <Input id="other_acts" placeholder="e.g. Pixies, Oasis" {...register("other_acts")} />
           {show.setlist_id && (
             <Button
               type="button"
@@ -304,9 +293,11 @@ export function EditShowForm({ show, username }: EditShowFormProps) {
               onClick={fetchOtherActs}
               title="Fetch other acts from Setlist.fm"
             >
-              {loadingOtherActs
-                ? <Loader2 className="h-4 w-4 animate-spin" />
-                : <RefreshCw className="h-4 w-4" />}
+              {loadingOtherActs ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <RefreshCw className="h-4 w-4" />
+              )}
             </Button>
           )}
         </div>
@@ -318,9 +309,9 @@ export function EditShowForm({ show, username }: EditShowFormProps) {
       <div className="flex flex-col gap-2">
         <Label>Photos</Label>
         {existingPhotos.length > 0 && (
-          <div className="flex gap-2 flex-wrap">
+          <div className="flex flex-wrap gap-2">
             {existingPhotos.map((photo) => (
-              <div key={photo.id} className="relative h-24 w-32 rounded-md overflow-hidden group">
+              <div key={photo.id} className="group relative h-24 w-32 overflow-hidden rounded-md">
                 <Image
                   src={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/show-photos/${photo.storage_path}`}
                   alt="Show photo"
@@ -331,7 +322,7 @@ export function EditShowForm({ show, username }: EditShowFormProps) {
                 <button
                   type="button"
                   onClick={() => handleDeletePhoto(photo)}
-                  className="absolute top-1 right-1 bg-black/60 rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
+                  className="absolute top-1 right-1 rounded-full bg-black/60 p-0.5 opacity-0 transition-opacity group-hover:opacity-100"
                 >
                   <X className="h-3.5 w-3.5 text-white" />
                 </button>
@@ -341,12 +332,7 @@ export function EditShowForm({ show, username }: EditShowFormProps) {
         )}
         {existingPhotos.length < 1 && (
           <div className="flex flex-col gap-1">
-            <Input
-              type="file"
-              accept="image/*"
-              multiple
-              onChange={handleNewPhotoChange}
-            />
+            <Input type="file" accept="image/*" multiple onChange={handleNewPhotoChange} />
             <p className="text-xs text-muted-foreground">
               {1 - existingPhotos.length} slot{1 - existingPhotos.length !== 1 ? "s" : ""} remaining
             </p>

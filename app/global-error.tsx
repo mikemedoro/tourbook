@@ -1,8 +1,10 @@
-"use client" // Error boundaries must be Client Components
+"use client"
 
+// Error boundaries must be Client Components
 import { Geist, Instrument_Sans, JetBrains_Mono } from "next/font/google"
 
 import "./globals.css"
+
 import { cn } from "@/lib/utils"
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist" })
@@ -38,15 +40,13 @@ export default function GlobalError({
         "h-full antialiased",
         geist.variable,
         instrumentSans.variable,
-        jetbrainsMono.variable
+        jetbrainsMono.variable,
       )}
     >
       <body className="min-h-full bg-background font-sans text-foreground">
         <title>Something went wrong · Tourbook</title>
         <main className="flex min-h-screen flex-col items-center justify-center gap-4 px-5 text-center">
-          <p className="font-heading text-base font-bold tracking-[0.2em] uppercase">
-            Tourbook
-          </p>
+          <p className="font-heading text-base font-bold tracking-[0.2em] uppercase">Tourbook</p>
           <h1 className="font-heading text-2xl font-bold tracking-[-0.02em] uppercase">
             Something went wrong
           </h1>
@@ -56,7 +56,7 @@ export default function GlobalError({
           <button
             type="button"
             onClick={() => unstable_retry()}
-            className="font-heading mt-2 rounded-md bg-primary px-3.5 py-2 text-[0.8125rem] font-bold tracking-[0.045em] text-primary-foreground uppercase"
+            className="mt-2 rounded-md bg-primary px-3.5 py-2 font-heading text-[0.8125rem] font-bold tracking-[0.045em] text-primary-foreground uppercase"
           >
             Try again
           </button>

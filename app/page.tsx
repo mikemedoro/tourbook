@@ -1,8 +1,9 @@
 import Link from "next/link"
-import { buttonVariants } from "@/components/ui/button"
-import { Ticket, TicketBody, TicketTear, TicketStub } from "@/components/ui/ticket"
+import { BookOpen, ListMusic, SlidersHorizontal, Star, Users } from "lucide-react"
+
 import { Wordmark } from "@/components/brand/wordmark"
-import { BookOpen, ListMusic, SlidersHorizontal, Users, Star } from "lucide-react"
+import { buttonVariants } from "@/components/ui/button"
+import { Ticket, TicketBody, TicketStub, TicketTear } from "@/components/ui/ticket"
 
 const eyebrow = "font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground"
 
@@ -121,7 +122,10 @@ export default function LandingPage() {
       <header className="flex items-center justify-between border-b px-6 py-4">
         <Wordmark />
         <div className="flex items-center gap-5">
-          <Link href="/discover" className="font-mono text-[11px] tracking-[0.12em] text-muted-foreground uppercase hover:text-foreground transition-colors">
+          <Link
+            href="/discover"
+            className="font-mono text-[11px] tracking-[0.12em] text-muted-foreground uppercase transition-colors hover:text-foreground"
+          >
             Recent shows
           </Link>
           <div className="flex items-center gap-3">
@@ -144,18 +148,14 @@ export default function LandingPage() {
               memory
             </h1>
             <p className="max-w-md text-lg text-muted-foreground">
-              You remember the night. You don&apos;t remember the date, the openers,
-              or whether they played the one you&apos;d waited nine years for.
-              Tourbook keeps the receipt.
+              You remember the night. You don&apos;t remember the date, the openers, or whether they
+              played the one you&apos;d waited nine years for. Tourbook keeps the receipt.
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <Link href="/register" className={buttonVariants({ size: "lg" })}>
                 Start your Tourbook
               </Link>
-              <Link
-                href="/login"
-                className={buttonVariants({ variant: "outline", size: "lg" })}
-              >
+              <Link href="/login" className={buttonVariants({ variant: "outline", size: "lg" })}>
                 I already have one
               </Link>
             </div>
@@ -184,16 +184,14 @@ export default function LandingPage() {
                 const Icon = f.icon
                 return (
                   <Ticket key={f.title} perforated={false} className="h-full">
-                    <TicketBody className="gap-3 h-full">
+                    <TicketBody className="h-full gap-3">
                       <span className="flex size-9 items-center justify-center rounded-lg bg-secondary text-foreground">
                         <Icon className="size-4.5" />
                       </span>
                       <h3 className="font-heading text-lg font-bold tracking-[-0.02em]">
                         {f.title}
                       </h3>
-                      <p className="text-sm leading-relaxed text-muted-foreground">
-                        {f.body}
-                      </p>
+                      <p className="text-sm leading-relaxed text-muted-foreground">{f.body}</p>
                     </TicketBody>
                   </Ticket>
                 )
@@ -217,15 +215,12 @@ export default function LandingPage() {
                 <span className="font-mono text-xs tracking-[0.18em] text-muted-foreground tabular-nums">
                   {s.n}
                 </span>
-                <h3 className="font-heading text-xl font-bold tracking-[-0.02em]">
-                  {s.title}
-                </h3>
+                <h3 className="font-heading text-xl font-bold tracking-[-0.02em]">{s.title}</h3>
                 <p className="text-sm leading-relaxed text-muted-foreground">{s.body}</p>
               </div>
             ))}
           </div>
         </section>
-
 
         {/* Closing CTA */}
         <section className="border-t bg-foreground">
@@ -234,13 +229,10 @@ export default function LandingPage() {
               Start with the last show you went to
             </h2>
             <p className="max-w-xl text-base text-background/70">
-              You&apos;ll remember more than you think once the setlist is in front of
-              you. Work backwards from there.
+              You&apos;ll remember more than you think once the setlist is in front of you. Work
+              backwards from there.
             </p>
-            <Link
-              href="/register"
-              className={buttonVariants({ size: "lg", className: "mt-2" })}
-            >
+            <Link href="/register" className={buttonVariants({ size: "lg", className: "mt-2" })}>
               Create your Tourbook
             </Link>
           </div>

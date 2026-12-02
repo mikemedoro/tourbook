@@ -1,16 +1,17 @@
 "use client"
 
-import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { useForm } from "react-hook-form"
+import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { z } from "zod"
+import { Loader2 } from "lucide-react"
+import { useForm } from "react-hook-form"
 import { toast } from "sonner"
-import { createClient } from "@/lib/supabase/client"
+import { z } from "zod"
+
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Loader2 } from "lucide-react"
+import { createClient } from "@/lib/supabase/client"
 
 const schema = z.object({
   username: z
@@ -92,12 +93,10 @@ export function UsernameForm({ defaultUsername }: { defaultUsername: string }) {
           autoFocus
           {...register("username")}
         />
-        {errors.username && (
-          <p className="text-destructive text-xs">{errors.username.message}</p>
-        )}
+        {errors.username && <p className="text-xs text-destructive">{errors.username.message}</p>}
       </div>
       <Button type="submit" disabled={saving} className="w-full">
-        {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+        {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
         Continue
       </Button>
     </form>

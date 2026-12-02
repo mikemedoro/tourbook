@@ -1,8 +1,8 @@
-import * as React from "react"
 import Link from "next/link"
+import * as React from "react"
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { cn, userAvatarGradient, getInitials } from "@/lib/utils"
+import { cn, getInitials, userAvatarGradient } from "@/lib/utils"
 
 interface UserRowProps {
   username: string
@@ -40,9 +40,7 @@ export function UserRow({
     <div className={cn("flex items-center gap-3 px-5 py-4", className)}>
       <Link href={href} className="shrink-0" tabIndex={-1} aria-hidden="true">
         <Avatar className="size-10">
-          <AvatarFallback style={userAvatarGradient(username)}>
-            {initials}
-          </AvatarFallback>
+          <AvatarFallback style={userAvatarGradient(username)}>{initials}</AvatarFallback>
         </Avatar>
       </Link>
 
@@ -54,9 +52,7 @@ export function UserRow({
             </Link>
           )}
         </div>
-        {secondary && (
-          <div className="truncate text-xs text-muted-foreground">{secondary}</div>
-        )}
+        {secondary && <div className="truncate text-xs text-muted-foreground">{secondary}</div>}
         {meta && (
           <div className="truncate font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
             {meta}
