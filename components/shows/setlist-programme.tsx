@@ -11,7 +11,7 @@ interface SetlistProgrammeProps {
 /**
  * The full setlist, set like a running order on a day sheet: numbers in mono,
  * song titles in their own case (song titles are not shouted), highlights set
- * in semibold with an orange number and a filled heart, like a liked song, and
+ * in semibold with a gold number and a filled heart, like a liked song, and
  * the encore after a dashed tear line.
  *
  * Songs arrive flattened, with is_encore on each, so the encore break goes

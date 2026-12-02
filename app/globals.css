@@ -83,7 +83,7 @@
  *   foreground       16.0:1
  *   muted-foreground  7.3:1   secondary text
  *   label             5.4:1   mono caps labels (4.9:1 on cards)
- *   signal            5.8:1   usable as text and as a fill behind ink
+ *   signal            9.4:1   usable as text and as a fill behind ink
  *   input             3.3:1   control boundaries and hollow rating segments
  *   border            decorative hairline only
  */
@@ -98,8 +98,8 @@
   --popover-foreground: #edebe6;
   --primary: #edebe6;
   --primary-foreground: #131211;
-  --signal: #e0703f;
-  --signal-ink: #e0703f;
+  --signal: #f2a93b;
+  --signal-ink: #f2a93b;
   --secondary: #2c2a28;
   --secondary-foreground: #edebe6;
   --muted: #1d1c1a;
@@ -107,7 +107,7 @@
   --label: #8c8880;
   --accent: #252321;
   --accent-foreground: #edebe6;
-  /* A cool red, kept well clear of the orange signal */
+  /* A cool red, kept well clear of the gold signal */
   --destructive: #f0605d;
   --destructive-foreground: #131211;
   --star: var(--signal);
@@ -124,8 +124,8 @@
    * and the alpha intercept (strength).
    */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='3' intercept='-1'/%3E%3CfeFuncG type='linear' slope='3' intercept='-1'/%3E%3CfeFuncB type='linear' slope='3' intercept='-1'/%3E%3CfeFuncA type='linear' slope='0' intercept='0.2'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-  --ring: #e0703f;
-  --chart-1: #e0703f;
+  --ring: #f2a93b;
+  --chart-1: #f2a93b;
   --chart-2: #edebe6;
   --chart-3: #f0605d;
   --chart-4: #a29e97;
@@ -138,7 +138,7 @@
   --sidebar-accent: #252321;
   --sidebar-accent-foreground: #edebe6;
   --sidebar-border: #2c2a28;
-  --sidebar-ring: #e0703f;
+  --sidebar-ring: #f2a93b;
 }
 
 @layer base {

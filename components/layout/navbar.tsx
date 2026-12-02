@@ -23,7 +23,7 @@ import { cn, getInitials, userAvatarColor } from "@/lib/utils"
 
 /**
  * The masthead of the day sheet. Destinations are words in mono caps; the
- * active one sits on an orange bar along the header's bottom rule. The two
+ * active one sits on a gold bar along the header's bottom rule. The two
  * utilities on the right are icons: people search (a field from lg, a link to
  * Find below that) and the alerts bell with its unread count. Log show is the
  * one orange button in the app. On phones the tab bar carries the navigation

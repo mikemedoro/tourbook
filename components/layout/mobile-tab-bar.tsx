@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils"
 
 /**
  * Five words on a rule, like the tabs on a set of index cards. The active tab
- * gets a signal bar along the top edge; Log is a solid orange cell, the one
+ * gets a signal bar along the top edge; Log is a solid gold cell, the one
  * action in the bar. No icons: the labels are short enough to read at a glance, and a
  * row of stock glyphs was the most generic thing in the app.
  */

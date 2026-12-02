@@ -189,7 +189,7 @@ export function FeedEntry({ show, companions = [], viewerId }: FeedEntryProps) {
   )
 }
 
-/** A mono caps label with the small orange square that marks user-chosen content. */
+/** A mono caps label with the small gold square that marks user-chosen content. */
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
     <h3 className="flex items-center gap-2 type-label">

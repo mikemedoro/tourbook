@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils"
  *   default      The one commit action in a view. Max one per screen region.
  *                Save changes · Sign in · Follow
  *   signal       The app-wide primary action only: Log show, and the sign-up
- *                invitation on public pages. Orange, so use it sparingly.
+ *                invitation on public pages. Gold, so use it sparingly.
  *   outline      Alternative or escape route sitting beside a primary.
  *                Cancel · Log in · Load more · Find people
  *   secondary    A toggled-ON state, not an action. Reads as "already done".
@@ -45,7 +45,7 @@ const buttonVariantsBase = cva(
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         "destructive-solid":
           "bg-destructive text-destructive-foreground hover:brightness-[0.95] focus-visible:ring-destructive/40 active:brightness-[0.9]",
-        // Ink text, signal underline: the orange is a mark, not a text colour.
+        // Ink text, signal underline: the gold is a mark, not a text colour.
         link: "font-sans text-sm font-medium tracking-normal ink-link normal-case",
       },
       size: {

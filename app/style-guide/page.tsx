@@ -49,7 +49,7 @@ export const metadata: Metadata = {
  * ------------------------------------------------------------------------- */
 
 const SECTIONS = [
-  ["colour", "Colour"],
+  ["color", "Color"],
   ["type", "Type"],
   ["structure", "Structure"],
   ["elements", "HTML elements"],
@@ -224,8 +224,8 @@ export default function StyleGuide() {
 
       {/* 01 ------------------------------------------------------------- */}
       <Section
-        id="colour"
-        lede="Dark only. Warm greys, one ink, one orange. The orange goes on what the user picked out or what they can do next, never on decoration."
+        id="color"
+        lede="Dark only. Warm grays, one ink, one gold. The gold goes on what the user picked out or what they can do next, never on decoration."
       >
         <Spec label="Surfaces" note="A ladder: each step up is a layer closer to the reader.">
           <div className="grid grid-cols-2 gap-px border bg-border sm:grid-cols-3">
@@ -601,7 +601,7 @@ export default function StyleGuide() {
       {/* 05 ------------------------------------------------------------- */}
       <Section
         id="buttons"
-        lede="Square, mono caps. Pick by what the button means: one commit per view, one orange button in the whole app."
+        lede="Square, mono caps. Pick by what the button means: one commit per view, one gold button in the whole app."
       >
         {(
           [
@@ -696,7 +696,7 @@ export default function StyleGuide() {
         <Spec label="Select">
           <SelectDemo />
         </Spec>
-        <Spec label="Switch" note="On is orange: it’s a setting the user turned on.">
+        <Spec label="Switch" note="On is gold: it’s a setting the user turned on.">
           <SwitchDemo />
         </Spec>
         <Spec
@@ -835,7 +835,7 @@ export default function StyleGuide() {
         </Spec>
         <Spec
           label="Setlist"
-          note="Highlights in semibold with an orange number and a filled heart; the encore after a dashed rule."
+          note="Highlights in semibold with a gold number and a filled heart; the encore after a dashed rule."
         >
           <SetlistProgramme songs={SONGS} />
         </Spec>
