@@ -58,7 +58,7 @@ export default function RootLayout({
         martianMono.variable,
       )}
     >
-      <body className="min-h-full bg-background text-foreground">
+      <body className="min-h-full bg-page text-foreground">
         {children}
         <Toaster />
       </body>

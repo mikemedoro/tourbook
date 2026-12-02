@@ -42,7 +42,7 @@ export function Navbar({ viewer }: { viewer: Viewer }) {
   const alertsActive = isNavActive(pathname, "/notifications")
 
   return (
-    <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-4 border-b bg-background px-5 sm:h-16 sm:px-6 md:px-8">
+    <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-4 border-b bg-page px-5 sm:h-16 sm:px-6 md:px-8">
       <div className="flex h-full items-center gap-6 md:gap-10">
         <Link href="/feed" aria-label="Tourbook, go to feed" className="shrink-0">
           <Wordmark />

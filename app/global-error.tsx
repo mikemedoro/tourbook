@@ -39,7 +39,7 @@ export default function GlobalError({
       lang="en"
       className={cn("h-full antialiased", instrumentSans.variable, jetbrainsMono.variable)}
     >
-      <body className="min-h-full bg-background font-sans text-foreground">
+      <body className="min-h-full bg-page font-sans text-foreground">
         <title>Something went wrong · Tourbook</title>
         <main className="flex min-h-screen flex-col items-center justify-center gap-4 px-5 text-center">
           <p className="font-heading text-base font-bold tracking-wordmark uppercase">Tourbook</p>

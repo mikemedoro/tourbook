@@ -21,7 +21,7 @@ export function MobileTabBar({ viewer }: { viewer: Viewer }) {
   return (
     <nav
       aria-label="Primary"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-rule bg-background sm:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-rule bg-page sm:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <ul className="flex">

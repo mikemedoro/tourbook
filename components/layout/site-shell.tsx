@@ -37,7 +37,7 @@ export function SiteShell({
 
 export function PublicHeader() {
   return (
-    <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-4 border-b bg-background px-5 sm:h-16 sm:px-8">
+    <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-4 border-b bg-page px-5 sm:h-16 sm:px-8">
       <div className="flex items-center gap-10">
         <Link href="/" aria-label="Tourbook home">
           <Wordmark />

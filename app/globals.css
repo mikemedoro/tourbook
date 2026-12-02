@@ -115,6 +115,15 @@
   /* A firmer hairline for controls and section rules inside sheets */
   --rule: #3a3835;
   --input: #6e6a64;
+  /*
+   * Page grain: a static 160px tile of fine grey noise, centred on mid-grey and
+   * laid over the page with an overlay blend (see bg-page), so it darkens as
+   * much as it lightens and the page keeps its shade. Every pixel moves a
+   * little; nothing reads as a speck. Rendered once as an image, never as a
+   * live filter. Tune with baseFrequency (finer, coarser), the slope (contrast)
+   * and the alpha intercept (strength).
+   */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='3' intercept='-1'/%3E%3CfeFuncG type='linear' slope='3' intercept='-1'/%3E%3CfeFuncB type='linear' slope='3' intercept='-1'/%3E%3CfeFuncA type='linear' slope='0' intercept='0.2'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   --ring: #e0703f;
   --chart-1: #e0703f;
   --chart-2: #edebe6;
@@ -137,7 +146,7 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-page text-foreground;
   }
   html {
     @apply font-sans;
@@ -247,6 +256,19 @@
 
 @utility grid-cols-facts-3 {
   grid-template-columns: 1.5fr 1.2fr 1.3fr;
+}
+
+/*
+ * The page surface: background plus grain, pinned to the viewport so the body,
+ * the sticky header and the tab bar share one continuous texture. Framed sheets
+ * (bg-card) sit on top clean, paper on a worn table.
+ */
+@utility bg-page {
+  background-color: var(--background);
+  background-image: var(--grain);
+  background-size: calc(var(--spacing) * 40);
+  background-attachment: fixed;
+  background-blend-mode: overlay;
 }
 
 /*
