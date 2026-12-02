@@ -2,6 +2,7 @@
 
 import { Fragment } from "react"
 
+import { HeartIcon } from "@/components/shows/heart-icon"
 import { cn } from "@/lib/utils"
 
 export type HighlightSong = {
@@ -19,7 +20,7 @@ interface SongHighlighterProps {
 
 /**
  * The setlist drawn exactly as the show page draws it, with every row a
- * toggle. Picking a song previews the highlighted row it will become.
+ * toggle. Every row carries an outline heart, and picking a song fills it.
  */
 export function SongHighlighter({ songs, highlighted, onToggle }: SongHighlighterProps) {
   if (songs.length === 0) return null
@@ -46,7 +47,7 @@ export function SongHighlighter({ songs, highlighted, onToggle }: SongHighlighte
                 onClick={() => onToggle(song.key)}
                 className={cn(
                   "grid w-full cursor-pointer grid-cols-setlist items-baseline gap-x-2 border-b px-3 py-2.5 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset",
-                  on ? "bg-muted font-semibold" : "hover:bg-card",
+                  on ? "font-semibold" : "hover:bg-card",
                 )}
               >
                 <span
@@ -63,12 +64,14 @@ export function SongHighlighter({ songs, highlighted, onToggle }: SongHighlighte
                   )}
                   {song.isEncore && <span className="sr-only"> (encore)</span>}
                 </span>
-                <span
+                <HeartIcon
+                  filled={on}
                   aria-hidden="true"
-                  className={cn("type-label font-normal", on ? "text-signal" : "text-transparent")}
-                >
-                  Highlight
-                </span>
+                  className={cn(
+                    "size-4 self-center transition-colors",
+                    on ? "text-signal" : "text-input",
+                  )}
+                />
               </button>
             </li>
           </Fragment>

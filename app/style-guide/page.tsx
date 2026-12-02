@@ -828,7 +828,7 @@ export default function StyleGuide() {
         </Spec>
         <Spec
           label="Setlist"
-          note="Highlights on a raised row with an orange number; the encore after a dashed rule."
+          note="Highlights in semibold with an orange number and a filled heart; the encore after a dashed rule."
         >
           <SetlistProgramme songs={SONGS} />
         </Spec>

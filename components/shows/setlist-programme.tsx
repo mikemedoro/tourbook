@@ -1,5 +1,6 @@
 import { Fragment } from "react"
 
+import { HeartIcon } from "@/components/shows/heart-icon"
 import { cn } from "@/lib/utils"
 import type { SetlistSong } from "@/types/database"
 
@@ -9,9 +10,9 @@ interface SetlistProgrammeProps {
 
 /**
  * The full setlist, set like a running order on a day sheet: numbers in mono,
- * song titles in their own case (song titles are not shouted), highlights on
- * a raised row with an orange number and a "Highlight" tag, and the encore after
- * a dashed tear line.
+ * song titles in their own case (song titles are not shouted), highlights set
+ * in semibold with an orange number and a filled heart, like a liked song, and
+ * the encore after a dashed tear line.
  *
  * Songs arrive flattened, with is_encore on each, so the encore break goes
  * wherever the flag first flips on.
@@ -35,7 +36,7 @@ export function SetlistProgramme({ songs }: SetlistProgrammeProps) {
           <li
             className={cn(
               "grid grid-cols-setlist items-baseline gap-x-2 border-b py-2.5",
-              song.is_highlighted && "-mx-3 bg-muted px-3 font-semibold",
+              song.is_highlighted && "font-semibold",
             )}
           >
             <span
@@ -65,9 +66,7 @@ export function SetlistProgramme({ songs }: SetlistProgrammeProps) {
               )}
             </span>
             {song.is_highlighted && (
-              <span aria-hidden="true" className="type-label font-normal text-signal">
-                Highlight
-              </span>
+              <HeartIcon filled aria-hidden="true" className="size-4 self-center text-signal" />
             )}
           </li>
         </Fragment>
