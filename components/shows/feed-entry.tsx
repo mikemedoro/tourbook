@@ -47,7 +47,6 @@ export function FeedEntry({ show, companions = [], viewerId }: FeedEntryProps) {
     { label: "Crowd", value: show.crowd_rating },
   ].filter((a): a is { label: string; value: number } => a.value !== null)
 
-  const compact = !photo && !show.notes
   const venue = show.venue_name.trim()
   const city = cityLabel(show)
 
@@ -131,10 +130,8 @@ export function FeedEntry({ show, companions = [], viewerId }: FeedEntryProps) {
       <div className="px-4 pt-6 pb-5 sm:px-6 sm:pt-7 sm:pb-6">
         <h2
           id={`show-${show.id}`}
-          className={cn(
-            "type-headliner",
-            compact ? "text-3xl sm:text-4xl" : "text-4xl sm:text-5xl",
-          )}
+          // One size for every entry: the artist is the constant down the feed
+          className="type-headliner text-4xl sm:text-5xl"
         >
           <Link
             href={href}
