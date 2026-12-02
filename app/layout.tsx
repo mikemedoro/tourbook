@@ -30,7 +30,7 @@ const martianMono = Martian_Mono({
 })
 
 export const viewport: Viewport = {
-  themeColor: "#121211",
+  themeColor: "#131211",
   colorScheme: "dark",
 }
 

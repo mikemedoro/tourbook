@@ -76,7 +76,10 @@
  * the Log show button, focus), never on decoration. Corners are square:
  * hairlines and corner marks carry the structure.
  *
- * Contrast on --background (#121211):
+ * Every grey sits on one hue (oklch ~78°) with chroma rising gently with
+ * lightness, so no surface reads warmer or cooler than the one beside it.
+ *
+ * Contrast on --background (#131211):
  *   foreground       16.0:1
  *   muted-foreground  7.3:1   secondary text
  *   label             5.4:1   mono caps labels (4.9:1 on cards)
@@ -86,27 +89,27 @@
  */
 :root {
   color-scheme: dark;
-  --background: #121211;
+  --background: #131211;
   --foreground: #edebe6;
   /* Framed sheets sit one step up from the page */
-  --card: #161514;
+  --card: #161513;
   --card-foreground: #edebe6;
   --popover: #1c1b19;
   --popover-foreground: #edebe6;
   --primary: #edebe6;
-  --primary-foreground: #121211;
+  --primary-foreground: #131211;
   --signal: #e0703f;
   --signal-ink: #e0703f;
   --secondary: #2c2a28;
   --secondary-foreground: #edebe6;
-  --muted: #1e1c1a;
+  --muted: #1d1c1a;
   --muted-foreground: #a29e97;
   --label: #8c8880;
   --accent: #252321;
   --accent-foreground: #edebe6;
   /* A cool red, kept well clear of the orange signal */
   --destructive: #f0605d;
-  --destructive-foreground: #121211;
+  --destructive-foreground: #131211;
   --star: var(--signal);
   --border: #2c2a28;
   /* A firmer hairline for controls and section rules inside sheets */
@@ -119,10 +122,10 @@
   --chart-4: #a29e97;
   --chart-5: #6e6a64;
   --radius: 0rem;
-  --sidebar: #161514;
+  --sidebar: #161513;
   --sidebar-foreground: #edebe6;
   --sidebar-primary: #edebe6;
-  --sidebar-primary-foreground: #121211;
+  --sidebar-primary-foreground: #131211;
   --sidebar-accent: #252321;
   --sidebar-accent-foreground: #edebe6;
   --sidebar-border: #2c2a28;
