@@ -29,8 +29,9 @@ const EMPTY: FeedPage = { shows: [], hasMore: false, companions: {} }
  *   following  you and the people you follow (signed in only)
  *   everyone   every public show (Discover), readable signed out
  *
- * Both are newest-logged first: the feed is what people have been up to, and
- * each entry's date rail carries when the show itself happened.
+ * Both run by the date of the show, newest first, so backfilling old shows files
+ * them where they happened instead of on top. Shows on the same date fall back
+ * to newest logged, then id, so the order is stable for paging.
  */
 export async function getFeedPage(
   scope: "following" | "everyone",
@@ -59,7 +60,9 @@ export async function getFeedPage(
     .from("shows")
     .select("*, setlist_songs(*), show_photos(*), profiles(username, display_name)")
     .eq("is_public", true)
+    .order("show_date", { ascending: false })
     .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
     .range(offset, offset + FEED_PAGE_SIZE) // one extra row to detect hasMore
 
   if (scope === "following") query = query.in("user_id", [user!.id, ...followingIds])

@@ -113,11 +113,11 @@ export default async function FeedPage({ searchParams }: Props) {
             </nav>
           </div>
           <div className="border-t py-3.5 sm:border-t-0 sm:pl-4">
-            <p className="type-label">Order</p>
+            <p className="type-label">Sorted by</p>
             <p className="mt-2 font-mono text-meta sm:mt-3.5">
               {view === "following"
-                ? "Newest logs from you + people you follow"
-                : "Newest logs from everyone"}
+                ? "Show date · you + people you follow"
+                : "Show date · everyone"}
             </p>
           </div>
         </div>

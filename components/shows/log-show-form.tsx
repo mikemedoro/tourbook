@@ -19,11 +19,16 @@ import { Frame } from "@/components/ui/frame"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { todayShowDate } from "@/lib/format"
 import { createClient } from "@/lib/supabase/client"
 import type { SetlistFmArtist, SetlistFmSetlist } from "@/types/setlistfm"
 
 const schema = z.object({
-  show_date: z.string().min(1, "Add the date of the show."),
+  show_date: z
+    .string()
+    .min(1, "Add the date of the show.")
+    // The feed runs by show date, so a future date would sit on top of it
+    .refine((d) => d <= todayShowDate(), "That date hasn’t happened yet."),
   venue_name: z.string().min(1, "Add the venue."),
   venue_city: z.string().min(1, "Add the city."),
   venue_state: z.string().optional(),
@@ -317,7 +322,14 @@ export function LogShowForm({ userId }: LogShowFormProps) {
                 className="sm:col-span-2 sm:w-1/2 sm:pr-2.5"
               >
                 <Label htmlFor="show_date">Date</Label>
-                <Input id="show_date" type="date" {...register("show_date")} />
+                <Input
+                  id="show_date"
+                  type="date"
+                  // Today in the viewer's zone can differ from the server's
+                  max={todayShowDate()}
+                  suppressHydrationWarning
+                  {...register("show_date")}
+                />
               </FieldCell>
               <FieldCell
                 id="venue_name"

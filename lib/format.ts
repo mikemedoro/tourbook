@@ -28,3 +28,14 @@ export function formatPlace(show: Pick<Show, "venue_city" | "venue_state" | "ven
 export function personName(profile: { username: string; display_name: string | null }) {
   return profile.display_name?.trim() || `@${profile.username}`
 }
+
+/**
+ * Today as a show_date string (YYYY-MM-DD) in the viewer's own time zone, so a
+ * show from tonight is never "in the future" for someone west of UTC.
+ */
+export function todayShowDate() {
+  const now = new Date()
+  const m = String(now.getMonth() + 1).padStart(2, "0")
+  const d = String(now.getDate()).padStart(2, "0")
+  return `${now.getFullYear()}-${m}-${d}`
+}

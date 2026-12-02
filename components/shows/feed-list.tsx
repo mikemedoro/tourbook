@@ -43,7 +43,7 @@ export function FeedList({ initial, loadMore, viewerId }: FeedListProps) {
         <div className="flex justify-center">
           <Button variant="outline" onClick={handleLoadMore} disabled={isPending}>
             {isPending && <Loader2 className="animate-spin" />}
-            {isPending ? "Loading…" : "Older logs"}
+            {isPending ? "Loading…" : "Older shows"}
           </Button>
         </div>
       )}

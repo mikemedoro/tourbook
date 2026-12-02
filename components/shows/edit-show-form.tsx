@@ -31,13 +31,18 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { cityLabel } from "@/lib/archive"
 import { cleanArtistName } from "@/lib/artist-tally"
+import { todayShowDate } from "@/lib/format"
 import { showPhotoUrl } from "@/lib/photos"
 import { showHref } from "@/lib/show-url"
 import { createClient } from "@/lib/supabase/client"
 import type { ShowPhoto, ShowWithRelations } from "@/types/database"
 
 const schema = z.object({
-  show_date: z.string().min(1, "Add the date of the show."),
+  show_date: z
+    .string()
+    .min(1, "Add the date of the show.")
+    // The feed runs by show date, so a future date would sit on top of it
+    .refine((d) => d <= todayShowDate(), "That date hasn’t happened yet."),
   other_acts: z.string().max(500).optional(),
   notes: z.string().max(2000).optional(),
 })
@@ -233,7 +238,14 @@ export function EditShowForm({ show, username }: EditShowFormProps) {
           </div>
           <FieldCell id="show_date" error={errors.show_date?.message} className="sm:w-1/2">
             <Label htmlFor="show_date">Date</Label>
-            <Input id="show_date" type="date" {...register("show_date")} />
+            <Input
+              id="show_date"
+              type="date"
+              // Today in the viewer's zone can differ from the server's
+              max={todayShowDate()}
+              suppressHydrationWarning
+              {...register("show_date")}
+            />
           </FieldCell>
         </FormSection>
 
