@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server"
+import { NextResponse, type NextRequest } from "next/server"
 
 // In-memory cache: survives across requests in the same server process
 const cache = new Map<string, { lat: number; lng: number } | null>()

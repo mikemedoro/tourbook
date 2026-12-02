@@ -1,15 +1,15 @@
 import { cache } from "react"
 
 import { createClient } from "@/lib/supabase/server"
-import type { Profile, Show, ShowWithRelations } from "@/types/database"
+import type { Profile, Show } from "@/types/database"
 
-export const PROFILE_PAGE_SIZE = 20
-
-export type StatShow = Pick<
+/** Every column the archive needs, and nothing heavier (no setlists, notes or photos). */
+export type ArchiveRow = Pick<
   Show,
   | "id"
   | "artist_name"
   | "artist_mbid"
+  | "other_acts"
   | "venue_name"
   | "venue_city"
   | "venue_state"
@@ -17,6 +17,9 @@ export type StatShow = Pick<
   | "venue_lat"
   | "venue_lng"
   | "show_date"
+  | "created_at"
+  | "overall_rating"
+  | "is_public"
 >
 
 export type FriendProfile = Pick<Profile, "id" | "username" | "display_name">
@@ -24,10 +27,9 @@ export type FriendProfile = Pick<Profile, "id" | "username" | "display_name">
 /**
  * Every fetcher here is wrapped in React's `cache()`.
  *
- * The page streams its sections in separate Suspense boundaries, and more than
- * one of them needs the same rows — the stats grid and the Artists tab both
- * read the lightweight show list. Without memoization, splitting the page into
- * boundaries would silently double the query count.
+ * The page streams its sections in separate Suspense boundaries, and the
+ * show page and metadata can ask for the same rows. Without memoization,
+ * splitting the page into boundaries would silently multiply the queries.
  */
 
 export const getCurrentUser = cache(async () => {
@@ -44,49 +46,28 @@ export const getProfileByUsername = cache(async (username: string) => {
   return data as Profile | null
 })
 
-/** Lightweight: every show, scalar columns only. Feeds stats, artists and the map. */
-export const getStatShows = cache(async (profileId: string, includePrivate: boolean) => {
+/**
+ * The whole archive in one query: every show's facts, oldest first.
+ *
+ * The archive groups by year, numbers each show across a lifetime, and filters
+ * by artist, venue or city, so it needs every row rather than a page of them.
+ * Rows are small (no setlist, notes or photos): a few hundred
+ * bytes each, so even a 1,000-show history is a modest payload.
+ */
+export const getArchiveRows = cache(async (profileId: string, includePrivate: boolean) => {
   const supabase = await createClient()
   let query = supabase
     .from("shows")
     .select(
-      "id, artist_name, artist_mbid, venue_name, venue_city, venue_state, venue_country, venue_lat, venue_lng, show_date",
+      "id, artist_name, artist_mbid, other_acts, venue_name, venue_city, venue_state, venue_country, venue_lat, venue_lng, show_date, created_at, overall_rating, is_public",
     )
     .eq("user_id", profileId)
+    .order("show_date", { ascending: true })
+    .order("created_at", { ascending: true })
   if (!includePrivate) query = query.eq("is_public", true)
   const { data } = await query
-  return (data as StatShow[] | null) ?? []
-})
 
-export const getTopShows = cache(async (profileId: string, includePrivate: boolean) => {
-  const supabase = await createClient()
-  let query = supabase
-    .from("shows")
-    .select("*, setlist_songs(*), show_photos(*)")
-    .eq("user_id", profileId)
-    .not("overall_rating", "is", null)
-    .order("overall_rating", { ascending: false })
-    .limit(10)
-  if (!includePrivate) query = query.eq("is_public", true)
-  const { data } = await query
-  return (data as ShowWithRelations[] | null) ?? []
-})
-
-export const getFirstPageShows = cache(async (profileId: string, includePrivate: boolean) => {
-  const supabase = await createClient()
-  let query = supabase
-    .from("shows")
-    .select("*, setlist_songs(*), show_photos(*)")
-    .eq("user_id", profileId)
-    .order("show_date", { ascending: false })
-    .range(0, PROFILE_PAGE_SIZE) // one extra row to detect hasMore
-  if (!includePrivate) query = query.eq("is_public", true)
-  const { data } = await query
-  const all = (data as ShowWithRelations[] | null) ?? []
-  return {
-    shows: all.slice(0, PROFILE_PAGE_SIZE),
-    hasMore: all.length > PROFILE_PAGE_SIZE,
-  }
+  return (data as ArchiveRow[] | null) ?? []
 })
 
 export const getFollowLists = cache(async (profileId: string) => {

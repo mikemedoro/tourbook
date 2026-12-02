@@ -116,6 +116,8 @@ CREATE TABLE artist_genres (
 CREATE INDEX shows_user_date_idx       ON shows(user_id, show_date DESC);
 CREATE INDEX shows_show_date_idx       ON shows(show_date DESC);
 CREATE INDEX shows_artist_mbid_idx     ON shows(artist_mbid);
+CREATE INDEX shows_setlist_id_idx      ON shows(setlist_id) WHERE setlist_id IS NOT NULL;
+CREATE INDEX shows_created_at_idx      ON shows(created_at DESC);
 CREATE INDEX setlist_songs_show_idx    ON setlist_songs(show_id);
 CREATE INDEX show_photos_show_idx      ON show_photos(show_id);
 CREATE INDEX follows_follower_idx      ON follows(follower_id);
