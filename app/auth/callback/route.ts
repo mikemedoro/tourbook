@@ -1,13 +1,12 @@
 import { NextResponse } from "next/server"
 
+import { safeNextPath } from "@/lib/next-path"
 import { createClient } from "@/lib/supabase/server"
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get("code")
-  const nextParam = searchParams.get("next")
-  // Only allow relative paths beginning with a single "/" to prevent open redirects.
-  const next = nextParam && /^\/(?!\/)/.test(nextParam) ? nextParam : "/feed"
+  const next = safeNextPath(searchParams.get("next")) ?? "/feed"
 
   if (code) {
     const supabase = await createClient()

@@ -8,7 +8,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <Link href="/" aria-label="Tourbook home" className="mb-8">
         <Wordmark size="lg" />
       </Link>
-      <div className="w-full max-w-sm">{children}</div>
+      <div className="w-full max-w-md">{children}</div>
     </div>
   )
 }
