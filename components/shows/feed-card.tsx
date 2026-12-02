@@ -6,6 +6,7 @@ import { Frame, FrameBar, FrameFacts } from "@/components/ui/frame"
 import { cityLabel } from "@/lib/archive"
 import { cleanArtistName } from "@/lib/artist-tally"
 import { formatShowDateLong, personName } from "@/lib/format"
+import { showHref } from "@/lib/show-url"
 import { getInitials, userAvatarColor } from "@/lib/utils"
 import type { ShowWithSongs } from "@/types/database"
 
@@ -53,7 +54,7 @@ export function FeedCard({ show }: { show: ShowWithSongs }) {
       <div className="flex-1 px-4 pt-6 pb-5 sm:px-5">
         <h3 id={`card-${show.id}`} className="type-headliner text-4xl">
           <Link
-            href={`/show/${show.id}`}
+            href={showHref(show)}
             className="outline-none after:absolute after:inset-0 hover:text-signal focus-visible:text-signal"
           >
             {cleanArtistName(show.artist_name)}

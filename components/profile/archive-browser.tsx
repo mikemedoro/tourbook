@@ -342,7 +342,7 @@ function Ledger({
 
             <div className="min-w-0">
               <Link
-                href={`/show/${e.id}`}
+                href={e.href}
                 className="type-headliner text-xl leading-tight outline-none after:absolute after:inset-0 hover:text-signal focus-visible:text-signal"
               >
                 {e.artist}

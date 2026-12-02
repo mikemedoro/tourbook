@@ -1,5 +1,6 @@
 import { cache } from "react"
 
+import { parseShowKey } from "@/lib/show-url"
 import { createClient } from "@/lib/supabase/server"
 import { sameVenueName, venueNamePattern } from "@/lib/venue-match"
 import type { Profile, ShowWithSongs } from "@/types/database"
@@ -13,12 +14,15 @@ import type { Profile, ShowWithSongs } from "@/types/database"
  * both the same way, the same as private profiles.
  */
 
-export const getShow = cache(async (id: string) => {
+/** Looks a show up by the /show/[id] segment: a readable URL or a legacy uuid. */
+export const getShow = cache(async (segment: string) => {
+  const key = parseShowKey(segment)
+  if (!key) return null
   const supabase = await createClient()
   const { data } = await supabase
     .from("shows")
     .select("*, setlist_songs(*), show_photos(*), profiles(username, display_name)")
-    .eq("id", id)
+    .eq(key.column, key.value)
     .order("position", { referencedTable: "setlist_songs", ascending: true })
     .order("created_at", { referencedTable: "show_photos", ascending: true })
     .maybeSingle()
@@ -56,7 +60,11 @@ export const getShowNumber = cache(async (userId: string, showDate: string, crea
 
 export type AlsoThere = {
   id: string
+  short_id: string
   artist_name: string
+  venue_city: string
+  venue_name: string
+  show_date: string
   overall_rating: number | null
   user_id: string
   profiles: Pick<Profile, "username" | "display_name"> | null
@@ -74,7 +82,7 @@ export const getAlsoThere = cache(
   async (userId: string, showDate: string, venueName: string, setlistId: string | null) => {
     const supabase = await createClient()
     const columns =
-      "id, artist_name, overall_rating, user_id, venue_name, profiles(username, display_name)"
+      "id, short_id, artist_name, venue_city, venue_name, show_date, overall_rating, user_id, profiles(username, display_name)"
 
     const [byVenue, bySetlist] = await Promise.all([
       supabase
@@ -99,7 +107,7 @@ export const getAlsoThere = cache(
     const byUser = new Map<string, AlsoThere>()
     for (const row of [
       ...((bySetlist.data as AlsoThere[] | null) ?? []),
-      ...((byVenue.data as (AlsoThere & { venue_name: string })[] | null) ?? []).filter((r) =>
+      ...((byVenue.data as AlsoThere[] | null) ?? []).filter((r) =>
         sameVenueName(r.venue_name, venueName),
       ),
     ]) {

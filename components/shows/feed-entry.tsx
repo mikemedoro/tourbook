@@ -8,6 +8,7 @@ import { Frame, FrameBar, FrameFacts } from "@/components/ui/frame"
 import { cityLabel } from "@/lib/archive"
 import { parseShowDate, personName } from "@/lib/format"
 import type { Companion } from "@/lib/queries/feed"
+import { showHref } from "@/lib/show-url"
 import { cn, getInitials, userAvatarColor } from "@/lib/utils"
 import type { ShowWithSongs } from "@/types/database"
 
@@ -33,7 +34,7 @@ interface FeedEntryProps {
  */
 export function FeedEntry({ show, companions = [], viewerId }: FeedEntryProps) {
   const author = show.profiles
-  const href = `/show/${show.id}`
+  const href = showHref(show)
   const photo = show.show_photos[0]
 
   const setlist = [...show.setlist_songs].sort((a, b) => a.position - b.position)
@@ -210,7 +211,7 @@ function CompanionLine({ companions, viewerId }: { companions: Companion[]; view
   const names = shown.map((c, i) => (
     <span key={c.userId}>
       {i > 0 && (rest > 0 ? ", " : " and ")}
-      <Link href={`/show/${c.showId}`} className="font-semibold text-foreground hover:text-signal">
+      <Link href={c.href} className="font-semibold text-foreground hover:text-signal">
         {c.userId === viewerId
           ? "You"
           : personName({ username: c.username, display_name: c.displayName })}

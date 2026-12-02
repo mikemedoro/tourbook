@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { notFound } from "next/navigation"
+import { notFound, permanentRedirect } from "next/navigation"
 import { Suspense } from "react"
 import { formatDistanceToNowStrict } from "date-fns"
 
@@ -14,6 +14,7 @@ import { ListHead } from "@/components/ui/list-head"
 import { formatPlace, formatShowDateLong, parseShowDate, personName } from "@/lib/format"
 import { getAlsoThere, getShow, getShowNumber } from "@/lib/queries/show"
 import { getViewer } from "@/lib/queries/viewer"
+import { showHref } from "@/lib/show-url"
 import { cn, getInitials, userAvatarColor } from "@/lib/utils"
 import type { ShowWithSongs } from "@/types/database"
 
@@ -21,11 +22,9 @@ interface Props {
   params: Promise<{ id: string }>
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
-  const show = UUID.test(id) ? await getShow(id) : null
+  const show = await getShow(id)
   if (!show) return { title: "Show not found" }
   const title = `${show.artist_name} at ${show.venue_name.trim()}, ${formatShowDateLong(show.show_date)}`
   const by = show.profiles ? `, logged by ${personName(show.profiles)}` : ""
@@ -33,6 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
+    alternates: { canonical: showHref(show) },
     openGraph: { title, description, type: "article", siteName: "Tourbook" },
   }
 }
@@ -73,7 +73,7 @@ async function AlsoThereSection({
                 </AvatarFallback>
               </Avatar>
               <div className="min-w-0 flex-1 text-sm">
-                <Link href={`/show/${o.id}`} className="font-semibold hover:text-signal">
+                <Link href={showHref(o)} className="font-semibold hover:text-signal">
                   {isViewer ? "You" : personName(p)}
                 </Link>
                 <span className="text-muted-foreground">
@@ -95,11 +95,12 @@ async function AlsoThereSection({
 
 export default async function ShowPage({ params }: Props) {
   const { id } = await params
-  // A malformed id would otherwise reach Postgres as an invalid uuid cast
-  if (!UUID.test(id)) notFound()
-
   const [show, viewer] = await Promise.all([getShow(id), getViewer()])
   if (!show) notFound()
+
+  // Old uuid links, and slugs gone stale after an edit, land on the current URL
+  const href = showHref(show)
+  if (`/show/${id}` !== href) permanentRedirect(href)
 
   const isOwner = viewer?.id === show.user_id
   const author = show.profiles
@@ -167,7 +168,7 @@ export default async function ShowPage({ params }: Props) {
         )}
         {isOwner && (
           <Link
-            href={`/show/${show.id}/edit`}
+            href={`${href}/edit`}
             className={buttonVariants({ variant: "outline", size: "sm" })}
           >
             Edit show
@@ -242,7 +243,7 @@ export default async function ShowPage({ params }: Props) {
           isOwner && (
             <p className="border-t px-4 py-4 text-sm text-muted-foreground sm:px-6">
               Nothing written yet.{" "}
-              <Link href={`/show/${show.id}/edit`} className="ink-link">
+              <Link href={`${href}/edit`} className="ink-link">
                 Add a note
               </Link>{" "}
               while you still remember it.

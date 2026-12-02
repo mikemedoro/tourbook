@@ -32,6 +32,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { cityLabel } from "@/lib/archive"
 import { cleanArtistName } from "@/lib/artist-tally"
 import { showPhotoUrl } from "@/lib/photos"
+import { showHref } from "@/lib/show-url"
 import { createClient } from "@/lib/supabase/client"
 import type { ShowPhoto, ShowWithRelations } from "@/types/database"
 
@@ -196,7 +197,7 @@ export function EditShowForm({ show, username }: EditShowFormProps) {
       }
 
       toast.success("Show updated.")
-      router.push(`/show/${show.id}`)
+      router.push(showHref({ ...show, show_date: values.show_date }))
       router.refresh()
     } catch (err) {
       console.error("Show update failed:", err)

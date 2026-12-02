@@ -1,3 +1,4 @@
+import { showHref } from "@/lib/show-url"
 import { createClient } from "@/lib/supabase/server"
 import { sameVenueName } from "@/lib/venue-match"
 import type { ShowWithSongs } from "@/types/database"
@@ -7,7 +8,8 @@ export const FEED_PAGE_SIZE = 20
 /** Someone from the viewer's circle who logged the same night. */
 export type Companion = {
   userId: string
-  showId: string
+  /** Their own entry for the night */
+  href: string
   username: string
   displayName: string | null
 }
@@ -97,8 +99,11 @@ async function findCompanions(
 
   type Row = {
     id: string
+    short_id: string
+    artist_name: string
     user_id: string
     show_date: string
+    venue_city: string
     venue_name: string
     setlist_id: string | null
     profiles: { username: string; display_name: string | null } | null
@@ -107,7 +112,9 @@ async function findCompanions(
   for (let from = 0; from < COMPANION_ROW_LIMIT; from += COMPANION_PAGE) {
     const { data } = await supabase
       .from("shows")
-      .select("id, user_id, show_date, venue_name, setlist_id, profiles(username, display_name)")
+      .select(
+        "id, short_id, artist_name, user_id, show_date, venue_city, venue_name, setlist_id, profiles(username, display_name)",
+      )
       .in("user_id", circle)
       .in("show_date", dates)
       .order("id")
@@ -128,7 +135,7 @@ async function findCompanions(
       seen.add(r.user_id)
       matches.push({
         userId: r.user_id,
-        showId: r.id,
+        href: showHref(r),
         username: r.profiles.username,
         displayName: r.profiles.display_name,
       })

@@ -2,13 +2,15 @@ import Link from "next/link"
 
 import { OverallScore, RatingAspects } from "@/components/shows/rating-bars"
 import { Frame } from "@/components/ui/frame"
+import { showHref, type ShowUrlFields } from "@/lib/show-url"
 import type { Show } from "@/types/database"
 
 interface ShowVerdictProps {
   show: Pick<
     Show,
-    "id" | "overall_rating" | "sound_rating" | "setlist_rating" | "venue_rating" | "crowd_rating"
-  >
+    "overall_rating" | "sound_rating" | "setlist_rating" | "venue_rating" | "crowd_rating"
+  > &
+    ShowUrlFields
   songCount: number
   highlightCount: number
   isOwner: boolean
@@ -62,7 +64,7 @@ export function ShowVerdict({
             <p className="type-title text-2xl text-label">Not rated</p>
             <p className="mt-2 text-sm text-muted-foreground">
               {isOwner ? (
-                <Link href={`/show/${show.id}/edit`} className="ink-link">
+                <Link href={`${showHref(show)}/edit`} className="ink-link">
                   Rate this show
                 </Link>
               ) : (

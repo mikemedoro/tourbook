@@ -269,6 +269,7 @@ export function LogShowForm({ userId }: LogShowFormProps) {
       } else {
         toast.success("Show logged.")
       }
+      // log_show returns the uuid; the show page redirects it to the readable URL
       router.push(`/show/${showId}`)
       router.refresh()
     } catch (err) {

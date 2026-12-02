@@ -1,5 +1,6 @@
 import { artistKey, cleanArtistName } from "@/lib/artist-tally"
 import type { ArchiveRow } from "@/lib/queries/profile"
+import { showHref } from "@/lib/show-url"
 
 /**
  * The archive as a catalogue. Pure functions, no I/O: the server builds the
@@ -8,6 +9,7 @@ import type { ArchiveRow } from "@/lib/queries/profile"
 
 export type ArchiveEntry = {
   id: string
+  href: string
   /** Lifetime number: 1 for the first show, counting the shows this viewer can see. */
   no: number
   date: string
@@ -57,6 +59,7 @@ export function buildArchive(rows: ArchiveRow[]): ArchiveEntry[] {
     const city = cityLabel(r)
     return {
       id: r.id,
+      href: showHref(r),
       no: i + 1,
       date: r.show_date,
       year: Number(r.show_date.slice(0, 4)),
