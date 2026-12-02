@@ -17,14 +17,17 @@ async function getUserOrFail() {
 
 export async function followUser(targetUserId: string): Promise<ActionResult> {
   const { supabase, user } = await getUserOrFail()
-  if (!user) return { ok: false, error: "Not signed in" }
-  if (user.id === targetUserId) return { ok: false, error: "Cannot follow yourself" }
+  if (!user) return { ok: false, error: "Log in to follow people." }
+  if (user.id === targetUserId) return { ok: false, error: "You can’t follow yourself." }
 
   const { error } = await supabase
     .from("follows")
     .insert({ follower_id: user.id, following_id: targetUserId })
 
-  if (error) return { ok: false, error: error.message }
+  if (error) {
+    console.error("Follow update failed:", error)
+    return { ok: false, error: "Couldn’t update that follow. Try again." }
+  }
 
   revalidatePath("/notifications")
   return { ok: true }
@@ -32,7 +35,7 @@ export async function followUser(targetUserId: string): Promise<ActionResult> {
 
 export async function unfollowUser(targetUserId: string): Promise<ActionResult> {
   const { supabase, user } = await getUserOrFail()
-  if (!user) return { ok: false, error: "Not signed in" }
+  if (!user) return { ok: false, error: "Log in to follow people." }
 
   const { error } = await supabase
     .from("follows")
@@ -40,7 +43,10 @@ export async function unfollowUser(targetUserId: string): Promise<ActionResult> 
     .eq("follower_id", user.id)
     .eq("following_id", targetUserId)
 
-  if (error) return { ok: false, error: error.message }
+  if (error) {
+    console.error("Follow update failed:", error)
+    return { ok: false, error: "Couldn’t update that follow. Try again." }
+  }
 
   return { ok: true }
 }

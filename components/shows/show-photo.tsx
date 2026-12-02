@@ -2,21 +2,37 @@
 
 import Image from "next/image"
 import { useCallback, useState } from "react"
-import { Expand } from "lucide-react"
 
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog"
+import { showPhotoUrl } from "@/lib/photos"
+import { cn } from "@/lib/utils"
 
 interface ShowPhotoProps {
   storagePath: string
   alt: string
+  /** Crop of the inline image. The full-size view is always uncropped. */
+  aspect?: "wide" | "landscape" | "square"
+  /** Passed to next/image for the inline size. */
+  sizes?: string
+}
+
+const aspectClasses = {
+  wide: "aspect-16/10",
+  landscape: "aspect-3/2",
+  square: "aspect-square",
 }
 
 /**
- * The photo as the card's substrate: full-bleed at the top of the ticket,
- * clicking through to the full-size image.
+ * A show photo, cropped inline and clicking through to the full-size image.
+ * No scrim or floating icon: the zoom cursor and a focus ring say it opens.
  */
-export function ShowPhoto({ storagePath, alt }: ShowPhotoProps) {
-  const src = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/show-photos/${storagePath}`
+export function ShowPhoto({
+  storagePath,
+  alt,
+  aspect = "wide",
+  sizes = "(max-width: 768px) 100vw, 640px",
+}: ShowPhotoProps) {
+  const src = showPhotoUrl(storagePath)
   const [loaded, setLoaded] = useState(false)
 
   // Kick off the browser fetch on hover/focus so the image is likely cached by click time
@@ -28,24 +44,19 @@ export function ShowPhoto({ storagePath, alt }: ShowPhotoProps) {
   return (
     <Dialog onOpenChange={() => setLoaded(false)}>
       <DialogTrigger
-        className="group/photo relative block w-full cursor-pointer overflow-hidden bg-muted"
+        className="group/photo relative block w-full cursor-zoom-in overflow-hidden bg-muted outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset"
         onMouseEnter={preload}
         onFocus={preload}
-        aria-label="View full-size photo"
+        aria-label={`View full-size photo: ${alt}`}
       >
-        <div className="relative aspect-16/10 w-full">
+        <div className={cn("relative w-full", aspectClasses[aspect])}>
           <Image
             src={src}
             alt={alt}
             fill
-            sizes="(max-width: 768px) 100vw, 640px"
-            className="object-cover transition-transform duration-500 group-hover/photo:scale-[1.03]"
+            sizes={sizes}
+            className="object-cover transition-transform duration-500 ease-out group-hover/photo:scale-[1.02] motion-reduce:transition-none"
           />
-          {/* Warm scrim so the ticket body reads as a continuation of the photo */}
-          <div className="absolute inset-0 bg-linear-to-t from-card/70 via-transparent to-transparent" />
-          <span className="absolute top-3 right-3 flex size-7 items-center justify-center rounded-full bg-background/70 text-foreground opacity-0 backdrop-blur-xs transition-opacity group-hover/photo:opacity-100">
-            <Expand className="size-3.5" />
-          </span>
         </div>
       </DialogTrigger>
 

@@ -34,7 +34,7 @@ export function useFollowToggle({ initialFollowing, username }: UseFollowToggleO
         return
       }
 
-      toast.success(wasFollowing ? `Unfollowed @${username}` : `Following @${username}`)
+      toast.success(wasFollowing ? `Unfollowed @${username}.` : `Following @${username}.`)
     })
   }
 

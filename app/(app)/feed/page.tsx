@@ -1,65 +1,60 @@
+import type { Metadata } from "next"
 import Link from "next/link"
-import { redirect } from "next/navigation"
 import { Suspense } from "react"
-import { PlusCircle } from "lucide-react"
 
+import { loadMoreEveryoneShows, loadMoreFeedShows } from "@/app/actions/feed"
 import { PageHeader } from "@/components/layout/page-header"
 import { FeedSkeleton } from "@/components/profile/profile-skeletons"
 import { FeedList } from "@/components/shows/feed-list"
 import { buttonVariants } from "@/components/ui/button"
 import { EmptyState } from "@/components/ui/empty-state"
-import { createClient } from "@/lib/supabase/server"
-import { ShowWithSongs } from "@/types/database"
+import { getFeedPage } from "@/lib/queries/feed"
+import { getViewer } from "@/lib/queries/viewer"
+import { cn } from "@/lib/utils"
 
-const PAGE_SIZE = 20
+type View = "following" | "everyone"
+
+const VIEWS: { value: View; label: string; href: string }[] = [
+  { value: "following", label: "Following", href: "/feed" },
+  { value: "everyone", label: "Everyone", href: "/feed?view=everyone" },
+]
+
+interface Props {
+  searchParams: Promise<{ view?: string | string[] }>
+}
 
 /**
- * The shows query joins setlist songs and photos across everyone you follow, so
- * it is the slowest thing on the page. Streaming it lets the header and the
- * "Log a show" action paint immediately instead of waiting on the join.
+ * The feed query joins setlist songs and photos across many people, so it is
+ * the slowest thing on the page. Streaming it lets the header and the switch
+ * paint immediately.
  */
-async function Feed({ userId }: { userId: string }) {
-  const supabase = await createClient()
+async function Feed({ view, viewerId }: { view: View; viewerId: string }) {
+  const page = await getFeedPage(view, 0)
 
-  const { data: follows } = await supabase
-    .from("follows")
-    .select("following_id")
-    .eq("follower_id", userId)
-
-  const followingIds =
-    (follows as Array<{ following_id: string }> | null)?.map((f) => f.following_id) ?? []
-
-  const { data: rawShows } = await supabase
-    .from("shows")
-    .select(
-      `
-      *,
-      setlist_songs(*),
-      show_photos(*),
-      profiles(username, display_name)
-    `,
-    )
-    .in("user_id", [userId, ...followingIds])
-    .eq("is_public", true)
-    .order("show_date", { ascending: false })
-    .range(0, PAGE_SIZE) // one extra row to detect hasMore
-
-  const allFetched = (rawShows as ShowWithSongs[] | null) ?? []
-
-  if (allFetched.length === 0) {
-    return (
+  if (page.shows.length === 0) {
+    return view === "following" ? (
       <EmptyState
         title="Nothing here yet"
-        description="Follow a few friends, or log the last show you went to."
+        description="Log the last show you went to, or follow a few friends to see theirs. Meanwhile, see what everyone else has been to."
         action={
           <>
             <Link href="/log-show" className={buttonVariants()}>
               Log a show
             </Link>
-            <Link href="/find" className={buttonVariants({ variant: "outline" })}>
-              Find people
+            <Link href="/feed?view=everyone" className={buttonVariants({ variant: "outline" })}>
+              See everyone
             </Link>
           </>
+        }
+      />
+    ) : (
+      <EmptyState
+        title="No shows logged yet"
+        description="Be the first."
+        action={
+          <Link href="/log-show" className={buttonVariants()}>
+            Log a show
+          </Link>
         }
       />
     )
@@ -67,34 +62,69 @@ async function Feed({ userId }: { userId: string }) {
 
   return (
     <FeedList
-      initialShows={allFetched.slice(0, PAGE_SIZE)}
-      initialHasMore={allFetched.length > PAGE_SIZE}
+      // A fresh list per view, so switching never mixes the two
+      key={view}
+      initial={page}
+      loadMore={view === "following" ? loadMoreFeedShows : loadMoreEveryoneShows}
+      viewerId={viewerId}
     />
   )
 }
 
-export default async function FeedPage() {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+export const metadata: Metadata = { title: "Feed" }
 
-  if (!user) redirect("/login")
+export default async function FeedPage({ searchParams }: Props) {
+  const { view: raw } = await searchParams
+  const view: View = raw === "everyone" ? "everyone" : "following"
+  // The (app) layout has already required a viewer; this is the cached copy
+  const viewer = (await getViewer())!
 
   return (
-    <div className="flex flex-col gap-10">
-      <PageHeader
-        title="Feed"
-        action={
-          <Link href="/log-show" className={buttonVariants()}>
-            <PlusCircle className="mr-2 h-4 w-4" />
-            Log a show
-          </Link>
-        }
-      />
+    <div className="flex flex-col gap-10 sm:gap-12">
+      <div className="flex flex-col gap-5">
+        <PageHeader title="Feed" />
 
-      <Suspense fallback={<FeedSkeleton />}>
-        <Feed userId={user.id} />
+        {/* The day sheet's control strip: heavy rule above, hairline below */}
+        <div className="grid grid-cols-1 border-t-3 border-b border-t-foreground sm:grid-cols-2">
+          <div className="py-3.5 sm:border-r sm:pr-4">
+            <p id="feed-showing" className="type-label">
+              Showing
+            </p>
+            <nav aria-labelledby="feed-showing" className="mt-2 flex gap-1.5">
+              {VIEWS.map((v) => {
+                const active = v.value === view
+                return (
+                  <Link
+                    key={v.value}
+                    href={v.href}
+                    aria-current={active ? "page" : undefined}
+                    scroll={false}
+                    className={cn(
+                      "flex h-8 items-center border px-2.5 font-mono text-meta-sm tracking-caps uppercase transition-colors",
+                      active
+                        ? "border-foreground bg-foreground text-background"
+                        : "border-rule text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {v.label}
+                  </Link>
+                )
+              })}
+            </nav>
+          </div>
+          <div className="border-t py-3.5 sm:border-t-0 sm:pl-4">
+            <p className="type-label">Order</p>
+            <p className="mt-2 font-mono text-meta sm:mt-3.5">
+              {view === "following"
+                ? "Newest logs from you + people you follow"
+                : "Newest logs from everyone"}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <Suspense key={view} fallback={<FeedSkeleton />}>
+        <Feed view={view} viewerId={viewer.id} />
       </Suspense>
     </div>
   )

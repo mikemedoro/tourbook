@@ -3,45 +3,47 @@
 import { useState, useTransition } from "react"
 import { Loader2 } from "lucide-react"
 
-import { loadMoreFeedShows } from "@/app/actions"
-import { ShowCard } from "@/components/shows/show-card"
+import { FeedEntry } from "@/components/shows/feed-entry"
 import { Button } from "@/components/ui/button"
-import { ShowWithSongs } from "@/types/database"
+import type { FeedPage } from "@/lib/queries/feed"
 
 interface FeedListProps {
-  initialShows: ShowWithSongs[]
-  initialHasMore: boolean
-  loadMore?: (offset: number) => Promise<{ shows: ShowWithSongs[]; hasMore: boolean }>
+  initial: FeedPage
+  loadMore: (offset: number) => Promise<FeedPage>
+  viewerId?: string
 }
 
-export function FeedList({
-  initialShows,
-  initialHasMore,
-  loadMore = loadMoreFeedShows,
-}: FeedListProps) {
-  const [shows, setShows] = useState(initialShows)
-  const [hasMore, setHasMore] = useState(initialHasMore)
+export function FeedList({ initial, loadMore, viewerId }: FeedListProps) {
+  const [shows, setShows] = useState(initial.shows)
+  const [companions, setCompanions] = useState(initial.companions)
+  const [hasMore, setHasMore] = useState(initial.hasMore)
   const [isPending, startTransition] = useTransition()
 
   function handleLoadMore() {
     startTransition(async () => {
-      const result = await loadMore(shows.length)
-      setShows((prev) => [...prev, ...result.shows])
-      setHasMore(result.hasMore)
+      const next = await loadMore(shows.length)
+      // A show logged while the page was open shifts the offset by one, so the
+      // next page can repeat the last entry. Drop anything already shown.
+      setShows((prev) => {
+        const seen = new Set(prev.map((s) => s.id))
+        return [...prev, ...next.shows.filter((s) => !seen.has(s.id))]
+      })
+      setCompanions((prev) => ({ ...prev, ...next.companions }))
+      setHasMore(next.hasMore)
     })
   }
 
   return (
-    <div className="flex flex-col gap-10 sm:gap-12">
+    <div className="flex flex-col gap-14 sm:gap-20">
       {shows.map((show) => (
-        <ShowCard key={show.id} show={show} />
+        <FeedEntry key={show.id} show={show} companions={companions[show.id]} viewerId={viewerId} />
       ))}
 
       {hasMore && (
-        <div className="flex justify-center pt-4">
+        <div className="flex justify-center">
           <Button variant="outline" onClick={handleLoadMore} disabled={isPending}>
-            {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Load more
+            {isPending && <Loader2 className="animate-spin" />}
+            {isPending ? "Loading…" : "Older logs"}
           </Button>
         </div>
       )}
