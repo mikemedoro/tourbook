@@ -1,0 +1,237 @@
+/*
+ * A printed ticket stub, drawn at a fixed size in board units (px here; the
+ * shoebox scales the whole board). Its measurements live in this file rather
+ * than as one-off utilities because they describe a physical object, not the
+ * app's type scale: change the stub here, in one place.
+ *
+ *   ┌────┬──────────────────────────────┬┄┬──────────┐
+ *   │ADM │ VENUE, CITY                  │┆│ 12  ▌▌▌▌ │
+ *   │ONE │ THU │ HEADLINER              │┆│ JUN ▌▌▌▌ │
+ *   │No. │ 12  │ with support from …    │┆│ 2025▌▌▌▌ │
+ *   └────┴──────────────────────────────┴┄┴──────────┘
+ */
+
+.ticket {
+  --ink: #23201b;
+  --rule: color-mix(in oklab, var(--ink) 70%, transparent);
+  position: relative;
+  display: flex;
+  width: 460px;
+  height: 186px;
+  padding: 10px;
+  color: var(--ink);
+  background-color: var(--paper);
+  /* The page's grain, blended into the card stock */
+  background-image: var(--grain);
+  background-blend-mode: overlay;
+  border-radius: 3px;
+  box-shadow:
+    0 1px 1px rgb(0 0 0 / 0.25),
+    0 6px 16px rgb(0 0 0 / 0.35);
+  font-family: var(--font-mono);
+  user-select: none;
+}
+
+/* Held: lifted off the pile */
+:global([data-dragging]) .ticket {
+  box-shadow:
+    0 2px 4px rgb(0 0 0 / 0.3),
+    0 24px 48px rgb(0 0 0 / 0.55);
+}
+
+/* An inner keyline, like the printed border on real stock */
+.frame {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--rule);
+}
+
+/* Upright text, read from the bottom */
+.vertical {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+}
+
+.strip {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  width: 30px;
+  padding: 8px 0;
+  border-right: 1px solid var(--rule);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.number {
+  font-size: 15px;
+  font-weight: 700;
+  font-stretch: 75%;
+  letter-spacing: 0;
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 8px 12px 10px;
+}
+
+.venue {
+  overflow: hidden;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  gap: 12px;
+  min-height: 0;
+  padding-top: 8px;
+}
+
+.date {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 58px;
+  padding-right: 10px;
+  border-right: 1px solid var(--rule);
+  font-stretch: 75%;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.weekday {
+  font-size: 8px;
+  letter-spacing: 0.08em;
+}
+
+.day {
+  font-size: 34px;
+  font-weight: 700;
+}
+
+.month {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.year {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.act {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.headliner {
+  display: -webkit-box;
+  overflow: hidden;
+  font-weight: 800;
+  font-stretch: 75%;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* Fewer characters, bigger type: the name fills the stub either way */
+.short {
+  font-size: 40px;
+}
+.medium {
+  font-size: 32px;
+}
+.long {
+  font-size: 25px;
+}
+.longest {
+  font-size: 19px;
+}
+
+.support {
+  overflow: hidden;
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.admit {
+  margin-top: auto;
+  font-size: 8px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* The tear line between the ticket and the stub you keep */
+.perforation {
+  width: 0;
+  margin: 0 2px;
+  border-left: 2px dotted var(--rule);
+}
+
+.stub {
+  display: flex;
+  gap: 6px;
+  width: 92px;
+  padding: 8px 8px 8px 10px;
+  border-left: 1px solid var(--rule);
+}
+
+.stubDate {
+  font-size: 15px;
+  font-weight: 700;
+  font-stretch: 75%;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.stubVenue {
+  overflow: hidden;
+  max-height: 150px;
+  font-size: 8px;
+  letter-spacing: 0.06em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+}
+
+.barcode {
+  display: flex;
+  flex: 1;
+  align-items: stretch;
+  gap: 3px;
+}
+
+.barcode svg {
+  flex: 1;
+  height: 100%;
+  fill: var(--ink);
+}
+
+.serial {
+  font-size: 6px;
+  letter-spacing: 0.06em;
+}
