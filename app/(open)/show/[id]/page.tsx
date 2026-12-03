@@ -290,21 +290,12 @@ export default async function ShowPage({ params }: Props) {
           />
 
           {/* The night as a ticket stub. It repeats the sheet above, so it's
-              hidden from screen readers; the owner gets a way into the box. */}
-          <figure className="flex flex-col gap-3">
-            <div aria-hidden="true">
-              <Suspense fallback={<TicketStub ticket={ticket} keepsake />}>
-                <TicketSection show={show} ticket={ticket} />
-              </Suspense>
-            </div>
-            {isOwner && (
-              <figcaption className="type-label">
-                <Link href="/shoebox" className="ink-link">
-                  See it in your shoebox
-                </Link>
-              </figcaption>
-            )}
-          </figure>
+              hidden from screen readers. */}
+          <div aria-hidden="true">
+            <Suspense fallback={<TicketStub ticket={ticket} keepsake />}>
+              <TicketSection show={show} ticket={ticket} />
+            </Suspense>
+          </div>
 
           {morePhotos.length > 0 && (
             <div className="grid grid-cols-3 gap-1.5 md:grid-cols-2">
