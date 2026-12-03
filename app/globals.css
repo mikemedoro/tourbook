@@ -217,7 +217,7 @@
   text-decoration-line: underline;
   text-decoration-color: var(--color-signal);
   text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
+  text-underline-offset: 6px;
   &:hover {
     text-decoration-color: var(--color-foreground);
   }
