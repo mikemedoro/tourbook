@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { memo, useCallback, useEffect, useRef, useState } from "react"
 import { LayoutGrid, Shuffle } from "lucide-react"
 
@@ -28,6 +29,8 @@ const DRAG_THRESHOLD = 4
  * without the hold the page couldn't scroll at all.
  */
 const HOLD_MS = 280
+/** Two clicks or taps on one stub within this long open it. */
+const DOUBLE_MS = 350
 /** Highest a stub can be dragged: tilted, its corners still clear the clip above the board. */
 const TOP_INSET = 16
 
@@ -201,21 +204,47 @@ export function ShoeboxBoard({ tickets }: { tickets: Ticket[] }) {
     })
   }, [])
 
-  // A drag ends on the stub, which is a link: swallow the click it would make
-  const onClick = useCallback((e: React.MouseEvent) => {
-    if (suppressClick.current) {
+  // Stubs are links, but here a click means "pick up", so one click does
+  // nothing and two open the show: a nudge mid-arrange never navigates away.
+  // Timed by hand rather than with dblclick, which phones don't send reliably.
+  // Enter on a focused stub and cmd/ctrl/shift-clicks still behave like links.
+  const router = useRouter()
+  const lastClick = useRef<{ href: string; at: number } | null>(null)
+  const onClick = useCallback(
+    (e: React.MouseEvent, href: string) => {
+      if (suppressClick.current) {
+        // The click a drag ends with
+        e.preventDefault()
+        suppressClick.current = false
+        return
+      }
+      if (e.detail === 0 || e.metaKey || e.ctrlKey || e.shiftKey) return
       e.preventDefault()
-      suppressClick.current = false
-    }
-  }, [])
+      const now = e.timeStamp
+      const last = lastClick.current
+      if (last && last.href === href && now - last.at < DOUBLE_MS) {
+        lastClick.current = null
+        router.push(href)
+      } else {
+        lastClick.current = { href, at: now }
+      }
+    },
+    [router],
+  )
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4 border-t-3 border-b border-t-foreground py-3">
-        <p className="type-label">
-          {tickets.length} {tickets.length === 1 ? "stub" : "stubs"}
-          <span className="hidden sm:inline"> · drag to move, click to open</span>
-        </p>
+        <div className="flex flex-col gap-1">
+          <p className="type-label">
+            {tickets.length} {tickets.length === 1 ? "stub" : "stubs"}
+          </p>
+          {/* How to use it, in the device's own words */}
+          <p className="text-sm text-muted-foreground">
+            <span className="hidden pointer-fine:inline">Drag to move. Double-click to open.</span>
+            <span className="hidden pointer-coarse:inline">Hold to move. Double-tap to open.</span>
+          </p>
+        </div>
         <div className="flex gap-2">
           <Button
             type="button"
@@ -291,7 +320,7 @@ type StubProps = {
   onPointerDown: (e: React.PointerEvent<HTMLElement>, index: number) => void
   onPointerMove: (e: React.PointerEvent<HTMLElement>) => void
   onPointerUp: (e: React.PointerEvent<HTMLElement>) => void
-  onClick: (e: React.MouseEvent) => void
+  onClick: (e: React.MouseEvent, href: string) => void
 }
 
 /** Memoised: a drop re-renders the one stub that moved, not the whole box. */
@@ -324,8 +353,9 @@ const Stub = memo(function Stub({
       <Link
         href={ticket.href}
         draggable={false}
-        onClick={onClick}
+        onClick={(e) => onClick(e, ticket.href)}
         aria-label={`${ticket.artist}, ${ticket.venue}, ${formatShowDateLong(ticket.date)}`}
+        title="Double-click to open"
         className="block cursor-grab rounded-sm transition-[filter] outline-none hover:brightness-105 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background active:cursor-grabbing"
       >
         <TicketStub ticket={ticket} />
