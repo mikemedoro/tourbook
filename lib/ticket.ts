@@ -3,7 +3,7 @@ import { parseShowDate } from "@/lib/format"
 
 /**
  * Ticket stubs for the shoebox: everything about a stub that's made up rather
- * than logged (its paper colour, barcode, where it landed in the box) comes
+ * than logged (its paper colour, how it tore, where it landed in the box) comes
  * from a random generator seeded with the show's id, so a stub looks the same
  * every time it's drawn, on the server and in the browser.
  */
@@ -24,11 +24,18 @@ export type Ticket = {
   month: string
   year: string
   paper: string
-  /** One SVG path of bars, stacked down a 1×100 box: the stub's barcode reads sideways. */
-  barcode: string
-  /** The number printed under the barcode. */
-  serial: string
+  /** clip-path for the torn edge where the stub was ripped off */
+  tear: string
 }
+
+/**
+ * The printed ticket is 460 × 186 px. The perforation sits at about x 353, and
+ * the tear wanders between TEAR_FROM and TEAR_TO, leaving a sliver of the
+ * stub's printing; ticket-stub.module.css draws to these numbers.
+ */
+const PAPER_H = 186
+const TEAR_FROM = 361
+const TEAR_TO = 376
 
 /** Pastel card stock, a little dusty so it sits on the dark page without glowing. */
 export const PAPERS = [
@@ -56,22 +63,26 @@ export function seededRandom(seed: string) {
   }
 }
 
-/** Bars 1–3 thick with gaps of 1–2, packed into a single path. */
-function barcodePath(rand: () => number) {
-  let y = 0
-  let d = ""
-  while (y < 96) {
-    const h = 1 + Math.floor(rand() * 3)
-    d += `M0 ${y}h1v${h}h-1z`
-    y += h + 1 + Math.floor(rand() * 2)
+/**
+ * The usher's tear, as a clip-path: straight on three sides, ragged down the
+ * right just past the perforation, where the stub was ripped away. A random
+ * walk, so the edge wanders like torn card rather than zigzagging evenly.
+ * Measured in px on the full-width stub (see ticket-stub.module.css).
+ */
+function tearPath(rand: () => number) {
+  const points = ["0 0"]
+  let x = TEAR_FROM + rand() * (TEAR_TO - TEAR_FROM)
+  for (let y = 0; y < PAPER_H; y += 2 + rand() * 5) {
+    points.push(`${x.toFixed(1)}px ${y.toFixed(1)}px`)
+    x = clamp(x + (rand() - 0.5) * 5, TEAR_FROM, TEAR_TO)
   }
-  return d
+  points.push(`${x.toFixed(1)}px ${PAPER_H}px`, `0 ${PAPER_H}px`)
+  return `polygon(${points.join(", ")})`
 }
 
 export function toTicket(entry: ArchiveEntry): Ticket {
   const rand = seededRandom(entry.id)
   const date = parseShowDate(entry.date)
-  const serial = Array.from({ length: 12 }, () => Math.floor(rand() * 10)).join("")
   return {
     id: entry.id,
     href: entry.href,
@@ -86,16 +97,15 @@ export function toTicket(entry: ArchiveEntry): Ticket {
     month: date.toLocaleDateString("en-US", { month: "short" }),
     year: String(date.getFullYear()),
     paper: PAPERS[Math.floor(rand() * PAPERS.length)],
-    barcode: barcodePath(rand),
-    serial: `${serial.slice(0, 2)} ${serial.slice(2, 8)} ${serial.slice(8)}`,
+    tear: tearPath(rand),
   }
 }
 
 /* --- The box ------------------------------------------------------------- */
 
-/** A stub's size in board units (the board is scaled to fit its container). */
-export const TICKET_W = 460
-export const TICKET_H = 186
+/** A torn stub's size in board units (the board is scaled to fit its container). */
+export const TICKET_W = 378
+export const TICKET_H = PAPER_H
 
 export type Placement = { x: number; y: number; r: number; z: number }
 

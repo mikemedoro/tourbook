@@ -4,17 +4,33 @@
  * than as one-off utilities because they describe a physical object, not the
  * app's type scale: change the stub here, in one place.
  *
- *   ┌────┬──────────────────────────────┬┄┬──────────┐
- *   │ADM │ VENUE, CITY                  │┆│ 12  ▌▌▌▌ │
- *   │ONE │ THU │ HEADLINER              │┆│ JUN ▌▌▌▌ │
- *   │No. │ 12  │ with support from …    │┆│ 2025▌▌▌▌ │
- *   └────┴──────────────────────────────┴┄┴──────────┘
+ *   ┌────┬──────────────────────────────┬┄┬─╮
+ *   │ADM │ VENUE, CITY                  │┆│1 ⟩   torn off here: the rest of
+ *   │ONE │ THU │ HEADLINER              │┆│J ⟨   the stub, with its barcode,
+ *   │No. │ 12  │ with support from …    │┆│2 ⟩   went with the usher
+ *   └────┴──────────────────────────────┴┄┴─╯
  */
 
+/* The torn stub's footprint, and its shadow. A drop-shadow filter rather
+   than box-shadow, so the shadow follows the torn edge. */
 .ticket {
+  position: relative;
+  width: 378px;
+  height: 186px;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.25)) drop-shadow(0 6px 10px rgb(0 0 0 / 0.3));
+  font-family: var(--font-mono);
+  user-select: none;
+}
+
+/* Held: lifted off the pile */
+:global([data-dragging]) .ticket {
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.3)) drop-shadow(0 20px 24px rgb(0 0 0 / 0.45));
+}
+
+/* The whole printed ticket, clipped to the tear (lib/ticket.ts tearPath) */
+.paper {
   --ink: #23201b;
   --rule: color-mix(in oklab, var(--ink) 70%, transparent);
-  position: relative;
   display: flex;
   width: 460px;
   height: 186px;
@@ -24,19 +40,7 @@
   /* The page's grain, blended into the card stock */
   background-image: var(--grain);
   background-blend-mode: overlay;
-  border-radius: 3px;
-  box-shadow:
-    0 1px 1px rgb(0 0 0 / 0.25),
-    0 6px 16px rgb(0 0 0 / 0.35);
-  font-family: var(--font-mono);
-  user-select: none;
-}
-
-/* Held: lifted off the pile */
-:global([data-dragging]) .ticket {
-  box-shadow:
-    0 2px 4px rgb(0 0 0 / 0.3),
-    0 24px 48px rgb(0 0 0 / 0.55);
+  border-radius: 3px 0 0 3px;
 }
 
 /* An inner keyline, like the printed border on real stock */
@@ -207,31 +211,4 @@
   font-stretch: 75%;
   line-height: 1;
   text-transform: uppercase;
-}
-
-.stubVenue {
-  overflow: hidden;
-  max-height: 150px;
-  font-size: 8px;
-  letter-spacing: 0.06em;
-  text-overflow: ellipsis;
-  text-transform: uppercase;
-}
-
-.barcode {
-  display: flex;
-  flex: 1;
-  align-items: stretch;
-  gap: 3px;
-}
-
-.barcode svg {
-  flex: 1;
-  height: 100%;
-  fill: var(--ink);
-}
-
-.serial {
-  font-size: 6px;
-  letter-spacing: 0.06em;
 }
