@@ -15,7 +15,7 @@ import {
 import { parseShowDate } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
-type View = "shows" | "artists" | "venues" | "cities" | "map"
+type View = "shows" | "artists" | "venues" | "cities"
 type Sort = "newest" | "oldest" | "rated"
 type Selection = { kind: IndexKind; key: string; label: string } | null
 
@@ -24,8 +24,9 @@ const VIEW_LABELS: Record<View, string> = {
   artists: "Artists",
   venues: "Venues",
   cities: "Cities",
-  map: "Map",
 }
+
+const VIEWS = Object.keys(VIEW_LABELS) as View[]
 
 const INDEX_FOR: Record<"artists" | "venues" | "cities", IndexKind> = {
   artists: "artist",
@@ -35,8 +36,6 @@ const INDEX_FOR: Record<"artists" | "venues" | "cities", IndexKind> = {
 
 interface ArchiveBrowserProps {
   entries: ArchiveEntry[]
-  /** Rendered as the Map view when the venue map is enabled. */
-  map?: React.ReactNode
 }
 
 /**
@@ -44,13 +43,12 @@ interface ArchiveBrowserProps {
  * heads set once, each year a full-width heading row, and indexes of artists,
  * venues and cities that each open back onto the shows behind them.
  */
-export function ArchiveBrowser({ entries, map }: ArchiveBrowserProps) {
+export function ArchiveBrowser({ entries }: ArchiveBrowserProps) {
   const [view, setView] = useState<View>("shows")
   const [sort, setSort] = useState<Sort>("newest")
   const [query, setQuery] = useState("")
   const [selection, setSelection] = useState<Selection>(null)
 
-  const views: View[] = ["shows", "artists", "venues", "cities", ...(map ? (["map"] as const) : [])]
 
   const filtered = useMemo(
     () =>
@@ -88,7 +86,7 @@ export function ArchiveBrowser({ entries, map }: ArchiveBrowserProps) {
         className="flex scroll-mt-24 flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:gap-x-6"
       >
         <div role="group" aria-label="View" className="flex shrink-0 gap-1.5 overflow-x-auto">
-          {views.map((v) => (
+          {VIEWS.map((v) => (
             <button
               key={v}
               type="button"
@@ -147,7 +145,6 @@ export function ArchiveBrowser({ entries, map }: ArchiveBrowserProps) {
       {(view === "artists" || view === "venues" || view === "cities") && (
         <IndexView entries={entries} kind={INDEX_FOR[view]} onOpen={openIndexRow} />
       )}
-      {view === "map" && map}
     </section>
   )
 }

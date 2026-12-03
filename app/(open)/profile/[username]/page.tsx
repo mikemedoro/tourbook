@@ -3,7 +3,6 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
 
-import { VenueMap } from "@/components/map/venue-map"
 import { ArchiveBrowser } from "@/components/profile/archive-browser"
 import { FriendsDialog } from "@/components/profile/friends-dialog"
 import { ProfileHeader } from "@/components/profile/profile-header"
@@ -20,8 +19,6 @@ import {
   getIsFollowing,
   getProfileByUsername,
 } from "@/lib/queries/profile"
-
-const SHOW_MAP = process.env.NEXT_PUBLIC_SHOW_MAP === "true"
 
 interface Props {
   params: Promise<{ username: string }>
@@ -113,23 +110,7 @@ async function ArchiveSection({ profileId, isOwner }: { profileId: string; isOwn
     )
   }
 
-  const map = SHOW_MAP ? (
-    <VenueMap
-      markers={rows
-        .filter((s) => s.venue_name && s.venue_city)
-        .map((s) => ({
-          id: s.id,
-          lat: s.venue_lat ?? 0,
-          lng: s.venue_lng ?? 0,
-          label: s.venue_name,
-          city: s.venue_city,
-          state: s.venue_state ?? null,
-          country: s.venue_country ?? null,
-        }))}
-    />
-  ) : undefined
-
-  return <ArchiveBrowser entries={entries} map={map} />
+  return <ArchiveBrowser entries={entries} />
 }
 
 /* ------------------------------------------------------------------------- */

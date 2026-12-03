@@ -15,8 +15,6 @@ export type ArchiveRow = Pick<
   | "venue_city"
   | "venue_state"
   | "venue_country"
-  | "venue_lat"
-  | "venue_lng"
   | "show_date"
   | "created_at"
   | "overall_rating"
@@ -60,7 +58,7 @@ export const getArchiveRows = cache(async (profileId: string, includePrivate: bo
   let query = supabase
     .from("shows")
     .select(
-      "id, short_id, artist_name, artist_mbid, other_acts, venue_name, venue_city, venue_state, venue_country, venue_lat, venue_lng, show_date, created_at, overall_rating, is_public",
+      "id, short_id, artist_name, artist_mbid, other_acts, venue_name, venue_city, venue_state, venue_country, show_date, created_at, overall_rating, is_public",
     )
     .eq("user_id", profileId)
     .order("show_date", { ascending: true })
