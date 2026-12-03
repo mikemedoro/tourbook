@@ -28,25 +28,29 @@ export function HeaderSearch({ viewerId }: { viewerId?: string }) {
   const [supabase] = useState(createClient)
   const inputRef = useRef<HTMLInputElement>(null)
   const [value, setValue] = useState("")
-  const [people, setPeople] = useState<PersonResult[]>([])
-  const [loading, setLoading] = useState(false)
+  // The last answer, with the query it answers. Null until the first one
+  // lands, which keeps the dropdown shut: it opens once, with people in it,
+  // rather than flashing an empty state and then growing as results arrive.
+  const [results, setResults] = useState<{ query: string; people: PersonResult[] } | null>(null)
   // Only the latest search may set results; a slow earlier one is dropped
   const latest = useRef(0)
 
   const query = cleanPeopleQuery(value)
+  // Searching from the first keystroke, so the spinner shows at once. While
+  // it does, the previous answer stays up rather than emptying the list.
+  const loading = Boolean(query) && results?.query !== query
+  const people = query ? (results?.people ?? []) : []
 
   useEffect(() => {
     const request = ++latest.current
     if (!query) return
     const timer = setTimeout(async () => {
-      setLoading(true)
       const found = await searchPeople(supabase, query, {
         excludeId: viewerId,
         limit: DROPDOWN_LIMIT,
       })
       if (request !== latest.current) return
-      setPeople(found)
-      setLoading(false)
+      setResults({ query, people: found })
     }, DEBOUNCE_MS)
     return () => clearTimeout(timer)
   }, [query, supabase, viewerId])
@@ -65,7 +69,7 @@ export function HeaderSearch({ viewerId }: { viewerId?: string }) {
 
   function go(href: string) {
     setValue("")
-    setPeople([])
+    setResults(null)
     inputRef.current?.blur()
     router.push(href)
   }
@@ -80,10 +84,7 @@ export function HeaderSearch({ viewerId }: { viewerId?: string }) {
       value={value}
       onValueChange={(next) => {
         setValue(next)
-        if (!cleanPeopleQuery(next)) {
-          setPeople([])
-          setLoading(false)
-        }
+        if (!cleanPeopleQuery(next)) setResults(null)
       }}
       itemToStringValue={(option: Option) =>
         option.kind === "person"
@@ -121,7 +122,7 @@ export function HeaderSearch({ viewerId }: { viewerId?: string }) {
         )}
       </div>
 
-      <Autocomplete.Portal hidden={!query}>
+      <Autocomplete.Portal hidden={!query || !results}>
         <Autocomplete.Positioner className="z-50 outline-none" sideOffset={6} align="end">
           <Autocomplete.Popup className="w-80 max-w-(--available-width) border border-rule bg-popover text-popover-foreground shadow-lg">
             <Autocomplete.List className="max-h-(--available-height) overflow-y-auto overscroll-contain py-1">
