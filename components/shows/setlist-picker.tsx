@@ -26,12 +26,25 @@ function isoDate(eventDate: string) {
 const YEAR = /^\d{4}$/
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 
+class SetlistsError extends Error {
+  constructor(readonly status: number) {
+    super(`setlists ${status}`)
+  }
+}
+
+function failure(err: unknown): "busy" | "down" {
+  if (err instanceof SetlistsError && err.status === 429) return "busy"
+  console.error(err)
+  return "down"
+}
+
 type Results = {
   key: string
   setlists: SetlistFmSetlist[]
   hasMore: boolean
   page: number
-  failed?: boolean
+  /** "busy": setlist.fm's rate limit; "down": anything else */
+  failed?: "busy" | "down"
 }
 
 /**
@@ -72,7 +85,7 @@ export function SetlistPicker({ mbid, showDate, onSelect }: SetlistPickerProps) 
     // Ask for the form's night by date too, so it's found even deep in a busy year
     if (pageNum === 1 && pinDate) params.set("date", pinDate)
     const res = await fetch(`/api/setlistfm/artist/${mbid}/setlists?${params}`)
-    if (!res.ok) throw new Error(`setlists ${res.status}`)
+    if (!res.ok) throw new SetlistsError(res.status)
     return (await res.json()) as { setlist: SetlistFmSetlist[]; hasMore: boolean }
   }
 
@@ -85,9 +98,8 @@ export function SetlistPicker({ mbid, showDate, onSelect }: SetlistPickerProps) 
           setResults({ key: searchKey, setlists: data.setlist, hasMore: data.hasMore, page: 1 })
       })
       .catch((err) => {
-        console.error(err)
-        if (current)
-          setResults({ key: searchKey, setlists: [], hasMore: false, page: 1, failed: true })
+        const failed = failure(err)
+        if (current) setResults({ key: searchKey, setlists: [], hasMore: false, page: 1, failed })
       })
     return () => {
       current = false
@@ -97,7 +109,7 @@ export function SetlistPicker({ mbid, showDate, onSelect }: SetlistPickerProps) 
 
   const loading = results?.key !== searchKey
   const setlists = results?.setlists ?? []
-  const failed = !loading && !!results?.failed
+  const failed = loading ? undefined : results?.failed
 
   async function loadMore() {
     if (!results) return
@@ -117,8 +129,11 @@ export function SetlistPicker({ mbid, showDate, onSelect }: SetlistPickerProps) 
         }
       })
     } catch (err) {
-      console.error(err)
-      toast.error("Couldn’t load more setlists. Try again?")
+      toast.error(
+        failure(err) === "busy"
+          ? "Setlist.fm needs a breather. Try again in a sec."
+          : "Couldn’t load more setlists. Try again?",
+      )
     } finally {
       setLoadingMore(false)
     }
@@ -131,7 +146,11 @@ export function SetlistPicker({ mbid, showDate, onSelect }: SetlistPickerProps) 
   function handleTextChange(val: string) {
     setTextInput(val)
     if (textDebounce.current) clearTimeout(textDebounce.current)
-    textDebounce.current = setTimeout(() => setQ(val.trim()), 400)
+    // setlist.fm matches whole names only ("philadel" finds nothing), so wait
+    // for a pause in typing, and skip fragments too short to be a name
+    const next = val.trim()
+    if (next !== "" && next.length < 3) return
+    textDebounce.current = setTimeout(() => setQ(next), 800)
   }
 
   function clearText() {
@@ -171,10 +190,17 @@ export function SetlistPicker({ mbid, showDate, onSelect }: SetlistPickerProps) 
         />
         <div className="relative flex-1">
           <Input
-            placeholder="Venue or city…"
+            placeholder="Venue or city name…"
             aria-label="Search by venue or city"
             value={textInput}
             onChange={(e) => handleTextChange(e.target.value)}
+            onKeyDown={(e) => {
+              // Enter searches now, and mustn't submit the log form
+              if (e.key !== "Enter") return
+              e.preventDefault()
+              if (textDebounce.current) clearTimeout(textDebounce.current)
+              setQ(textInput.trim())
+            }}
             className="pr-8"
           />
           {textInput && (
@@ -199,7 +225,7 @@ export function SetlistPicker({ mbid, showDate, onSelect }: SetlistPickerProps) 
 
       {failed && (
         <p className="text-sm text-muted-foreground">
-          Couldn’t reach setlist.fm.{" "}
+          {failed === "busy" ? "Setlist.fm needs a breather." : "Couldn’t reach setlist.fm."}{" "}
           <button type="button" onClick={() => setAttempt((n) => n + 1)} className="ink-link">
             Try again
           </button>
