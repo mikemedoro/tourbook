@@ -21,14 +21,22 @@ function headlinerSize(name: string) {
  * presentational, and drawn at a fixed size: whatever holds it decides how big
  * it appears.
  */
-export function TicketStub({ ticket, className }: { ticket: Ticket; className?: string }) {
+export function TicketStub({
+  ticket,
+  keepsake = false,
+  className,
+}: {
+  ticket: Ticket
+  /** Smaller and set down crooked, for a show page's side column */
+  keepsake?: boolean
+  className?: string
+}) {
   const place = [ticket.venue, ticket.city].filter(Boolean).join(", ")
-  const no = String(ticket.no).padStart(3, "0")
 
   return (
     // The shadow is on the outer box and the tear on the inner one: a clip-path
     // would cut a box-shadow off, but a drop-shadow filter above it follows the tear
-    <div className={cn(styles.ticket, className)}>
+    <div className={cn(styles.ticket, keepsake && styles.keepsake, className)}>
       <div
         className={styles.paper}
         style={{ "--paper": ticket.paper, clipPath: ticket.tear } as React.CSSProperties}
@@ -36,7 +44,11 @@ export function TicketStub({ ticket, className }: { ticket: Ticket; className?: 
         <div className={styles.frame}>
           <div className={styles.strip} aria-hidden="true">
             <span className={styles.vertical}>Admit one</span>
-            <span className={cn(styles.vertical, styles.number)}>No. {no}</span>
+            {ticket.no !== null && (
+              <span className={cn(styles.vertical, styles.number)}>
+                No. {String(ticket.no).padStart(3, "0")}
+              </span>
+            )}
           </div>
 
           <div className={styles.main}>

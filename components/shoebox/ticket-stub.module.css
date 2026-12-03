@@ -212,3 +212,10 @@
   line-height: 1;
   text-transform: uppercase;
 }
+
+/* On a show page: shrunk to the page's 20rem side column (320 of 378 px) and
+   set down a little crooked, like it was tucked into the logbook */
+.keepsake {
+  zoom: 0.8466;
+  rotate: -1.5deg;
+}

@@ -11,8 +11,8 @@ import { parseShowDate } from "@/lib/format"
 export type Ticket = {
   id: string
   href: string
-  /** Lifetime show number: No. 001 is the first show. */
-  no: number
+  /** Lifetime show number: No. 001 is the first show. Null while it's unknown. */
+  no: number | null
   /** yyyy-MM-dd */
   date: string
   artist: string
@@ -80,7 +80,13 @@ function tearPath(rand: () => number) {
   return `polygon(${points.join(", ")})`
 }
 
-export function toTicket(entry: ArchiveEntry): Ticket {
+/** What a stub prints: an archive entry, or the same fields from a single show. */
+export type TicketSource = Pick<
+  ArchiveEntry,
+  "id" | "href" | "date" | "artist" | "otherActs" | "venue" | "cityName"
+> & { no: number | null }
+
+export function toTicket(entry: TicketSource): Ticket {
   const rand = seededRandom(entry.id)
   const date = parseShowDate(entry.date)
   return {

@@ -4,6 +4,7 @@ import { notFound, permanentRedirect } from "next/navigation"
 import { Suspense } from "react"
 import { formatDistanceToNowStrict } from "date-fns"
 
+import { TicketStub } from "@/components/shoebox/ticket-stub"
 import { SetlistProgramme } from "@/components/shows/setlist-programme"
 import { ShowPhoto } from "@/components/shows/show-photo"
 import { ShowVerdict } from "@/components/shows/show-verdict"
@@ -11,10 +12,12 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { buttonVariants } from "@/components/ui/button"
 import { Frame, FrameBar, FrameFacts, Serial } from "@/components/ui/frame"
 import { ListHead } from "@/components/ui/list-head"
+import { cleanArtistName } from "@/lib/artist-tally"
 import { formatPlace, formatShowDateLong, personName } from "@/lib/format"
 import { getAlsoThere, getShow, getShowNumber } from "@/lib/queries/show"
 import { getViewer } from "@/lib/queries/viewer"
 import { showHref } from "@/lib/show-url"
+import { toTicket, type Ticket } from "@/lib/ticket"
 import { cn, getInitials, userAvatarColor } from "@/lib/utils"
 import type { ShowWithSongs } from "@/types/database"
 
@@ -45,6 +48,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 async function SerialSection({ show }: { show: ShowWithSongs }) {
   const number = await getShowNumber(show.user_id, show.show_date, show.created_at)
   return number !== null ? <Serial n={number.n} total={number.total} /> : null
+}
+
+/** The stub, once its show number is in. Until then it's drawn without one. */
+async function TicketSection({ show, ticket }: { show: ShowWithSongs; ticket: Ticket }) {
+  const number = await getShowNumber(show.user_id, show.show_date, show.created_at)
+  return <TicketStub ticket={{ ...ticket, no: number?.n ?? null }} keepsake />
 }
 
 async function AlsoThereSection({
@@ -112,6 +121,17 @@ export default async function ShowPage({ params }: Props) {
   const shortDate = formatShowDateLong(show.show_date)
   const songCount = show.setlist_songs.length
   const highlightCount = show.setlist_songs.filter((s) => s.is_highlighted).length
+  // Same id, same stub: the paper and the tear match this show's one in the shoebox
+  const ticket = toTicket({
+    id: show.id,
+    href,
+    no: null,
+    date: show.show_date,
+    artist: cleanArtistName(show.artist_name),
+    otherActs: show.other_acts?.trim() || null,
+    venue: show.venue_name.trim(),
+    cityName: show.venue_city?.trim() ?? "",
+  })
   const stickyAside = hasSetlist && songCount > 12 && morePhotos.length === 0
 
   const facts = [
@@ -268,6 +288,23 @@ export default async function ShowPage({ params }: Props) {
             isOwner={isOwner}
             ownerName={author ? personName(author) : "The owner"}
           />
+
+          {/* The night as a ticket stub. It repeats the sheet above, so it's
+              hidden from screen readers; the owner gets a way into the box. */}
+          <figure className="flex flex-col gap-3">
+            <div aria-hidden="true">
+              <Suspense fallback={<TicketStub ticket={ticket} keepsake />}>
+                <TicketSection show={show} ticket={ticket} />
+              </Suspense>
+            </div>
+            {isOwner && (
+              <figcaption className="type-label">
+                <Link href="/shoebox" className="ink-link">
+                  See it in your shoebox
+                </Link>
+              </figcaption>
+            )}
+          </figure>
 
           {morePhotos.length > 0 && (
             <div className="grid grid-cols-3 gap-1.5 md:grid-cols-2">
