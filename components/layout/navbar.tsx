@@ -149,6 +149,10 @@ export function Navbar({ viewer }: { viewer: Viewer }) {
               </DropdownMenuItem>
             )}
             <DropdownMenuSeparator />
+            {/* The tab bar has no room for it, and the header nav is hidden on phones */}
+            <DropdownMenuItem render={<Link href="/shoebox" />} className="sm:hidden">
+              Shoebox
+            </DropdownMenuItem>
             <DropdownMenuItem render={<Link href="/settings" />}>Settings</DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleSignOut}>Sign out</DropdownMenuItem>
