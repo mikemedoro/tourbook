@@ -17,6 +17,7 @@ export function primaryNav(username: string | null): NavItem[] {
       href: username ? `/profile/${username}` : "/onboarding",
       label: "My shows",
     },
+    { href: "/shoebox", label: "Shoebox" },
   ]
 }
 

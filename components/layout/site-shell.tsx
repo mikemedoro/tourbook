@@ -20,7 +20,9 @@ export function SiteShell({
   children: React.ReactNode
 }) {
   return (
-    <div className="flex min-h-screen flex-col">
+    // Clip sideways overflow, so a full-bleed section (the shoebox) can't add a
+    // horizontal scrollbar; clip, unlike hidden, leaves the sticky header working
+    <div className="flex min-h-screen flex-col overflow-x-clip">
       {viewer ? <Navbar viewer={viewer} /> : <PublicHeader />}
       <main
         className={cn(

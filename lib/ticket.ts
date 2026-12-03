@@ -90,3 +90,109 @@ export function toTicket(entry: ArchiveEntry): Ticket {
     serial: `${serial.slice(0, 2)} ${serial.slice(2, 8)} ${serial.slice(8)}`,
   }
 }
+
+/* --- The box ------------------------------------------------------------- */
+
+/** A stub's size in board units (the board is scaled to fit its container). */
+export const TICKET_W = 460
+export const TICKET_H = 186
+
+export type Placement = { x: number; y: number; r: number; z: number }
+
+export type Layout = { placements: Placement[]; height: number }
+
+const ROW_STEP = 118
+const TIDY_GAP = 24
+const PAD = 40
+/** Widest gap between scatter columns: a stub plus a little, so neighbours still touch. */
+const COL_STEP = TICKET_W + 60
+/** The board runs to the window's edges; dealt stubs keep this far in from them. */
+const EDGE = 24
+
+/**
+ * Board width in units. Wide screens get a board as wide as the screen, at
+ * full size; narrower ones a fixed board scaled down to fit: one column on
+ * phones, so stubs stay readable.
+ */
+export function boardWidth(containerWidth: number) {
+  if (containerWidth < 640) return 560
+  return Math.max(1000, containerWidth)
+}
+
+/**
+ * Loose columns: about one per 280 units past the first stub, but fewer when
+ * there are only a few stubs and height to spare, so a small box spreads down
+ * the window instead of lining up along the top.
+ */
+function scatterCols(width: number, count: number, minHeight: number) {
+  const most = Math.max(1, Math.round((width - TICKET_W) / 280) + 1)
+  const rowsThatFit = Math.max(
+    1,
+    Math.floor((minHeight - TICKET_H - PAD * 2) / (TICKET_H * 0.85)) + 1,
+  )
+  return clamp(Math.ceil(count / rowsThatFit), 1, most)
+}
+
+/**
+ * Tossed in: a jittered grid, so stubs overlap like a pile but none is lost
+ * under the others, with the cells dealt out in shuffled order and the oldest
+ * show at the bottom. `salt` gives a fresh toss for Shuffle. The pile spreads
+ * down to fill `minHeight`, so it reaches the bottom of the window.
+ */
+export function scatter(tickets: Ticket[], width: number, salt = "", minHeight = 0): Layout {
+  const cols = scatterCols(width, tickets.length, minHeight)
+  const rows = Math.ceil(tickets.length / cols)
+  // Rows stretch to fill the window's height (never closer than ROW_STEP). The
+  // column count above already keeps them from spreading so far they stop
+  // overlapping by much.
+  const room = minHeight - TICKET_H - PAD * 2
+  const step = rows > 1 ? Math.max(ROW_STEP, room / (rows - 1)) : ROW_STEP
+  // A single row sits in the middle of the space rather than along the top
+  const top = rows === 1 ? PAD + Math.max(0, room) / 2 : PAD
+  const height = Math.max(minHeight, Math.max(rows - 1, 0) * step + TICKET_H + PAD * 2)
+  const rand = seededRandom(`box:${salt}:${tickets.length}:${cols}`)
+  const cells = tickets.map((_, i) => i)
+  for (let i = cells.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1))
+    ;[cells[i], cells[j]] = [cells[j], cells[i]]
+  }
+  const span = width - TICKET_W - EDGE * 2
+  const placements = tickets.map((t, i) => {
+    const r = seededRandom(`${t.id}:${salt}`)
+    const cell = cells[i]
+    const col = cell % cols
+    const row = Math.floor(cell / cols)
+    // Columns sit at most COL_STEP apart, centred, so a few don't drift to the far edges
+    const used = Math.min(span, (cols - 1) * COL_STEP)
+    const baseX = (span - used) / 2 + (cols === 1 ? 0 : (col * used) / (cols - 1))
+    return {
+      x: EDGE + clamp(baseX + (r() - 0.5) * 80, 0, span),
+      y: clamp(top + row * step + (r() - 0.5) * 50, 0, height - TICKET_H),
+      r: (r() - 0.5) * 20,
+      z: i + 1,
+    }
+  })
+  return { placements, height }
+}
+
+/** Squared away: in date order, straight, side by side where they fit. */
+export function tidy(tickets: Ticket[], width: number, minHeight = 0): Layout {
+  const cols = Math.max(1, Math.floor((width - EDGE * 2 + TIDY_GAP) / (TICKET_W + TIDY_GAP)))
+  const rows = Math.ceil(tickets.length / cols)
+  const used = cols * TICKET_W + (cols - 1) * TIDY_GAP
+  const left = (width - used) / 2
+  const placements = tickets.map((_, i) => ({
+    x: left + (i % cols) * (TICKET_W + TIDY_GAP),
+    y: PAD + Math.floor(i / cols) * (TICKET_H + TIDY_GAP),
+    r: 0,
+    z: i + 1,
+  }))
+  return {
+    placements,
+    height: Math.max(minHeight, rows * (TICKET_H + TIDY_GAP) - TIDY_GAP + PAD * 2),
+  }
+}
+
+export function clamp(n: number, min: number, max: number) {
+  return Math.min(Math.max(n, min), max)
+}
