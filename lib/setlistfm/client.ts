@@ -79,6 +79,8 @@ export async function searchSetlists(params: {
   cityName?: string
   year?: number
   venueName?: string
+  /** dd-MM-yyyy, as setlist.fm writes it */
+  date?: string
   page?: number
 }) {
   const query = new URLSearchParams()
@@ -87,6 +89,7 @@ export async function searchSetlists(params: {
   if (params.cityName) query.set("cityName", params.cityName)
   if (params.year) query.set("year", String(params.year))
   if (params.venueName) query.set("venueName", params.venueName)
+  if (params.date) query.set("date", params.date)
   query.set("p", String(params.page ?? 1))
 
   const res = await fetch(`${BASE_URL}/search/setlists?${query}`, {
