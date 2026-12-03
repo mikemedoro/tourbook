@@ -43,7 +43,10 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# local ai files
+# local ai files (the project's Claude settings, hooks and agents are shared)
 .agents/
-.claude/
+.claude/*
+!.claude/settings.json
+!.claude/hooks/
+!.claude/agents/
 skills-lock.json
