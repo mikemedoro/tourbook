@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 
-import { getArtistSetlists, searchSetlists } from "@/lib/setlistfm/client"
+import { getArtistSetlists, searchSetlists, SetlistFmRateLimitError } from "@/lib/setlistfm/client"
 import type { SetlistFmSetlist } from "@/types/setlistfm"
 
 /**
@@ -48,6 +48,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ mbid
       hasMore: data.setlist.length === 20,
     })
   } catch (err) {
+    if (err instanceof SetlistFmRateLimitError) {
+      return NextResponse.json({ error: "Setlist.fm is busy" }, { status: 429 })
+    }
     console.error(err)
     return NextResponse.json({ error: "Failed to fetch setlists" }, { status: 502 })
   }

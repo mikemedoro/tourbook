@@ -6,6 +6,48 @@ import type {
 
 const BASE_URL = "https://api.setlist.fm/rest/1.0"
 
+/** setlist.fm said slow down, and kept saying it through the retries. */
+export class SetlistFmRateLimitError extends Error {
+  constructor() {
+    super("Setlist.fm rate limit")
+  }
+}
+
+const RETRY_DELAYS = [700, 1500]
+
+// setlist.fm allows about two requests a second per key, and a burst past it
+// gets throttled for a while after. Calls leave this server at most one per
+// GAP_MS, so a quick run of searches queues briefly instead of tripping it.
+// In memory, so per server instance: fine at beta traffic.
+const GAP_MS = 550
+let nextSlot = 0
+
+async function takeSlot() {
+  const now = Date.now()
+  const slot = Math.max(now, nextSlot)
+  nextSlot = slot + GAP_MS
+  if (slot > now) await new Promise((resolve) => setTimeout(resolve, slot - now))
+}
+
+/**
+ * fetch, spaced out (see takeSlot) and retried when setlist.fm still answers
+ * 429. Throws SetlistFmRateLimitError once the retries run out.
+ */
+async function setlistFmFetch(
+  url: string,
+  init: RequestInit & { next?: { revalidate: number } },
+): Promise<Response> {
+  for (let attempt = 0; ; attempt++) {
+    await takeSlot()
+    const res = await fetch(url, init)
+    if (res.status !== 429) return res
+    if (attempt >= RETRY_DELAYS.length) throw new SetlistFmRateLimitError()
+    const retryAfter = Number(res.headers.get("retry-after"))
+    const wait = retryAfter > 0 ? retryAfter * 1000 : RETRY_DELAYS[attempt]
+    await new Promise((resolve) => setTimeout(resolve, Math.min(wait, 3000)))
+  }
+}
+
 function headers() {
   return {
     "x-api-key": process.env.SETLISTFM_API_KEY!,
@@ -15,7 +57,7 @@ function headers() {
 
 export async function searchArtists(query: string, page = 1) {
   const params = new URLSearchParams({ artistName: query, p: String(page) })
-  const res = await fetch(`${BASE_URL}/search/artists?${params}`, {
+  const res = await setlistFmFetch(`${BASE_URL}/search/artists?${params}`, {
     headers: headers(),
     next: { revalidate: 3600 },
   })
@@ -30,7 +72,7 @@ export async function searchArtists(query: string, page = 1) {
 
 export async function getArtistSetlists(mbid: string, page = 1) {
   const params = new URLSearchParams({ p: String(page) })
-  const res = await fetch(`${BASE_URL}/artist/${mbid}/setlists?${params}`, {
+  const res = await setlistFmFetch(`${BASE_URL}/artist/${mbid}/setlists?${params}`, {
     headers: headers(),
     next: { revalidate: 3600 },
   })
@@ -44,7 +86,7 @@ export async function getArtistSetlists(mbid: string, page = 1) {
 }
 
 export async function getSetlist(setlistId: string) {
-  const res = await fetch(`${BASE_URL}/setlist/${setlistId}`, {
+  const res = await setlistFmFetch(`${BASE_URL}/setlist/${setlistId}`, {
     headers: headers(),
     next: { revalidate: 86400 },
   })
@@ -60,7 +102,7 @@ export async function getSetlist(setlistId: string) {
 export async function getVenueSetlists(venueId: string, date: string) {
   // date is in DD-MM-YYYY format (matches setlist.eventDate)
   const params = new URLSearchParams({ venueId, date, p: "1" })
-  const res = await fetch(`${BASE_URL}/search/setlists?${params}`, {
+  const res = await setlistFmFetch(`${BASE_URL}/search/setlists?${params}`, {
     headers: headers(),
     next: { revalidate: 3600 },
   })
@@ -92,7 +134,7 @@ export async function searchSetlists(params: {
   if (params.date) query.set("date", params.date)
   query.set("p", String(params.page ?? 1))
 
-  const res = await fetch(`${BASE_URL}/search/setlists?${query}`, {
+  const res = await setlistFmFetch(`${BASE_URL}/search/setlists?${query}`, {
     headers: headers(),
     next: { revalidate: 3600 },
   })
