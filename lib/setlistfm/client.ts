@@ -85,10 +85,14 @@ export async function getArtistSetlists(mbid: string, page = 1) {
   return res.json() as Promise<SetlistFmSetlistSearchResponse>
 }
 
-export async function getSetlist(setlistId: string) {
+/**
+ * One setlist. Cached for a day, since most are settled by then; `fresh`
+ * skips the cache, for refreshing a setlist people are still filling in.
+ */
+export async function getSetlist(setlistId: string, { fresh = false } = {}) {
   const res = await setlistFmFetch(`${BASE_URL}/setlist/${setlistId}`, {
     headers: headers(),
-    next: { revalidate: 86400 },
+    ...(fresh ? { cache: "no-store" as const } : { next: { revalidate: 86400 } }),
   })
 
   if (!res.ok) {

@@ -2,7 +2,7 @@
 
 import Image from "next/image"
 import { useRouter } from "next/navigation"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Loader2, RefreshCw, Trash2, X } from "lucide-react"
 import { useForm } from "react-hook-form"
@@ -33,9 +33,11 @@ import { cityLabel } from "@/lib/archive"
 import { cleanArtistName } from "@/lib/artist-tally"
 import { todayShowDate } from "@/lib/format"
 import { showPhotoUrl } from "@/lib/photos"
+import { flattenSetlist, songKey } from "@/lib/setlistfm/songs"
 import { showHref } from "@/lib/show-url"
 import { createClient } from "@/lib/supabase/client"
 import type { ShowPhoto, ShowWithRelations } from "@/types/database"
+import type { SetlistFmSetlist } from "@/types/setlistfm"
 
 const schema = z.object({
   show_date: z
@@ -49,6 +51,20 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>
 
+/** A song in the form: a saved row (keyed by its id), or one fresh from setlist.fm. */
+type EditSong = { key: string; name: string; isEncore: boolean }
+
+/**
+ * A setlist change waiting for Save: refreshed from setlist.fm or removed.
+ * `before` is what was saved, so Undo can put it back.
+ */
+type SetlistChange = {
+  kind: "refreshed" | "removed"
+  from: number
+  to: number
+  before: { songs: EditSong[]; highlighted: Set<string> }
+}
+
 interface EditShowFormProps {
   show: ShowWithRelations
   username: string
@@ -58,9 +74,25 @@ export function EditShowForm({ show, username }: EditShowFormProps) {
   const router = useRouter()
   const supabase = createClient()
 
-  const [highlighted, setHighlighted] = useState<Set<string>>(
-    new Set(show.setlist_songs.filter((s) => s.is_highlighted).map((s) => s.id)),
+  const savedSongs = [...show.setlist_songs].sort((a, b) => a.position - b.position)
+  const [songs, setSongs] = useState<EditSong[]>(() =>
+    savedSongs.map((s) => ({ key: s.id, name: s.song_name, isEncore: s.is_encore })),
   )
+  const [highlighted, setHighlighted] = useState<Set<string>>(
+    () => new Set(savedSongs.filter((s) => s.is_highlighted).map((s) => s.id)),
+  )
+  const [setlistChange, setSetlistChange] = useState<SetlistChange | null>(null)
+  const [refreshing, setRefreshing] = useState(false)
+  // The rows in the database right now. Kept apart from the props so a save
+  // that fails after the songs were swapped doesn't swap them a second time.
+  const [saved, setSaved] = useState(() =>
+    show.setlist_songs.map((s) => ({ id: s.id, isHighlighted: s.is_highlighted })),
+  )
+  // The setlist buttons come and go, so focus is moved on by hand when one does
+  const removeButton = useRef<HTMLButtonElement>(null)
+  const refreshButton = useRef<HTMLButtonElement>(null)
+  const undoButton = useRef<HTMLButtonElement>(null)
+  const focusAfterChange = useRef<"undo" | "actions" | null>(null)
   const [existingPhotos, setExistingPhotos] = useState<ShowPhoto[]>(show.show_photos)
   const [newPhotoFiles, setNewPhotoFiles] = useState<File[]>([])
   const [overallRating, setOverallRating] = useState(show.overall_rating ?? 0)
@@ -107,6 +139,148 @@ export function EditShowForm({ show, username }: EditShowFormProps) {
       else next.add(songId)
       return next
     })
+  }
+
+  /**
+   * Pull the setlist again, skipping the cache: setlist.fm is filled in by
+   * fans, and a setlist that was half done on the night is often finished
+   * later. Shown in the form for review; nothing is saved until Save.
+   */
+  async function refreshSetlist() {
+    if (!show.setlist_id) return
+    setRefreshing(true)
+    try {
+      const res = await fetch(`/api/setlistfm/setlist/${show.setlist_id}?fresh=1`)
+      if (res.status === 429) {
+        toast.error("Setlist.fm needs a breather. Try again in a moment.")
+        return
+      }
+      if (res.status === 404) {
+        toast.error("Setlist.fm doesn’t have this setlist anymore.")
+        return
+      }
+      if (!res.ok) throw new Error(`Setlist refresh failed: ${res.status}`)
+
+      const fresh = flattenSetlist((await res.json()) as SetlistFmSetlist)
+      if (fresh.length === 0) {
+        toast("Setlist.fm doesn’t list any songs for this show yet.")
+        return
+      }
+      const unchanged =
+        fresh.length === songs.length &&
+        fresh.every(
+          (s, i) => songKey(s.name) === songKey(songs[i].name) && s.isEncore === songs[i].isEncore,
+        )
+      if (unchanged) {
+        toast(`Already up to date: setlist.fm has the same ${fresh.length} songs.`)
+        return
+      }
+
+      // Highlights follow songs by name. After a Remove the form has none to
+      // follow, so they come from what was saved.
+      const before = setlistChange?.before ?? { songs, highlighted }
+      const from = songs.length > 0 ? { songs, highlighted } : before
+      const keep = new Set(
+        from.songs.filter((s) => from.highlighted.has(s.key)).map((s) => songKey(s.name)),
+      )
+      const next = fresh.map((s, i) => ({ key: `fresh-${i}`, name: s.name, isEncore: s.isEncore }))
+
+      setSetlistChange({ kind: "refreshed", from: songs.length, to: next.length, before })
+      setSongs(next)
+      setHighlighted(new Set(next.filter((s) => keep.has(songKey(s.name))).map((s) => s.key)))
+    } catch (err) {
+      console.error(err)
+      toast.error("Couldn’t reach setlist.fm. Try again.")
+    } finally {
+      setRefreshing(false)
+    }
+  }
+
+  useEffect(() => {
+    const target = focusAfterChange.current
+    focusAfterChange.current = null
+    if (target === "undo") undoButton.current?.focus()
+    if (target === "actions") (removeButton.current ?? refreshButton.current)?.focus()
+  }, [setlistChange])
+
+  /** Clear the songs, saved with Save. The setlist.fm link stays, so Refresh can bring them back. */
+  function removeSetlist() {
+    focusAfterChange.current = "undo"
+    setSetlistChange({
+      kind: "removed",
+      from: songs.length,
+      to: 0,
+      before: setlistChange?.before ?? { songs, highlighted },
+    })
+    setSongs([])
+    setHighlighted(new Set())
+  }
+
+  function undoSetlistChange() {
+    if (!setlistChange) return
+    focusAfterChange.current = "actions"
+    setSongs(setlistChange.before.songs)
+    setHighlighted(setlistChange.before.highlighted)
+    setSetlistChange(null)
+  }
+
+  /**
+   * Swap the saved songs for the form's. The new rows go in before the old
+   * ones come out, so a failure part way leaves the old setlist in place
+   * rather than none.
+   */
+  async function replaceSongs() {
+    let newIds: string[] = []
+    if (songs.length > 0) {
+      const { data, error } = await supabase
+        .from("setlist_songs")
+        .insert(
+          songs.map((s, i) => ({
+            show_id: show.id,
+            song_name: s.name,
+            position: i + 1,
+            is_encore: s.isEncore,
+            is_highlighted: highlighted.has(s.key),
+          })),
+        )
+        .select("id")
+      if (error) throw new Error(error.message)
+      newIds = data.map((row) => row.id)
+    }
+    const oldIds = saved.map((s) => s.id)
+    if (oldIds.length > 0) {
+      const { error } = await supabase.from("setlist_songs").delete().in("id", oldIds)
+      if (error) {
+        if (newIds.length > 0) await supabase.from("setlist_songs").delete().in("id", newIds)
+        throw new Error(error.message)
+      }
+    }
+    // The swap is done: the form's songs are now the saved ones
+    setSaved(songs.map((s, i) => ({ id: newIds[i], isHighlighted: highlighted.has(s.key) })))
+    setSongs(songs.map((s, i) => ({ ...s, key: newIds[i] })))
+    setHighlighted(new Set(songs.flatMap((s, i) => (highlighted.has(s.key) ? [newIds[i]] : []))))
+    setSetlistChange(null)
+  }
+
+  /** Highlight changes on the saved songs: at most two batched updates instead of one per song. */
+  async function saveHighlights() {
+    const turnOn = saved
+      .filter((s) => !s.isHighlighted && highlighted.has(s.id))
+      .map((s) => s.id)
+    const turnOff = saved
+      .filter((s) => s.isHighlighted && !highlighted.has(s.id))
+      .map((s) => s.id)
+    const results = await Promise.all([
+      turnOn.length > 0
+        ? supabase.from("setlist_songs").update({ is_highlighted: true }).in("id", turnOn)
+        : null,
+      turnOff.length > 0
+        ? supabase.from("setlist_songs").update({ is_highlighted: false }).in("id", turnOff)
+        : null,
+    ])
+    const error = results.find((r) => r?.error)?.error
+    if (error) throw new Error(error.message)
+    setSaved(saved.map((s) => ({ ...s, isHighlighted: highlighted.has(s.id) })))
   }
 
   async function handleDelete() {
@@ -160,23 +334,8 @@ export function EditShowForm({ show, username }: EditShowFormProps) {
 
       if (showError) throw new Error(showError.message)
 
-      // Highlight changes: at most two batched updates instead of one per song
-      const turnOn = show.setlist_songs
-        .filter((s) => !s.is_highlighted && highlighted.has(s.id))
-        .map((s) => s.id)
-      const turnOff = show.setlist_songs
-        .filter((s) => s.is_highlighted && !highlighted.has(s.id))
-        .map((s) => s.id)
-      const highlightResults = await Promise.all([
-        turnOn.length > 0
-          ? supabase.from("setlist_songs").update({ is_highlighted: true }).in("id", turnOn)
-          : null,
-        turnOff.length > 0
-          ? supabase.from("setlist_songs").update({ is_highlighted: false }).in("id", turnOff)
-          : null,
-      ])
-      const highlightError = highlightResults.find((r) => r?.error)?.error
-      if (highlightError) throw new Error(highlightError.message)
+      if (setlistChange) await replaceSongs()
+      else await saveHighlights()
 
       // Upload new photos
       if (newPhotoFiles.length > 0) {
@@ -220,8 +379,9 @@ export function EditShowForm({ show, username }: EditShowFormProps) {
     { label: "Crowd", value: crowdRating, onChange: setCrowdRating },
   ]
 
-  const songs = [...show.setlist_songs].sort((a, b) => a.position - b.position)
-  const n = (i: number) => (songs.length > 0 ? i : i - 1)
+  // Shown while there are songs, or a setlist.fm link to refresh from
+  const hasSetlistSection = show.setlist_songs.length > 0 || Boolean(show.setlist_id)
+  const n = (i: number) => (hasSetlistSection ? i : i - 1)
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
@@ -249,22 +409,68 @@ export function EditShowForm({ show, username }: EditShowFormProps) {
           </FieldCell>
         </FormSection>
 
-        {songs.length > 0 && (
+        {hasSetlistSection && (
           <FormSection
             n={2}
-            title="Highlights"
-            aside={`${highlighted.size} of ${songs.length}`}
-            hint="Tap the songs you’d want to remember."
+            title="Setlist"
+            aside={
+              songs.length > 0 ? `${highlighted.size} of ${songs.length} highlighted` : undefined
+            }
+            hint={
+              songs.length > 0
+                ? "Tap the songs you’d want to remember."
+                : setlistChange
+                  ? undefined
+                  : show.setlist_id
+                    ? "No songs saved for this show. Setlist.fm may have them by now."
+                    : "No songs saved for this show."
+            }
           >
-            <SongHighlighter
-              songs={songs.map((song) => ({
-                key: song.id,
-                name: song.song_name,
-                isEncore: song.is_encore,
-              }))}
-              highlighted={highlighted}
-              onToggle={toggleHighlight}
-            />
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-wrap gap-3">
+                {show.setlist_id && (
+                  <Button
+                    ref={refreshButton}
+                    type="button"
+                    variant="outline"
+                    disabled={refreshing || saving}
+                    onClick={refreshSetlist}
+                  >
+                    {refreshing ? <Loader2 className="animate-spin" /> : <RefreshCw />}
+                    Refresh from setlist.fm
+                  </Button>
+                )}
+                {songs.length > 0 && (
+                  <Button
+                    ref={removeButton}
+                    type="button"
+                    variant="outline"
+                    disabled={refreshing || saving}
+                    onClick={removeSetlist}
+                  >
+                    <X />
+                    Remove setlist
+                  </Button>
+                )}
+              </div>
+              {setlistChange && (
+                <p role="status" className="text-sm">
+                  {setlistChange.kind === "refreshed"
+                    ? `Updated from setlist.fm: ${setlistChange.from} → ${setlistChange.to} songs. Save to keep it.`
+                    : "Setlist removed. Save to confirm."}{" "}
+                  <button
+                    ref={undoButton}
+                    type="button"
+                    disabled={refreshing || saving}
+                    onClick={undoSetlistChange}
+                    className="ink-link"
+                  >
+                    Undo
+                  </button>
+                </p>
+              )}
+            </div>
+            <SongHighlighter songs={songs} highlighted={highlighted} onToggle={toggleHighlight} />
           </FormSection>
         )}
 

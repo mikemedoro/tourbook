@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { todayShowDate } from "@/lib/format"
+import { flattenSetlist, type FlatSong } from "@/lib/setlistfm/songs"
 import { createClient } from "@/lib/supabase/client"
 import type { SetlistFmArtist, SetlistFmSetlist } from "@/types/setlistfm"
 
@@ -41,11 +42,6 @@ type FormValues = z.infer<typeof schema>
 
 interface LogShowFormProps {
   userId: string
-}
-
-interface FlatSong {
-  name: string
-  isEncore: boolean
 }
 
 export function LogShowForm({ userId }: LogShowFormProps) {
@@ -116,15 +112,7 @@ export function LogShowForm({ userId }: LogShowFormProps) {
     setValue("venue_state", setlist.venue.city.state ?? "")
     setValue("venue_country", setlist.venue.city.country.name)
 
-    // Flatten songs from all sets
-    const flat: FlatSong[] = []
-    for (const set of setlist.sets.set) {
-      const isEncore = typeof set.encore === "number" && set.encore > 0
-      for (const song of set.song) {
-        flat.push({ name: song.name, isEncore })
-      }
-    }
-    setSongs(flat)
+    setSongs(flattenSetlist(setlist))
     setHighlighted(new Set())
 
     // Auto-fetch other acts (other artists at the same venue on the same date)
