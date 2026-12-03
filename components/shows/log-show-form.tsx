@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Loader2, RefreshCw } from "lucide-react"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
 
@@ -83,6 +83,7 @@ export function LogShowForm({ userId }: LogShowFormProps) {
     register,
     handleSubmit,
     setValue,
+    control,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -96,6 +97,7 @@ export function LogShowForm({ userId }: LogShowFormProps) {
       notes: "",
     },
   })
+  const showDate = useWatch({ control, name: "show_date" })
 
   function handleArtistSelect(artist: SetlistFmArtist) {
     setSelectedArtist(artist)
@@ -310,7 +312,13 @@ export function LogShowForm({ userId }: LogShowFormProps) {
               <p className="text-sm text-muted-foreground">
                 Pick the night and the date, venue, and songs fill themselves in.
               </p>
-              <SetlistPicker mbid={selectedArtist.mbid} onSelect={handleSetlistSelect} />
+              <SetlistPicker
+                // A new artist gets a fresh picker: no leftover list, page, or search
+                key={selectedArtist.mbid}
+                mbid={selectedArtist.mbid}
+                showDate={showDate}
+                onSelect={handleSetlistSelect}
+              />
             </Field>
           )}
 

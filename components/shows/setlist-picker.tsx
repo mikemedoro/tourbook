@@ -1,7 +1,8 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Loader2, X } from "lucide-react"
+import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -11,144 +12,217 @@ import type { SetlistFmSetlist } from "@/types/setlistfm"
 
 interface SetlistPickerProps {
   mbid: string
+  /** The form's date (yyyy-MM-dd), if filled in: the list opens on its year, that night first. */
+  showDate?: string
   onSelect: (setlist: SetlistFmSetlist) => void
 }
 
-export function SetlistPicker({ mbid, onSelect }: SetlistPickerProps) {
-  const [setlists, setSetlists] = useState<SetlistFmSetlist[]>([])
-  const [loading, setLoading] = useState(false)
-  const [loaded, setLoaded] = useState(false)
+/** setlist.fm's dd-MM-yyyy → yyyy-MM-dd. */
+function isoDate(eventDate: string) {
+  const [day, month, year] = eventDate.split("-")
+  return `${year}-${month}-${day}`
+}
+
+const YEAR = /^\d{4}$/
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
+
+type Results = {
+  key: string
+  setlists: SetlistFmSetlist[]
+  hasMore: boolean
+  page: number
+  failed?: boolean
+}
+
+/**
+ * Browse one artist's setlists from setlist.fm. Mount it with key={mbid}, so
+ * a new artist starts from a clean list. Year and venue/city both search
+ * setlist.fm itself, not just the rows already loaded, so an old night is a
+ * search away rather than pages of "Load more".
+ */
+export function SetlistPicker({ mbid, showDate, onSelect }: SetlistPickerProps) {
   const [selected, setSelected] = useState<string | null>(null)
-  const [page, setPage] = useState(1)
-  const [hasMore, setHasMore] = useState(true)
 
-  // Filters
-  const [yearInput, setYearInput] = useState("")
-  const [activeYear, setActiveYear] = useState<string | null>(null)
-  const [textFilter, setTextFilter] = useState("")
-  const yearDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // The search follows the form's date until a setlist is picked (picking
+  // fills the date itself) or a year is typed
+  const [heldDate, setHeldDate] = useState<string | null>(null)
+  const searchDate = heldDate ?? (showDate && ISO_DATE.test(showDate) ? showDate : "")
+  const dateYear = searchDate.slice(0, 4)
+  const [typedYear, setTypedYear] = useState<string | null>(null)
+  const yearInput = typedYear ?? dateYear
+  const year = YEAR.test(yearInput) ? yearInput : null
 
-  async function load(pageNum = 1, year?: string) {
-    setLoading(true)
+  const [textInput, setTextInput] = useState("")
+  const [q, setQ] = useState("")
+  const textDebounce = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  // Results remember which search they answer; while they don't match the
+  // current one, a search is in flight. A late answer to an old search is dropped.
+  const [attempt, setAttempt] = useState(0)
+  const pinDate = !q && searchDate.startsWith(year ?? "-") ? searchDate : ""
+  const searchKey = `${year ?? ""}|${q}|${pinDate}|${attempt}`
+  const [results, setResults] = useState<Results | null>(null)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const latestKey = useRef(searchKey)
+
+  async function fetchPage(pageNum: number) {
+    const params = new URLSearchParams({ page: String(pageNum) })
+    if (year) params.set("year", year)
+    if (q) params.set("q", q)
+    // Ask for the form's night by date too, so it's found even deep in a busy year
+    if (pageNum === 1 && pinDate) params.set("date", pinDate)
+    const res = await fetch(`/api/setlistfm/artist/${mbid}/setlists?${params}`)
+    if (!res.ok) throw new Error(`setlists ${res.status}`)
+    return (await res.json()) as { setlist: SetlistFmSetlist[]; hasMore: boolean }
+  }
+
+  useEffect(() => {
+    latestKey.current = searchKey
+    let current = true
+    fetchPage(1)
+      .then((data) => {
+        if (current)
+          setResults({ key: searchKey, setlists: data.setlist, hasMore: data.hasMore, page: 1 })
+      })
+      .catch((err) => {
+        console.error(err)
+        if (current)
+          setResults({ key: searchKey, setlists: [], hasMore: false, page: 1, failed: true })
+      })
+    return () => {
+      current = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mbid, searchKey])
+
+  const loading = results?.key !== searchKey
+  const setlists = results?.setlists ?? []
+  const failed = !loading && !!results?.failed
+
+  async function loadMore() {
+    if (!results) return
+    const key = searchKey
+    setLoadingMore(true)
     try {
-      const params = new URLSearchParams({ page: String(pageNum) })
-      if (year) params.set("year", year)
-      const res = await fetch(`/api/setlistfm/artist/${mbid}/setlists?${params}`)
-      const data = await res.json()
-      const fetched: SetlistFmSetlist[] = data.setlist ?? []
-      setSetlists((prev) => (pageNum === 1 ? fetched : [...prev, ...fetched]))
-      setLoaded(true)
-      setPage(pageNum)
-      setHasMore(fetched.length === 20)
+      const data = await fetchPage(results.page + 1)
+      if (latestKey.current !== key) return
+      setResults((prev) => {
+        if (!prev || prev.key !== key) return prev
+        const have = new Set(prev.setlists.map((s) => s.id))
+        return {
+          ...prev,
+          setlists: [...prev.setlists, ...data.setlist.filter((s) => !have.has(s.id))],
+          hasMore: data.hasMore,
+          page: prev.page + 1,
+        }
+      })
     } catch (err) {
       console.error(err)
+      toast.error("Couldn’t load more setlists. Try again?")
     } finally {
-      setLoading(false)
+      setLoadingMore(false)
     }
   }
 
-  // Debounce year input: trigger fetch only when a full 4-digit year is typed
   function handleYearChange(val: string) {
-    setYearInput(val)
-    if (yearDebounceRef.current) clearTimeout(yearDebounceRef.current)
-    if (val === "") {
-      setActiveYear(null)
-      setLoaded(false)
-      load(1)
-    } else if (val.length === 4 && /^\d{4}$/.test(val)) {
-      yearDebounceRef.current = setTimeout(() => {
-        setActiveYear(val)
-        setLoaded(false)
-        load(1, val)
-      }, 600)
-    }
+    setTypedYear(val)
+  }
+
+  function handleTextChange(val: string) {
+    setTextInput(val)
+    if (textDebounce.current) clearTimeout(textDebounce.current)
+    textDebounce.current = setTimeout(() => setQ(val.trim()), 400)
+  }
+
+  function clearText() {
+    if (textDebounce.current) clearTimeout(textDebounce.current)
+    setTextInput("")
+    setQ("")
   }
 
   function handleSelect(setlist: SetlistFmSetlist) {
     setSelected(setlist.id)
+    // Picking fills the form's date; hold the search so the list doesn't jump under you
+    setHeldDate(searchDate)
+    setTypedYear(yearInput)
     onSelect(setlist)
   }
 
-  function formatDate(dateStr: string) {
-    // Setlist.fm sends dd-MM-yyyy; shown in the same form as everywhere else
-    const [day, month, year] = dateStr.split("-")
-    return formatShowDateLong(`${year}-${month}-${day}`)
-  }
-
-  const filtered = textFilter.trim()
-    ? setlists.filter((s) => {
-        const q = textFilter.toLowerCase()
-        return (
-          s.venue.name.toLowerCase().includes(q) ||
-          s.venue.city.name.toLowerCase().includes(q) ||
-          (s.tour?.name.toLowerCase().includes(q) ?? false)
-        )
-      })
+  // The night that matches the form's date goes first
+  const exact = showDate ? setlists.filter((s) => isoDate(s.eventDate) === showDate) : []
+  const ordered = exact.length
+    ? [...exact, ...setlists.filter((s) => !exact.includes(s))]
     : setlists
+
+  const scope = [year, q && `“${q}”`].filter(Boolean).join(", ")
 
   return (
     <div className="flex flex-col gap-3">
-      {!loaded && (
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => load(1)}
-          disabled={loading}
-          className="self-start"
-        >
-          {loading && <Loader2 className="animate-spin" />}
-          {loading ? "Loading setlists…" : "Browse setlists"}
-        </Button>
-      )}
-
-      {loaded && (
-        <div className="flex gap-2">
+      <div className="flex gap-2">
+        <Input
+          type="number"
+          placeholder="Year"
+          value={yearInput}
+          onChange={(e) => handleYearChange(e.target.value)}
+          aria-label="Year"
+          className="w-24"
+          min={1960}
+          max={new Date().getFullYear()}
+        />
+        <div className="relative flex-1">
           <Input
-            type="number"
-            placeholder="Year"
-            value={yearInput}
-            onChange={(e) => handleYearChange(e.target.value)}
-            aria-label="Year"
-            className="w-24"
-            min={1960}
-            max={new Date().getFullYear()}
+            placeholder="Venue or city…"
+            aria-label="Search by venue or city"
+            value={textInput}
+            onChange={(e) => handleTextChange(e.target.value)}
+            className="pr-8"
           />
-          <div className="relative flex-1">
-            <Input
-              placeholder="Filter by venue or city…"
-              aria-label="Filter by venue or city"
-              value={textFilter}
-              onChange={(e) => setTextFilter(e.target.value)}
-              className="pr-8"
-            />
-            {textFilter && (
-              <button
-                type="button"
-                onClick={() => setTextFilter("")}
-                aria-label="Clear filter"
-                className="absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              >
-                <X className="size-4" />
-              </button>
-            )}
-          </div>
+          {textInput && (
+            <button
+              type="button"
+              onClick={clearText}
+              aria-label="Clear search"
+              className="absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+            >
+              <X className="size-4" />
+            </button>
+          )}
         </div>
-      )}
+      </div>
 
-      {loaded && setlists.length === 0 && (
-        <p className="text-sm text-muted-foreground">
-          No setlists found{activeYear ? ` for ${activeYear}` : ""}.
+      {loading && setlists.length === 0 && (
+        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Loader2 className="size-4 animate-spin" />
+          Digging up setlists…
         </p>
       )}
 
-      {loaded && setlists.length > 0 && filtered.length === 0 && (
-        <p className="text-sm text-muted-foreground">No setlists match that.</p>
+      {failed && (
+        <p className="text-sm text-muted-foreground">
+          Couldn’t reach setlist.fm.{" "}
+          <button type="button" onClick={() => setAttempt((n) => n + 1)} className="ink-link">
+            Try again
+          </button>
+        </p>
       )}
 
-      {filtered.length > 0 && (
-        <ul className="max-h-96 divide-y overflow-y-auto border border-rule bg-popover">
-          {filtered.map((s) => {
+      {!loading && !failed && setlists.length === 0 && (
+        <p className="text-sm text-muted-foreground">
+          No setlists found{scope ? ` for ${scope}` : ""}.
+        </p>
+      )}
+
+      {ordered.length > 0 && (
+        <ul
+          aria-busy={loading}
+          className={cn(
+            "max-h-96 divide-y overflow-y-auto border border-rule bg-popover transition-opacity",
+            loading && "opacity-60",
+          )}
+        >
+          {ordered.map((s) => {
             const songCount = s.sets.set.reduce((acc, set) => acc + set.song.length, 0)
+            const isYourDate = exact.includes(s)
             return (
               <li key={s.id}>
                 <button
@@ -162,7 +236,10 @@ export function SetlistPicker({ mbid, onSelect }: SetlistPickerProps) {
                       : "border-transparent hover:bg-muted",
                   )}
                 >
-                  <span className="font-mono text-meta uppercase">{formatDate(s.eventDate)}</span>
+                  <span className="font-mono text-meta uppercase">
+                    {formatShowDateLong(isoDate(s.eventDate))}
+                    {isYourDate && <span className="ml-2 text-signal">Your date</span>}
+                  </span>
                   <span className="type-label">
                     {songCount} {songCount === 1 ? "song" : "songs"}
                   </span>
@@ -182,17 +259,17 @@ export function SetlistPicker({ mbid, onSelect }: SetlistPickerProps) {
         </ul>
       )}
 
-      {loaded && hasMore && !textFilter && (
+      {!loading && results?.hasMore && (
         <Button
           type="button"
           variant="outline"
           size="sm"
-          onClick={() => load(page + 1, activeYear ?? undefined)}
-          disabled={loading}
+          onClick={loadMore}
+          disabled={loadingMore}
           className="self-start"
         >
-          {loading && <Loader2 className="animate-spin" />}
-          {loading ? "Loading…" : "Load more"}
+          {loadingMore && <Loader2 className="animate-spin" />}
+          {loadingMore ? "Loading…" : "Load more"}
         </Button>
       )}
     </div>
