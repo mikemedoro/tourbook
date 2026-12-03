@@ -274,7 +274,7 @@ export default async function ShowPage({ params }: Props) {
             phone; right-hand column on wider screens, beside the setlist. */}
         <aside
           className={cn(
-            "flex flex-col gap-8 md:order-2",
+            "flex flex-col gap-12 md:order-2",
             // Beside a long setlist, keep the verdict in view. Only when the
             // column is short enough to fit the screen: a sticky column taller
             // than the viewport hides its own bottom.
