@@ -215,7 +215,7 @@ export default async function ShowPage({ params }: Props) {
               storagePath={leadPhoto.storage_path}
               alt={photoAlt}
               aspect="wide"
-              sizes="(max-width: 896px) 100vw, 896px"
+              sizes="(max-width: 1024px) 100vw, 1024px"
             />
           </div>
         )}

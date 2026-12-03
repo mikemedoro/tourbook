@@ -26,7 +26,7 @@ export function SiteShell({
       {viewer ? <Navbar viewer={viewer} /> : <PublicHeader />}
       <main
         className={cn(
-          "container mx-auto max-w-4xl flex-1 px-4 pt-8 sm:px-6 sm:pt-14 sm:pb-24",
+          "container mx-auto max-w-5xl flex-1 px-4 pt-8 sm:px-6 sm:pt-14 sm:pb-24",
           viewer ? "pb-28" : "pb-16",
         )}
       >

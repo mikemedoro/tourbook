@@ -67,7 +67,7 @@ export function ShowPhoto({
             src={src}
             alt={alt}
             fill
-            sizes="(max-width: 768px) 100vw, 896px"
+            sizes="(max-width: 768px) 100vw, 1024px"
             className={`object-contain transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
             onLoad={() => setLoaded(true)}
           />
