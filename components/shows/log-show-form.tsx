@@ -1,7 +1,8 @@
 "use client"
 
+import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Loader2, RefreshCw } from "lucide-react"
 import { useForm, useWatch } from "react-hook-form"
@@ -19,8 +20,9 @@ import { Frame } from "@/components/ui/frame"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { todayShowDate } from "@/lib/format"
+import { formatShowDateLong, todayShowDate } from "@/lib/format"
 import { flattenSetlist, type FlatSong } from "@/lib/setlistfm/songs"
+import { showHref, type ShowUrlFields } from "@/lib/show-url"
 import { createClient } from "@/lib/supabase/client"
 import type { SetlistFmArtist, SetlistFmSetlist } from "@/types/setlistfm"
 
@@ -40,6 +42,9 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>
 
+/** One of the user's shows by the artist being logged, to catch logging it twice. */
+type LoggedShow = ShowUrlFields & { setlist_id: string | null }
+
 interface LogShowFormProps {
   userId: string
 }
@@ -50,6 +55,10 @@ export function LogShowForm({ userId }: LogShowFormProps) {
 
   // Artist state
   const [selectedArtist, setSelectedArtist] = useState<SetlistFmArtist | null>(null)
+
+  // The user's shows by this artist, once loaded
+  const [loggedShows, setLoggedShows] = useState<LoggedShow[]>([])
+  const artistMbid = useRef<string | null>(null)
 
   // Setlist state
   const [selectedSetlist, setSelectedSetlist] = useState<SetlistFmSetlist | null>(null)
@@ -97,6 +106,18 @@ export function LogShowForm({ userId }: LogShowFormProps) {
 
   function handleArtistSelect(artist: SetlistFmArtist) {
     setSelectedArtist(artist)
+    setLoggedShows([])
+    artistMbid.current = artist.mbid
+    supabase
+      .from("shows")
+      .select("short_id, artist_name, venue_name, venue_city, show_date, setlist_id")
+      .eq("user_id", userId)
+      .eq("artist_mbid", artist.mbid)
+      .then(({ data, error }) => {
+        // Only a nicety: the database refuses a second log of a setlist anyway
+        if (error) console.error("Couldn’t load your shows by this artist:", error.message)
+        else if (artistMbid.current === artist.mbid) setLoggedShows(data)
+      })
     setSelectedSetlist(null)
     setSongs([])
     setHighlighted(new Set())
@@ -238,6 +259,10 @@ export function LogShowForm({ userId }: LogShowFormProps) {
         })),
       })
 
+      if (showError?.code === "23505" && showError.message.includes("shows_user_setlist_key")) {
+        toast.error("You’ve already logged this show.")
+        return
+      }
       if (showError || !showId) {
         throw new Error(showError?.message ?? "log_show returned no id")
       }
@@ -275,6 +300,16 @@ export function LogShowForm({ userId }: LogShowFormProps) {
     }
   }
 
+  // Setlists already logged lead to the show instead of logging it again
+  const loggedSetlists = new Map(
+    loggedShows.flatMap((s) => (s.setlist_id ? [[s.setlist_id, showHref(s)] as const] : [])),
+  )
+  // Picked before the user's shows had loaded: it can't be logged again
+  const alreadyLogged = Boolean(selectedSetlist && loggedSetlists.has(selectedSetlist.id))
+  // Shows typed in without a setlist can't be matched for sure, so the same
+  // artist on the same date gets a warning rather than a block
+  const sameDay = showDate ? loggedShows.find((s) => s.show_date === showDate) : undefined
+
   const ratingFields: RatingField[] = [
     { label: "Overall", value: overallRating, onChange: setOverallRating },
     { label: "Sound", value: soundRating, onChange: setSoundRating },
@@ -305,6 +340,7 @@ export function LogShowForm({ userId }: LogShowFormProps) {
                 key={selectedArtist.mbid}
                 mbid={selectedArtist.mbid}
                 showDate={showDate}
+                logged={loggedSetlists}
                 onSelect={handleSetlistSelect}
               />
             </Field>
@@ -326,6 +362,18 @@ export function LogShowForm({ userId }: LogShowFormProps) {
                   suppressHydrationWarning
                   {...register("show_date")}
                 />
+                {/* Mounted empty, so screen readers announce the warning when it appears */}
+                <p role="status" className="text-sm">
+                  {sameDay && (
+                    <>
+                      You’ve already logged {sameDay.artist_name} on{" "}
+                      {formatShowDateLong(sameDay.show_date)}, at {sameDay.venue_name}.{" "}
+                      <Link href={showHref(sameDay)} className="ink-link">
+                        See that show
+                      </Link>
+                    </>
+                  )}
+                </p>
               </FieldCell>
               <FieldCell
                 id="venue_name"
@@ -462,7 +510,7 @@ export function LogShowForm({ userId }: LogShowFormProps) {
         </FormSection>
 
         <FormActions className="border-t px-4 py-4 sm:px-6">
-          <Button type="submit" variant="signal" disabled={saving}>
+          <Button type="submit" variant="signal" disabled={saving || alreadyLogged}>
             {saving && <Loader2 className="animate-spin" />}
             {saving ? "Saving…" : "Log show"}
           </Button>

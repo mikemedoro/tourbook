@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 import { Loader2, X } from "lucide-react"
 import { toast } from "sonner"
@@ -14,6 +15,8 @@ interface SetlistPickerProps {
   mbid: string
   /** The form's date (yyyy-MM-dd), if filled in: the list opens on its year, that night first. */
   showDate?: string
+  /** Setlists the user has already logged, each with its show's URL. */
+  logged?: ReadonlyMap<string, string>
   onSelect: (setlist: SetlistFmSetlist) => void
 }
 
@@ -53,7 +56,7 @@ type Results = {
  * setlist.fm itself, not just the rows already loaded, so an old night is a
  * search away rather than pages of "Load more".
  */
-export function SetlistPicker({ mbid, showDate, onSelect }: SetlistPickerProps) {
+export function SetlistPicker({ mbid, showDate, logged, onSelect }: SetlistPickerProps) {
   const [selected, setSelected] = useState<string | null>(null)
 
   // The search follows the form's date until a setlist is picked (picking
@@ -249,36 +252,54 @@ export function SetlistPicker({ mbid, showDate, onSelect }: SetlistPickerProps) 
           {ordered.map((s) => {
             const songCount = s.sets.set.reduce((acc, set) => acc + set.song.length, 0)
             const isYourDate = exact.includes(s)
+            const loggedHref = logged?.get(s.id)
+            const row = cn(
+              "grid w-full grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-0.5 border-l-2 px-3 py-2.5 text-left transition-colors focus-visible:bg-muted focus-visible:outline-none",
+              selected === s.id && !loggedHref
+                ? "border-signal bg-muted"
+                : "border-transparent hover:bg-muted",
+            )
+            const details = (
+              <>
+                <span className="font-mono text-meta uppercase">
+                  {formatShowDateLong(isoDate(s.eventDate))}
+                  {loggedHref ? (
+                    <span className="ml-2 text-signal">Logged · See your show</span>
+                  ) : (
+                    isYourDate && <span className="ml-2 text-signal">Your date</span>
+                  )}
+                </span>
+                <span className="type-label">
+                  {songCount} {songCount === 1 ? "song" : "songs"}
+                </span>
+                <span className="col-span-2 min-w-0 truncate">
+                  {s.venue.name}
+                  <span className="text-muted-foreground">, {s.venue.city.name}</span>
+                </span>
+                {s.tour && (
+                  <span className="col-span-2 truncate text-sm text-muted-foreground">
+                    {s.tour.name}
+                  </span>
+                )}
+              </>
+            )
             return (
               <li key={s.id}>
-                <button
-                  type="button"
-                  aria-pressed={selected === s.id}
-                  onClick={() => handleSelect(s)}
-                  className={cn(
-                    "grid w-full grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-0.5 border-l-2 px-3 py-2.5 text-left transition-colors focus-visible:bg-muted focus-visible:outline-none",
-                    selected === s.id
-                      ? "border-signal bg-muted"
-                      : "border-transparent hover:bg-muted",
-                  )}
-                >
-                  <span className="font-mono text-meta uppercase">
-                    {formatShowDateLong(isoDate(s.eventDate))}
-                    {isYourDate && <span className="ml-2 text-signal">Your date</span>}
-                  </span>
-                  <span className="type-label">
-                    {songCount} {songCount === 1 ? "song" : "songs"}
-                  </span>
-                  <span className="col-span-2 min-w-0 truncate">
-                    {s.venue.name}
-                    <span className="text-muted-foreground">, {s.venue.city.name}</span>
-                  </span>
-                  {s.tour && (
-                    <span className="col-span-2 truncate text-sm text-muted-foreground">
-                      {s.tour.name}
-                    </span>
-                  )}
-                </button>
+                {loggedHref ? (
+                  // Already in the user's log: open that show rather than log it again
+                  <Link href={loggedHref} className={row}>
+                    {details}
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    aria-pressed={selected === s.id}
+                    onClick={() => handleSelect(s)}
+                    className={row}
+                  >
+                    {details}
+                  </button>
+                )}
               </li>
             )
           })}

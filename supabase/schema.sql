@@ -117,6 +117,8 @@ CREATE INDEX shows_user_date_idx       ON shows(user_id, show_date DESC);
 CREATE INDEX shows_show_date_idx       ON shows(show_date DESC);
 CREATE INDEX shows_artist_mbid_idx     ON shows(artist_mbid);
 CREATE INDEX shows_setlist_id_idx      ON shows(setlist_id) WHERE setlist_id IS NOT NULL;
+-- One log per setlist.fm setlist for each user
+CREATE UNIQUE INDEX shows_user_setlist_key ON shows(user_id, setlist_id) WHERE setlist_id IS NOT NULL;
 CREATE INDEX shows_created_at_idx      ON shows(created_at DESC);
 CREATE INDEX setlist_songs_show_idx    ON setlist_songs(show_id);
 CREATE INDEX show_photos_show_idx      ON show_photos(show_id);
