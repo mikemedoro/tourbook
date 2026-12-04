@@ -51,9 +51,17 @@ async function SerialSection({ show }: { show: ShowWithSongs }) {
 }
 
 /** The stub, once its show number is in. Until then it's drawn without one. */
-async function TicketSection({ show, ticket }: { show: ShowWithSongs; ticket: Ticket }) {
+async function TicketSection({
+  show,
+  ticket,
+  isOwner,
+}: {
+  show: ShowWithSongs
+  ticket: Ticket
+  isOwner: boolean
+}) {
   const number = await getShowNumber(show.user_id, show.show_date, show.created_at)
-  return <TicketStub ticket={{ ...ticket, no: number?.n ?? null }} keepsake />
+  return <TicketStub ticket={{ ...ticket, no: number?.n ?? null }} keepsake stamp={isOwner} />
 }
 
 async function AlsoThereSection({
@@ -293,7 +301,7 @@ export default async function ShowPage({ params }: Props) {
               hidden from screen readers. */}
           <div aria-hidden="true">
             <Suspense fallback={<TicketStub ticket={ticket} keepsake />}>
-              <TicketSection show={show} ticket={ticket} />
+              <TicketSection show={show} ticket={ticket} isOwner={isOwner} />
             </Suspense>
           </div>
 

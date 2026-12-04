@@ -1,4 +1,4 @@
-import type { Ticket } from "@/lib/ticket"
+import { milestone, type Ticket } from "@/lib/ticket"
 import { cn } from "@/lib/utils"
 
 import styles from "./ticket-stub.module.css"
@@ -24,14 +24,22 @@ function headlinerSize(name: string) {
 export function TicketStub({
   ticket,
   keepsake = false,
+  stamp: showStamp = true,
   className,
 }: {
   ticket: Ticket
   /** Smaller and set down crooked, for a show page's side column */
   keepsake?: boolean
+  /**
+   * The milestone stamp ("First show"). Only the owner sees every one of their
+   * shows, so to anyone else the count skips private ones and the stamp could
+   * land on the wrong stub.
+   */
+  stamp?: boolean
   className?: string
 }) {
   const place = [ticket.venue, ticket.city].filter(Boolean).join(", ")
+  const stamp = showStamp ? milestone(ticket.no) : null
 
   return (
     // The shadow is on the outer box and the tear on the inner one: a clip-path
@@ -73,6 +81,12 @@ export function TicketStub({
           </div>
 
           <div className={styles.perforation} aria-hidden="true" />
+
+          {stamp && (
+            <p className={styles.stamp} aria-hidden="true">
+              {stamp}
+            </p>
+          )}
 
           {/* What's left of the torn-off stub: the edge of its printed date */}
           <div className={styles.stub} aria-hidden="true">

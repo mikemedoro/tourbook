@@ -80,6 +80,24 @@ function tearPath(rand: () => number) {
   return `polygon(${points.join(", ")})`
 }
 
+/**
+ * Shows worth a stamp on their stub: the first, the 10th, the 25th, then
+ * every 50th. Null for every other show, and while the number is unknown.
+ */
+export function milestone(no: number | null) {
+  if (no === null) return null
+  if (no === 1) return "First show"
+  if (no === 10 || no === 25 || no % 50 === 0) return `${ordinal(no)} show`
+  return null
+}
+
+function ordinal(n: number) {
+  const tens = n % 100
+  const suffix =
+    tens >= 11 && tens <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")
+  return `${n}${suffix}`
+}
+
 /** What a stub prints: an archive entry, or the same fields from a single show. */
 export type TicketSource = Pick<
   ArchiveEntry,

@@ -45,6 +45,7 @@
 
 /* An inner keyline, like the printed border on real stock */
 .frame {
+  position: relative;
   display: flex;
   flex: 1;
   min-width: 0;
@@ -211,6 +212,29 @@
   font-stretch: 75%;
   line-height: 1;
   text-transform: uppercase;
+}
+
+/* A milestone show's rubber stamp: red ink pressed on a little crooked, over
+   the print. Red rather than the app's gold, which barely shows on pastel stock. */
+.stamp {
+  position: absolute;
+  right: 112px;
+  bottom: 14px;
+  padding: 3px 7px;
+  border: 2px solid currentcolor;
+  border-radius: 4px;
+  outline: 1px solid currentcolor;
+  outline-offset: 2px;
+  color: #b3382c;
+  font-size: 13px;
+  font-weight: 800;
+  font-stretch: 75%;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  rotate: -8deg;
+  opacity: 0.85;
+  mix-blend-mode: multiply;
 }
 
 /* On a show page: shrunk to the page's 20rem side column (320 of 378 px) and
