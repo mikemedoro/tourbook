@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from "next/server"
 const cache = new Map<string, { lat: number; lng: number } | null>()
 
 const NOMINATIM_HEADERS = {
-  "User-Agent": "Tourbook Concert Tracker (https://github.com/mikeemdoro/tourbook)",
+  "User-Agent": "Tourbook Concert Tracker (https://gettourbook.com)",
   "Accept-Language": "en",
 }
 
