@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { cookies } from "next/headers"
 import Link from "next/link"
 import { Suspense } from "react"
 
@@ -6,10 +7,16 @@ import { loadMoreEveryoneShows, loadMoreFeedShows } from "@/app/actions/feed"
 import { PageHeader } from "@/components/layout/page-header"
 import { FeedSkeleton } from "@/components/profile/profile-skeletons"
 import { FeedList } from "@/components/shows/feed-list"
+import { OnThisDay } from "@/components/shows/on-this-day"
 import { buttonVariants } from "@/components/ui/button"
 import { EmptyState } from "@/components/ui/empty-state"
+import { cityLabel } from "@/lib/archive"
+import { cleanArtistName } from "@/lib/artist-tally"
+import { isAnniversary, todayIn, TZ_COOKIE } from "@/lib/on-this-day"
 import { getFeedPage } from "@/lib/queries/feed"
 import { getViewer } from "@/lib/queries/viewer"
+import { showHref } from "@/lib/show-url"
+import { createClient } from "@/lib/supabase/server"
 import { cn } from "@/lib/utils"
 
 type View = "following" | "everyone"
@@ -71,6 +78,34 @@ async function Feed({ view, viewerId }: { view: View; viewerId: string }) {
   )
 }
 
+/** The viewer's own shows from today's date in earlier years, in their time zone. */
+async function Anniversaries({ viewerId }: { viewerId: string }) {
+  const supabase = await createClient()
+  // Every one of the viewer's shows, but only the columns shown here: the
+  // month-and-day match happens below, in the viewer's time zone
+  const [{ data }, cookieStore] = await Promise.all([
+    supabase
+      .from("shows")
+      .select(
+        "short_id, artist_name, venue_name, venue_city, venue_state, venue_country, show_date",
+      )
+      .eq("user_id", viewerId)
+      .order("show_date", { ascending: false }),
+    cookies(),
+  ])
+  const today = todayIn(cookieStore.get(TZ_COOKIE)?.value)
+  const shows = (data ?? [])
+    .filter((r) => isAnniversary(r.show_date, today))
+    .map((r) => ({
+      href: showHref(r),
+      date: r.show_date,
+      artist: cleanArtistName(r.artist_name),
+      venue: r.venue_name.trim(),
+      city: cityLabel(r),
+    }))
+  return shows.length > 0 ? <OnThisDay shows={shows} today={today} /> : null
+}
+
 export const metadata: Metadata = { title: "Feed" }
 
 export default async function FeedPage({ searchParams }: Props) {
@@ -123,7 +158,9 @@ export default async function FeedPage({ searchParams }: Props) {
         </div>
       </div>
 
+      {/* One boundary, so On this day arrives with the feed and never pushes it down */}
       <Suspense key={view} fallback={<FeedSkeleton />}>
+        <Anniversaries viewerId={viewer.id} />
         <Feed view={view} viewerId={viewer.id} />
       </Suspense>
     </div>

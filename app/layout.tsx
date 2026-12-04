@@ -3,6 +3,7 @@ import { Instrument_Sans, Instrument_Serif, Martian_Mono } from "next/font/googl
 
 import "./globals.css"
 
+import { TimezoneCookie } from "@/components/layout/timezone-cookie"
 import { Toaster } from "@/components/ui/sonner"
 import { cn } from "@/lib/utils"
 
@@ -62,6 +63,7 @@ export default function RootLayout({
       <body className="min-h-full bg-page text-foreground">
         {children}
         <Toaster />
+        <TimezoneCookie />
       </body>
     </html>
   )
