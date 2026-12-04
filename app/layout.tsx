@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next"
 import type { Metadata, Viewport } from "next"
 import { Instrument_Sans, Instrument_Serif, Martian_Mono } from "next/font/google"
 
@@ -64,6 +65,7 @@ export default function RootLayout({
         {children}
         <Toaster />
         <TimezoneCookie />
+        <Analytics />
       </body>
     </html>
   )
