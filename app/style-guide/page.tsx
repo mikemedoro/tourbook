@@ -40,6 +40,7 @@ import { ContrastValue, TokenValue } from "./token-readout"
 
 export const metadata: Metadata = {
   title: "Style guide",
+  robots: { index: false },
 }
 
 /* ---------------------------------------------------------------------------

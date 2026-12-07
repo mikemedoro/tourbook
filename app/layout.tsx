@@ -1,11 +1,12 @@
-import { Analytics } from "@vercel/analytics/next"
 import type { Metadata, Viewport } from "next"
 import { Instrument_Sans, Instrument_Serif, Martian_Mono } from "next/font/google"
+import { Analytics } from "@vercel/analytics/next"
 
 import "./globals.css"
 
 import { TimezoneCookie } from "@/components/layout/timezone-cookie"
 import { Toaster } from "@/components/ui/sonner"
+import { OPEN_GRAPH, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
 // UI and body text
@@ -37,9 +38,14 @@ export const viewport: Viewport = {
 }
 
 export const metadata: Metadata = {
-  title: { default: "Tourbook: log every show", template: "%s · Tourbook" },
-  description:
-    "Log every show you’ve been to, with the setlist, your ratings, and who else was there.",
+  // Turns the relative URLs below and on each page into absolute ones
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_TITLE, template: "%s · Tourbook" },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  // No url or title: they're per page
+  openGraph: { ...OPEN_GRAPH, type: "website" },
+  twitter: { card: "summary_large_image" },
 }
 
 export default function RootLayout({

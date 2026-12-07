@@ -11,6 +11,7 @@ import { buttonVariants } from "@/components/ui/button"
 import { EmptyState } from "@/components/ui/empty-state"
 import { getFeedPage } from "@/lib/queries/feed"
 import { getViewer } from "@/lib/queries/viewer"
+import { OPEN_GRAPH } from "@/lib/site"
 
 async function DiscoverFeed() {
   const page = await getFeedPage("everyone", 0)
@@ -36,7 +37,21 @@ async function DiscoverFeed() {
  * Every public show, newest logged first: the signed-out door into Tourbook.
  * Signed-in visitors get the same list as the Everyone view of their feed.
  */
-export const metadata: Metadata = { title: "Recent shows" }
+const DESCRIPTION =
+  "The latest shows people have logged on Tourbook, with setlists, ratings and photos."
+
+export const metadata: Metadata = {
+  title: "Recent shows",
+  description: DESCRIPTION,
+  alternates: { canonical: "/discover" },
+  openGraph: {
+    ...OPEN_GRAPH,
+    type: "website",
+    url: "/discover",
+    title: "Recent shows on Tourbook",
+    description: DESCRIPTION,
+  },
+}
 
 export default async function DiscoverPage() {
   const viewer = await getViewer()

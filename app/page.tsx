@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { Suspense } from "react"
@@ -11,6 +12,7 @@ import { ListHead } from "@/components/ui/list-head"
 import { Skeleton } from "@/components/ui/skeleton"
 import { getFeedPage } from "@/lib/queries/feed"
 import { getViewer } from "@/lib/queries/viewer"
+import { OPEN_GRAPH, SITE_DESCRIPTION, SITE_TITLE } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
 /* ---------------------------------------------------------------------------
@@ -58,6 +60,17 @@ function LoggedLatelySkeleton() {
       </div>
     </div>
   )
+}
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: {
+    ...OPEN_GRAPH,
+    type: "website",
+    url: "/",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
 }
 
 export default async function LandingPage() {

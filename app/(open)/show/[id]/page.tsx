@@ -14,9 +14,11 @@ import { Frame, FrameBar, FrameFacts, Serial } from "@/components/ui/frame"
 import { ListHead } from "@/components/ui/list-head"
 import { cleanArtistName } from "@/lib/artist-tally"
 import { formatPlace, formatShowDateLong, personName } from "@/lib/format"
+import { showPhotoUrl } from "@/lib/photos"
 import { getAlsoThere, getShow, getShowNumber } from "@/lib/queries/show"
 import { getViewer } from "@/lib/queries/viewer"
 import { showHref } from "@/lib/show-url"
+import { excerpt, OPEN_GRAPH } from "@/lib/site"
 import { toTicket, type Ticket } from "@/lib/ticket"
 import { cn, getInitials, userAvatarColor } from "@/lib/utils"
 import type { ShowWithSongs } from "@/types/database"
@@ -31,12 +33,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!show) return { title: "Show not found" }
   const title = `${show.artist_name} at ${show.venue_name.trim()}, ${formatShowDateLong(show.show_date)}`
   const by = show.profiles ? `, logged by ${personName(show.profiles)}` : ""
-  const description = show.notes?.slice(0, 160) || `${title}${by} on Tourbook.`
+  // The facts first, so a short or cryptic note still makes a useful snippet
+  const facts = `${title}${by} on Tourbook.`
+  const note = show.notes?.trim()
+  // Whatever of the note fits in a 160-character description, quotes included
+  const room = 160 - facts.length - 3
+  const description = note && room >= 20 ? `${facts} “${excerpt(note, room)}”` : facts
+  const href = showHref(show)
+  // The first photo from the night makes a better card than the site's own
+  const photo = show.show_photos[0]
   return {
     title,
     description,
-    alternates: { canonical: showHref(show) },
-    openGraph: { title, description, type: "article", siteName: "Tourbook" },
+    alternates: { canonical: href },
+    openGraph: {
+      ...OPEN_GRAPH,
+      type: "article",
+      url: href,
+      title,
+      description,
+      ...(photo && { images: [{ url: showPhotoUrl(photo.storage_path), alt: title }] }),
+    },
   }
 }
 

@@ -19,6 +19,7 @@ import {
   getIsFollowing,
   getProfileByUsername,
 } from "@/lib/queries/profile"
+import { excerpt, OPEN_GRAPH } from "@/lib/site"
 
 interface Props {
   params: Promise<{ username: string }>
@@ -118,7 +119,25 @@ async function ArchiveSection({ profileId, isOwner }: { profileId: string; isOwn
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { username } = await params
   const profile = await getProfileByUsername(username)
-  return { title: profile ? personName(profile) : "Profile not found" }
+  if (!profile) return { title: "Profile not found" }
+  const name = personName(profile)
+  const href = `/profile/${profile.username}`
+  const description = profile.bio?.trim()
+    ? excerpt(profile.bio)
+    : `Every show ${name} has logged on Tourbook, with setlists, ratings and photos.`
+  return {
+    title: name,
+    description,
+    alternates: { canonical: href },
+    openGraph: {
+      ...OPEN_GRAPH,
+      type: "profile",
+      url: href,
+      title: `${name} on Tourbook`,
+      description,
+      username: profile.username,
+    },
+  }
 }
 
 export default async function ProfilePage({ params }: Props) {
