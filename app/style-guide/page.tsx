@@ -4,6 +4,8 @@ import Link from "next/link"
 import { Logo } from "@/components/brand/logo"
 import { HeaderSearch } from "@/components/layout/header-search"
 import { PageHeader } from "@/components/layout/page-header"
+import { TicketStub } from "@/components/shoebox/ticket-stub"
+import { OnThisDay } from "@/components/shows/on-this-day"
 import {
   OverallScore,
   RatingAspects,
@@ -25,6 +27,7 @@ import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
 import { UserRow } from "@/components/users/user-row"
+import { toTicket } from "@/lib/ticket"
 import { cn, getInitials, userAvatarColor } from "@/lib/utils"
 import type { SetlistSong } from "@/types/database"
 
@@ -33,8 +36,10 @@ import {
   OverlayDemos,
   RatingInputDemo,
   SelectDemo,
+  SortDemo,
   SwitchDemo,
   TabsDemo,
+  ViewToggleDemo,
 } from "./demos"
 import { ContrastValue, TokenValue } from "./token-readout"
 
@@ -196,6 +201,18 @@ const ASPECTS = [
   { label: "Crowd", value: 4 },
 ]
 
+/** A first show, so the stub carries its milestone stamp. */
+const TICKET = toTicket({
+  id: "style-guide",
+  href: "#records",
+  no: 1,
+  date: "2026-10-16",
+  artist: "Black Country, New Road",
+  otherActs: "Jockstrap",
+  venue: "Union Transfer",
+  cityName: "Philadelphia",
+})
+
 export default function StyleGuide() {
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-16 px-4 py-10 sm:gap-20 sm:px-8 sm:py-16">
@@ -203,7 +220,7 @@ export default function StyleGuide() {
         <Logo />
         <PageHeader
           title="Style guide"
-          description="Day Sheet: tour crew paperwork in a dark room. Every component below is imported from the app and every value is read from globals.css in the browser, so this page can’t drift from what ships."
+          description="Day Sheet: tour crew paperwork in a dark room. Components below are imported from the app and every value is read from globals.css in the browser, so they can’t drift from what ships."
         />
         <nav aria-label="Sections" className="border-t border-rule pt-4">
           <ol className="flex flex-wrap gap-x-5 gap-y-2">
@@ -233,6 +250,12 @@ export default function StyleGuide() {
               <Swatch key={name} name={name} note={note} />
             ))}
           </div>
+        </Spec>
+        <Spec
+          label="Page texture"
+          note="bg-page: the background with a fixed grain tile laid over it. Framed sheets sit on top clean, paper on a worn table."
+        >
+          <div className="h-20 border bg-page" />
         </Spec>
         <Spec label="Ink and lines">
           <div className="grid grid-cols-2 gap-px border bg-border sm:grid-cols-4">
@@ -297,14 +320,14 @@ export default function StyleGuide() {
         <Spec label="type-headliner" note="Martian Mono, condensed axis, caps. Artist names only.">
           <p className="type-headliner text-5xl sm:text-6xl">Black Country, New Road</p>
           <p className="mt-3 font-mono text-meta text-label">
-            Show page 5xl / 6xl / 8xl · feed 4xl / 5xl · plain feed entry 3xl / 4xl · profile 3xl /
-            5xl · profile row xl
+            Show page 5xl / 6xl / 8xl · landing 5xl / 7xl / 8xl · feed 4xl / 5xl · feed card and
+            sign-in 4xl · edit show 3xl / 4xl · profile 3xl / 5xl · profile row and On this day xl
           </p>
         </Spec>
         <Spec label="type-title" note="The same cut, smaller and lighter. Page and section titles.">
           <p className="type-title text-4xl">Your profile</p>
           <p className="mt-3 font-mono text-meta text-label">
-            Page 3xl / 4xl · profile year 4xl · dialog xl · empty state 2xl
+            Page 3xl / 4xl · profile year 4xl · verdict and empty state 2xl · dialog xl
           </p>
         </Spec>
         <Spec label="type-spec" note="Mono at 13px, mixed case. Dates, counts, places.">
@@ -318,7 +341,7 @@ export default function StyleGuide() {
         </Spec>
         <Spec
           label="type-memory"
-          note="Instrument Serif at 2xl. Only for words the user wrote: notes and captions. The show page sets notes at 3xl."
+          note="Instrument Serif at 2xl. Only for words the user wrote: notes and captions. The show page steps notes up to 3xl past phone width."
         >
           <p className="max-w-xl type-memory">
             The room went silent before the last song and stayed that way for a full minute.
@@ -334,7 +357,7 @@ export default function StyleGuide() {
         </Spec>
         <Spec
           label="Scale"
-          note="The only sizes in the app: Tailwind’s steps plus two mono steps. No one-off rem or px sizes."
+          note="The only sizes in the app: Tailwind’s steps plus two mono steps. No one-off rem or px sizes; the one relative size is the “/5” on an overall score, at 0.45em of its numeral."
         >
           <table className="w-full border-collapse text-left">
             <thead>
@@ -353,22 +376,35 @@ export default function StyleGuide() {
             <tbody>
               {(
                 [
-                  ["text-8xl", "96", "Show page headliner, wide screens"],
+                  ["text-8xl", "96", "Show page and landing headliners, wide screens"],
+                  ["text-7xl", "72", "Landing headliners, tablet"],
                   ["text-6xl", "60", "Show page headliner, tablet"],
                   [
                     "text-5xl",
                     "48",
-                    "Show page headliner on phones; feed headliner; profile name; overall score",
+                    "Show page and landing headliners on phones; feed headliner; profile name; overall score",
                   ],
-                  ["text-4xl", "36", "Feed headliner on phones; page titles; profile years"],
+                  [
+                    "text-4xl",
+                    "36",
+                    "Feed headliner on phones; feed cards; page titles; profile years",
+                  ],
                   [
                     "text-3xl",
                     "30",
-                    "Page titles on phones; section titles; overall in the ratings strip; show notes",
+                    "Page titles on phones; profile name on phones; overall in the ratings strip; figures; show notes",
                   ],
-                  ["text-2xl", "24", "Notes (type-memory); empty state titles; figures"],
-                  ["text-xl", "20", "Profile show-list headliner; dialog titles"],
-                  ["text-lg", "18", "“with …” support acts"],
+                  [
+                    "text-2xl",
+                    "24",
+                    "Notes (type-memory) and the notes field; empty state and verdict titles; figures on phones; landing intro past phone width",
+                  ],
+                  [
+                    "text-xl",
+                    "20",
+                    "Profile row and On this day headliners; dialog titles; support acts past phone width",
+                  ],
+                  ["text-lg", "18", "“with …” support acts; landing copy; the bio field"],
                   ["text-base", "16", "Body; setlist songs; fact values"],
                   ["text-sm", "14", "Secondary copy, hints, errors"],
                   ["text-meta", "13", "Mono facts: dates, counts (type-spec)"],
@@ -424,7 +460,7 @@ export default function StyleGuide() {
         </Spec>
         <Spec
           label="Frame"
-          note="A hairline box with corner marks, one step up from the page. Only for a real record: a show, a verdict, an owner card."
+          note="A hairline box with corner marks, one step up from the page. For a record (a show, a verdict, a profile), the forms that make or edit one, the landing hero and the sign-in sheet."
         >
           <Frame as="div">
             <FrameBar>
@@ -536,12 +572,14 @@ export default function StyleGuide() {
         <Spec label="Lists">
           <div className="grid gap-6 sm:grid-cols-2">
             <ul className="flex flex-col gap-1.5">
-              {["Setlist from setlist.fm", "Ratings out of 5", "Up to six photos"].map((t) => (
-                <li key={t} className="flex gap-3">
-                  <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 bg-signal" />
-                  {t}
-                </li>
-              ))}
+              {["Setlist from setlist.fm", "Ratings out of 5", "A photo from the night"].map(
+                (t) => (
+                  <li key={t} className="flex gap-3">
+                    <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 bg-signal" />
+                    {t}
+                  </li>
+                ),
+              )}
             </ul>
             <ol className="flex flex-col gap-1.5">
               {["Pick the artist", "Choose the night", "Mark highlights"].map((t, i) => (
@@ -601,11 +639,15 @@ export default function StyleGuide() {
       {/* 05 ------------------------------------------------------------- */}
       <Section
         id="buttons"
-        lede="Square, mono caps. Pick by what the button means: one commit per view, one gold button in the whole app."
+        lede="Square, mono caps. Pick by what the button means: one commit per view, and gold only for logging a show or getting in."
       >
         {(
           [
-            ["signal", "Log show and the sign-up invitation. Nothing else.", "Log show"],
+            [
+              "signal",
+              "Log show (the navbar and the form’s submit) and the ways in: sign-up invitations, Log in, Sign up and picking a username.",
+              "Log show",
+            ],
             ["default", "The one commit action in a view.", "Save changes"],
             ["outline", "The alternative beside a commit, or a quiet action.", "Cancel"],
             ["secondary", "A toggled-on state, not an action.", "Following"],
@@ -630,7 +672,10 @@ export default function StyleGuide() {
             </div>
           </Spec>
         ))}
-        <Spec label="Sizes" note="lg on the landing page only; sm in rows and the navbar.">
+        <Spec
+          label="Sizes"
+          note="lg on the landing page and the sign-in, sign-up and username forms; sm for actions in a row or toolbar. xs isn’t used yet."
+        >
           <div className="flex flex-wrap items-center gap-3">
             <Button size="lg">Large · 44</Button>
             <Button>Default · 36</Button>
@@ -737,31 +782,18 @@ export default function StyleGuide() {
           label="Sort switch"
           note="The profile’s sort. Same marker as tabs, without the full-width rule."
         >
-          <div className="flex items-center gap-4 font-mono text-meta-sm tracking-caps uppercase">
-            <span className="type-label">Sort</span>
-            <span className="border-b-2 border-signal pb-0.5">Newest</span>
-            <span className="border-b-2 border-transparent pb-0.5 text-muted-foreground">
-              Oldest
-            </span>
-            <span className="border-b-2 border-transparent pb-0.5 text-muted-foreground">
-              Top rated
-            </span>
-          </div>
+          <SortDemo />
         </Spec>
         <Spec
           label="Toggle"
-          note="Two or three views of the same list: the feed’s Following / Everyone, the profile’s views."
+          note="ViewToggle: two or more views of the same list, the feed’s Following / Everyone and the profile’s views. Separate square buttons; the active one is filled with ink. Links when the view is in the URL, buttons when it isn’t."
         >
-          <div className="flex">
-            <span className="border border-foreground bg-foreground px-3 py-1.5 font-mono text-meta-sm tracking-caps text-background uppercase">
-              Following
-            </span>
-            <span className="-ml-px border border-rule px-3 py-1.5 font-mono text-meta-sm tracking-caps uppercase">
-              Everyone
-            </span>
-          </div>
+          <ViewToggleDemo />
         </Spec>
-        <Spec label="Chips" note="Square mono chips for status. Never pills.">
+        <Spec
+          label="Chips"
+          note="Square mono chips for status. Never pills. The app draws its Private chip inline with the outline look; Badge is here for the next one."
+        >
           <div className="flex flex-wrap items-center gap-3">
             <Serial n={19} total={42} />
             <Badge>Default</Badge>
@@ -840,8 +872,38 @@ export default function StyleGuide() {
           <SetlistProgramme songs={SONGS} />
         </Spec>
         <Spec
+          label="Ticket stub"
+          note="Every show printed as a stub for the shoebox and the show page. Paper, tear and tilt are seeded from the show, so a stub always looks the same. Milestones (first, 10th, 25th, every 50th) get a red stamp, shown only to the owner."
+        >
+          <TicketStub ticket={TICKET} />
+        </Spec>
+        <Spec
+          label="On this day"
+          note="Tops the feed when the viewer has shows from today’s date in earlier years. A popover-colored note with a signal edge, so it can’t pass for a feed entry."
+        >
+          <OnThisDay
+            today="2026-12-08"
+            shows={[
+              {
+                href: "#records",
+                date: "2023-12-08",
+                artist: "Black Country, New Road",
+                venue: "Union Transfer",
+                city: "Philadelphia, PA",
+              },
+              {
+                href: "#records-2",
+                date: "2019-12-08",
+                artist: "Jockstrap",
+                venue: "Brooklyn Steel",
+                city: "Brooklyn, NY",
+              },
+            ]}
+          />
+        </Spec>
+        <Spec
           label="List head"
-          note="Starts every list: setlist, Also there, search results, notifications."
+          note="Starts every list: setlist, Also there, On this day, Logged lately, search results, notifications."
         >
           <ListHead title="Setlist" aside="Via setlist.fm · 2 highlights" />
         </Spec>
@@ -956,9 +1018,10 @@ export default function StyleGuide() {
 
       {/* 11 ------------------------------------------------------------- */}
       <Section id="audit" lede="Where the app doesn’t match this page yet.">
-        <Spec label="None">
+        <Spec label="Unrated dash">
           <p className="max-w-xl">
-            Every page is on the Day Sheet system. Add anything that drifts from this page here.
+            The profile’s show list marks an unrated show with an em dash, against the rule of no em
+            or en dashes in the interface.
           </p>
         </Spec>
       </Section>

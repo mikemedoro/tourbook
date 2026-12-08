@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { toast } from "sonner"
 
+import { SortSwitch, type Sort } from "@/components/profile/archive-browser"
 import { RatingFields } from "@/components/shows/rating-input"
 import { SongHighlighter } from "@/components/shows/song-highlighter"
 import {
@@ -56,6 +57,7 @@ import {
 } from "@/components/ui/sheet"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { ViewToggle } from "@/components/ui/view-toggle"
 
 export function SelectDemo() {
   return (
@@ -89,7 +91,7 @@ export function SwitchDemo() {
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="sg-private">Private profile</Label>
           <p id="sg-private-desc" className="text-sm text-muted-foreground">
-            Only people you approve see your shows.
+            Only you can see your profile and shows.
           </p>
         </div>
         <Switch
@@ -106,6 +108,26 @@ export function SwitchDemo() {
         <span className="type-label">Off · small · disabled</span>
       </div>
     </div>
+  )
+}
+
+export function SortDemo() {
+  const [sort, setSort] = useState<Sort>("newest")
+  return <SortSwitch value={sort} onChange={setSort} />
+}
+
+export function ViewToggleDemo() {
+  const [view, setView] = useState<"following" | "everyone">("following")
+  return (
+    <ViewToggle
+      aria-label="Showing"
+      items={[
+        { value: "following", label: "Following" },
+        { value: "everyone", label: "Everyone" },
+      ]}
+      value={view}
+      onChange={setView}
+    />
   )
 }
 
