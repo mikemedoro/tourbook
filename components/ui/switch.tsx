@@ -21,9 +21,14 @@ function Switch({
       )}
       {...props}
     >
+      {/*
+       * The thumb is 2px shorter than the track's inside, so it has 1px of air
+       * above and below. It gets the same 1px at each end: 1px in when off, and
+       * its own width plus 1px across when on. Holds for both sizes.
+       */}
       <SwitchPrimitive.Thumb
         data-slot="switch-thumb"
-        className="pointer-events-none block rounded-none bg-background ring-0 transition-transform group-data-[size=default]/switch:size-4 group-data-[size=sm]/switch:size-3 group-data-[size=default]/switch:data-checked:translate-x-[calc(100%-2px)] group-data-[size=sm]/switch:data-checked:translate-x-[calc(100%-2px)] dark:data-checked:bg-primary-foreground group-data-[size=default]/switch:data-unchecked:translate-x-0 group-data-[size=sm]/switch:data-unchecked:translate-x-0 dark:data-unchecked:bg-foreground"
+        className="pointer-events-none block rounded-none bg-background ring-0 transition-transform group-data-[size=default]/switch:size-4 group-data-[size=sm]/switch:size-3 data-checked:translate-x-[calc(100%+1px)] dark:data-checked:bg-primary-foreground data-unchecked:translate-x-px dark:data-unchecked:bg-foreground"
       />
     </SwitchPrimitive.Root>
   )
