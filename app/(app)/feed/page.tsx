@@ -10,6 +10,7 @@ import { FeedList } from "@/components/shows/feed-list"
 import { OnThisDay } from "@/components/shows/on-this-day"
 import { buttonVariants } from "@/components/ui/button"
 import { EmptyState } from "@/components/ui/empty-state"
+import { ViewToggle, type ViewToggleItem } from "@/components/ui/view-toggle"
 import { cityLabel } from "@/lib/archive"
 import { cleanArtistName } from "@/lib/artist-tally"
 import { isAnniversary, todayIn, TZ_COOKIE } from "@/lib/on-this-day"
@@ -17,11 +18,10 @@ import { getFeedPage } from "@/lib/queries/feed"
 import { getViewer } from "@/lib/queries/viewer"
 import { showHref } from "@/lib/show-url"
 import { createClient } from "@/lib/supabase/server"
-import { cn } from "@/lib/utils"
 
 type View = "following" | "everyone"
 
-const VIEWS: { value: View; label: string; href: string }[] = [
+const VIEWS: ViewToggleItem<View>[] = [
   { value: "following", label: "Following", href: "/feed" },
   { value: "everyone", label: "Everyone", href: "/feed?view=everyone" },
 ]
@@ -125,27 +125,12 @@ export default async function FeedPage({ searchParams }: Props) {
             <p id="feed-showing" className="type-label">
               Showing
             </p>
-            <nav aria-labelledby="feed-showing" className="mt-2 flex gap-1.5">
-              {VIEWS.map((v) => {
-                const active = v.value === view
-                return (
-                  <Link
-                    key={v.value}
-                    href={v.href}
-                    aria-current={active ? "page" : undefined}
-                    scroll={false}
-                    className={cn(
-                      "flex h-8 items-center border px-2.5 font-mono text-meta-sm tracking-caps uppercase transition-colors",
-                      active
-                        ? "border-foreground bg-foreground text-background"
-                        : "border-rule text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    {v.label}
-                  </Link>
-                )
-              })}
-            </nav>
+            <ViewToggle
+              aria-labelledby="feed-showing"
+              items={VIEWS}
+              value={view}
+              className="mt-2"
+            />
           </div>
           <div className="border-t py-3.5 sm:border-t-0 sm:pl-4">
             <p className="type-label">Sorted by</p>

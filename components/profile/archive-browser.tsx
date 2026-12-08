@@ -5,6 +5,7 @@ import { useMemo, useState } from "react"
 import { X } from "lucide-react"
 
 import { Input } from "@/components/ui/input"
+import { ViewToggle } from "@/components/ui/view-toggle"
 import {
   buildIndex,
   matchesQuery,
@@ -16,7 +17,7 @@ import { parseShowDate } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 type View = "shows" | "artists" | "venues" | "cities"
-type Sort = "newest" | "oldest" | "rated"
+export type Sort = "newest" | "oldest" | "rated"
 type Selection = { kind: IndexKind; key: string; label: string } | null
 
 const VIEW_LABELS: Record<View, string> = {
@@ -48,7 +49,6 @@ export function ArchiveBrowser({ entries }: ArchiveBrowserProps) {
   const [sort, setSort] = useState<Sort>("newest")
   const [query, setQuery] = useState("")
   const [selection, setSelection] = useState<Selection>(null)
-
 
   const filtered = useMemo(
     () =>
@@ -85,24 +85,13 @@ export function ArchiveBrowser({ entries }: ArchiveBrowserProps) {
         id="archive-top"
         className="flex scroll-mt-24 flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:gap-x-6"
       >
-        <div role="group" aria-label="View" className="flex shrink-0 gap-1.5 overflow-x-auto">
-          {VIEWS.map((v) => (
-            <button
-              key={v}
-              type="button"
-              aria-pressed={view === v}
-              onClick={() => setView(v)}
-              className={cn(
-                "flex h-8 shrink-0 cursor-pointer items-center border px-3 font-mono text-meta-sm tracking-caps uppercase transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-                view === v
-                  ? "border-foreground bg-foreground text-background"
-                  : "border-rule text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {VIEW_LABELS[v]}
-            </button>
-          ))}
-        </div>
+        <ViewToggle
+          aria-label="View"
+          items={VIEWS.map((v) => ({ value: v, label: VIEW_LABELS[v] }))}
+          value={view}
+          onChange={setView}
+          className="shrink-0 overflow-x-auto"
+        />
 
         {view === "shows" && (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between lg:justify-end lg:gap-6">
@@ -151,7 +140,8 @@ export function ArchiveBrowser({ entries }: ArchiveBrowserProps) {
 
 /* ------------------------------------------------------------------------- */
 
-function SortSwitch({ value, onChange }: { value: Sort; onChange: (s: Sort) => void }) {
+/** The archive's sort, also shown in the style guide. */
+export function SortSwitch({ value, onChange }: { value: Sort; onChange: (s: Sort) => void }) {
   const options: { value: Sort; label: string }[] = [
     { value: "newest", label: "Newest" },
     { value: "oldest", label: "Oldest" },
