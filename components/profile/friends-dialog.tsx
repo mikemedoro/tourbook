@@ -21,7 +21,8 @@ export function FriendsDialog({ following, followers }: FriendsDialogProps) {
         {" · "}
         <span className="font-semibold text-foreground">{followers.length}</span> followers
       </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+      {/* Title and tabs stay put; only the list scrolls */}
+      <DialogContent className="max-h-[min(var(--container-lg),calc(100dvh-2rem))] grid-rows-[auto_minmax(0,1fr)] overflow-hidden sm:max-w-md">
         <DialogTitle>Friends</DialogTitle>
         <FriendsList following={following} followers={followers} />
       </DialogContent>

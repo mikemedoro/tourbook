@@ -12,17 +12,17 @@ interface FriendsListProps {
 
 export function FriendsList({ following, followers }: FriendsListProps) {
   return (
-    <Tabs defaultValue="following">
+    <Tabs defaultValue="following" className="min-h-0">
       <TabsList>
         <TabsTrigger value="following">Following ({following.length})</TabsTrigger>
         <TabsTrigger value="followers">Followers ({followers.length})</TabsTrigger>
       </TabsList>
 
-      <TabsContent value="following" className="mt-6">
+      <TabsContent value="following" className="-mx-5 mt-6 min-h-0 overflow-y-auto">
         {following.length === 0 ? (
           <EmptyState title="Not following anyone yet" className="py-10" />
         ) : (
-          <div className="-mx-5 divide-y">
+          <div className="divide-y">
             {following.map((p) => (
               <UserRow key={p.id} username={p.username} displayName={p.display_name} />
             ))}
@@ -30,11 +30,11 @@ export function FriendsList({ following, followers }: FriendsListProps) {
         )}
       </TabsContent>
 
-      <TabsContent value="followers" className="mt-6">
+      <TabsContent value="followers" className="-mx-5 mt-6 min-h-0 overflow-y-auto">
         {followers.length === 0 ? (
           <EmptyState title="No followers yet" className="py-10" />
         ) : (
-          <div className="-mx-5 divide-y">
+          <div className="divide-y">
             {followers.map((p) => (
               <UserRow key={p.id} username={p.username} displayName={p.display_name} />
             ))}

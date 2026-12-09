@@ -61,7 +61,7 @@ export function ShowPhoto({
       </DialogTrigger>
 
       <DialogContent className="overflow-hidden p-0 sm:max-w-3xl" showCloseButton={false}>
-        <div className="relative aspect-4/3 w-full bg-muted">
+        <div className="relative aspect-4/3 max-h-[calc(100dvh-2rem)] w-full bg-muted">
           {!loaded && <div className="absolute inset-0 animate-pulse bg-muted" />}
           <Image
             src={src}
