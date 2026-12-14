@@ -93,34 +93,40 @@ export function ArchiveBrowser({ entries }: ArchiveBrowserProps) {
           className="shrink-0 overflow-x-auto"
         />
 
-        {view === "shows" && (
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between lg:justify-end lg:gap-6">
-            {selection ? (
-              <p className="flex h-9 min-w-0 items-center gap-2 border border-rule bg-card px-3 text-sm sm:w-72 lg:w-60">
-                <span className="type-label">{selection.kind}</span>
-                <span className="truncate font-semibold">{selection.label}</span>
-                <button
-                  type="button"
-                  onClick={() => setSelection(null)}
-                  aria-label={`Clear ${selection.kind} filter`}
-                  className="-m-1 ml-auto cursor-pointer p-1 text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-                >
-                  <X className="size-4" />
-                </button>
-              </p>
-            ) : (
-              <Input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Filter by artist, venue, or city"
-                aria-label="Filter shows"
-                className="h-9 border-rule bg-card sm:w-72 lg:w-60"
-              />
-            )}
-            <SortSwitch value={sort} onChange={setSort} />
-          </div>
-        )}
+        {/* Hidden rather than removed outside the shows view, so the band keeps
+            its height and the list below doesn't jump when the view changes */}
+        <div
+          inert={view !== "shows"}
+          className={cn(
+            "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between lg:justify-end lg:gap-6",
+            view !== "shows" && "invisible",
+          )}
+        >
+          {selection ? (
+            <p className="flex h-9 min-w-0 items-center gap-2 border border-rule bg-card px-3 text-sm sm:w-72 lg:w-60">
+              <span className="type-label">{selection.kind}</span>
+              <span className="truncate font-semibold">{selection.label}</span>
+              <button
+                type="button"
+                onClick={() => setSelection(null)}
+                aria-label={`Clear ${selection.kind} filter`}
+                className="-m-1 ml-auto cursor-pointer p-1 text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+              >
+                <X className="size-4" />
+              </button>
+            </p>
+          ) : (
+            <Input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Filter by artist, venue, or city"
+              aria-label="Filter shows"
+              className="h-9 border-rule bg-card sm:w-72 lg:w-60"
+            />
+          )}
+          <SortSwitch value={sort} onChange={setSort} />
+        </div>
       </div>
 
       {view === "shows" && (
