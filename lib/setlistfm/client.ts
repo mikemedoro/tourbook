@@ -56,7 +56,9 @@ function headers() {
 }
 
 export async function searchArtists(query: string, page = 1) {
-  const params = new URLSearchParams({ artistName: query, p: String(page) })
+  // setlist.fm sorts by name unless told otherwise, which buries the artist
+  // you typed under every collab that mentions them.
+  const params = new URLSearchParams({ artistName: query, p: String(page), sort: "relevance" })
   const res = await setlistFmFetch(`${BASE_URL}/search/artists?${params}`, {
     headers: headers(),
     next: { revalidate: 3600 },
