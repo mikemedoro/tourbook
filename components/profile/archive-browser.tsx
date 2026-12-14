@@ -83,7 +83,7 @@ export function ArchiveBrowser({ entries }: ArchiveBrowserProps) {
       {/* The controls, as one band above the list */}
       <div
         id="archive-top"
-        className="flex scroll-mt-24 flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:gap-x-6"
+        className="flex scroll-mt-24 flex-col gap-6 sm:gap-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:gap-x-6"
       >
         <ViewToggle
           aria-label="View"
@@ -98,7 +98,7 @@ export function ArchiveBrowser({ entries }: ArchiveBrowserProps) {
         <div
           inert={view !== "shows"}
           className={cn(
-            "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between lg:justify-end lg:gap-6",
+            "flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between sm:gap-3 lg:justify-end lg:gap-6",
             view !== "shows" && "invisible",
           )}
         >
