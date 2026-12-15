@@ -93,8 +93,7 @@ export function milestone(no: number | null) {
 
 function ordinal(n: number) {
   const tens = n % 100
-  const suffix =
-    tens >= 11 && tens <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")
+  const suffix = tens >= 11 && tens <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")
   return `${n}${suffix}`
 }
 

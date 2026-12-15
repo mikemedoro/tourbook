@@ -264,12 +264,8 @@ export function EditShowForm({ show, username }: EditShowFormProps) {
 
   /** Highlight changes on the saved songs: at most two batched updates instead of one per song. */
   async function saveHighlights() {
-    const turnOn = saved
-      .filter((s) => !s.isHighlighted && highlighted.has(s.id))
-      .map((s) => s.id)
-    const turnOff = saved
-      .filter((s) => s.isHighlighted && !highlighted.has(s.id))
-      .map((s) => s.id)
+    const turnOn = saved.filter((s) => !s.isHighlighted && highlighted.has(s.id)).map((s) => s.id)
+    const turnOff = saved.filter((s) => s.isHighlighted && !highlighted.has(s.id)).map((s) => s.id)
     const results = await Promise.all([
       turnOn.length > 0
         ? supabase.from("setlist_songs").update({ is_highlighted: true }).in("id", turnOn)
