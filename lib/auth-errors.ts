@@ -13,6 +13,7 @@ const MESSAGES: Record<string, string> = {
   weak_password: "Pick a stronger password: at least 8 characters, not a common one.",
   over_request_rate_limit: "Too many tries. Wait a minute and try again.",
   over_email_send_rate_limit: "Too many emails sent. Wait a few minutes and try again.",
+  captcha_failed: "We couldn’t check you’re not a bot. Reload the page and try again.",
 }
 
 export function authErrorMessage(error: Pick<AuthError, "code">): string {
