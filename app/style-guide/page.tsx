@@ -538,7 +538,7 @@ export default function StyleGuide() {
         </Spec>
         <Spec
           label="Brand"
-          note="The full logo in every header; the ticket alone is the favicon and app icon. Masters in public/brand."
+          note="The full logo in every header; the ticket mark alone is the favicon, the app icon and the landing page’s closing mark. Masters in public/brand, including white and black one-color versions."
         >
           <div className="flex items-center gap-8">
             <Logo size="lg" />

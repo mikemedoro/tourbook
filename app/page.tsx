@@ -146,7 +146,7 @@ export default async function LandingPage() {
           className="grow border-t bg-band px-4 py-32 sm:px-8 sm:py-52"
         >
           <div className="mx-auto flex max-w-5xl flex-col items-center gap-8 text-center">
-            <LogoMark />
+            <LogoMark className="h-12" />
             <h2
               id="closing"
               className="max-w-4xl type-headliner text-5xl text-balance sm:text-7xl lg:text-8xl"
