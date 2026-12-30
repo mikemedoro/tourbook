@@ -1,5 +1,37 @@
 import { cn } from "@/lib/utils"
 
+/** The ticket stub's outline, perforation and printed lines, in a 64-unit box. */
+function TicketPaths() {
+  return (
+    <>
+      <path d="M8 16H56V26a6 6 0 0 0 0 12V48H8V38a6 6 0 0 0 0-12Z" />
+      <path d="M22 20.5V44" strokeDasharray="0 4.7" />
+      <path d="M30 25H48M30 32H37M30 39H41" />
+    </>
+  )
+}
+
+/**
+ * The ticket stub on its own, without the wordmark: for a spot where the full
+ * logo would repeat the header above it. Decorative, so hidden from screen
+ * readers; size it with a height class.
+ */
+export function LogoMark({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="6 14 52 36"
+      aria-hidden="true"
+      fill="none"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={cn("h-9 w-auto shrink-0 stroke-signal", className)}
+    >
+      <TicketPaths />
+    </svg>
+  )
+}
+
 /**
  * The full logo: the ticket stub beside "Tourbook", a heavy "Tour" in ink and a
  * light "book" in grey. Drawn from public/brand/tourbook-logo-dark-bg.svg with
@@ -32,9 +64,7 @@ export function Logo({
         strokeLinejoin="round"
         className="stroke-signal"
       >
-        <path d="M8 16H56V26a6 6 0 0 0 0 12V48H8V38a6 6 0 0 0 0-12Z" />
-        <path d="M22 20.5V44" strokeDasharray="0 4.7" />
-        <path d="M30 25H48M30 32H37M30 39H41" />
+        <TicketPaths />
       </g>
       <path
         className="fill-foreground"
