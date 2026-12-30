@@ -22,7 +22,7 @@ export const OPEN_GRAPH = {
       url: "/og.png",
       width: 1200,
       height: 630,
-      alt: "Tourbook: every show you’ve ever been to, with the setlist, your ratings, and who else was there.",
+      alt: "Tourbook: log every show you’ve ever been to, with the setlist, your ratings, and who else was there.",
     },
   ],
 }
