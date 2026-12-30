@@ -138,6 +138,7 @@ function Swatch({ name, note }: { name: string; note: string }) {
 }
 
 const SURFACES = [
+  ["band", "One step down: the landing page's closing band."],
   ["background", "The page."],
   ["card", "Framed sheets, one step up."],
   ["popover", "Menus and dialogs, one more step."],
@@ -164,6 +165,8 @@ const PAIRS: { fg: string; bg: string; use: string; min: number | null }[] = [
   { fg: "muted-foreground", bg: "popover", use: "Secondary text in a dialog", min: 4.5 },
   { fg: "label", bg: "background", use: "Labels on the page", min: 4.5 },
   { fg: "label", bg: "card", use: "Labels in a sheet", min: 4.5 },
+  { fg: "muted-foreground", bg: "band", use: "Copy in the closing band", min: 4.5 },
+  { fg: "label", bg: "band", use: "Labels in the closing band", min: 4.5 },
   { fg: "signal", bg: "background", use: "Signal text and marks", min: 4.5 },
   { fg: "signal", bg: "card", use: "Signal in a sheet", min: 4.5 },
   { fg: "primary-foreground", bg: "signal", use: "Ink on the Log show button", min: 4.5 },
@@ -320,8 +323,9 @@ export default function StyleGuide() {
         <Spec label="type-headliner" note="Martian Mono, condensed axis, caps. Artist names only.">
           <p className="type-headliner text-5xl sm:text-6xl">Black Country, New Road</p>
           <p className="mt-3 font-mono text-meta text-label">
-            Show page 5xl / 6xl / 8xl · landing 5xl / 7xl / 8xl · feed 4xl / 5xl · feed card and
-            sign-in 4xl · edit show 3xl / 4xl · profile 3xl / 5xl · profile row and On this day xl
+            Show page 5xl / 6xl / 8xl · landing hero 5xl / 7xl / 8xl / 7xl · landing closing 5xl /
+            7xl / 8xl · feed 4xl / 5xl · feed card and sign-in 4xl · edit show 3xl / 4xl · profile
+            3xl / 5xl · profile row and On this day xl
           </p>
         </Spec>
         <Spec label="type-title" note="The same cut, smaller and lighter. Page and section titles.">
@@ -376,8 +380,16 @@ export default function StyleGuide() {
             <tbody>
               {(
                 [
-                  ["text-8xl", "96", "Show page and landing headliners, wide screens"],
-                  ["text-7xl", "72", "Landing headliners, tablet"],
+                  [
+                    "text-8xl",
+                    "96",
+                    "Show page and landing closing headliners, wide screens; landing hero, single column",
+                  ],
+                  [
+                    "text-7xl",
+                    "72",
+                    "Landing headliners, tablet; landing hero beside the sample show",
+                  ],
                   ["text-6xl", "60", "Show page headliner, tablet"],
                   [
                     "text-5xl",
@@ -392,7 +404,7 @@ export default function StyleGuide() {
                   [
                     "text-3xl",
                     "30",
-                    "Page titles on phones; profile name on phones; overall in the ratings strip; figures; show notes",
+                    "Page titles on phones; profile name on phones; overall in the ratings strip; figures; show notes; the landing shoebox lead",
                   ],
                   [
                     "text-2xl",
@@ -460,7 +472,7 @@ export default function StyleGuide() {
         </Spec>
         <Spec
           label="Frame"
-          note="A hairline box with corner marks, one step up from the page. For a record (a show, a verdict, a profile), the forms that make or edit one, the landing hero and the sign-in sheet."
+          note="A hairline box with corner marks, one step up from the page. For a record (a show, a verdict, a profile), the forms that make or edit one, the landing page’s sample show and the sign-in sheet."
         >
           <Frame as="div">
             <FrameBar>
